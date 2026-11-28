@@ -13,7 +13,7 @@ await build({
   entryPoints: [resolve(out, 'entry.ts')], outfile: resolve(out, 'bundle.mjs'), bundle: true, format: 'esm', platform: 'node', logLevel: 'error',
   plugins: [{name: 'stub-remotion', setup: (b) => {
     b.onResolve({filter: /^remotion$/}, () => ({path: 'remotion', namespace: 'stub'}));
-    b.onLoad({filter: /.*/, namespace: 'stub'}, () => ({contents: 'export const continueRender=()=>{};export const delayRender=()=>0;export const staticFile=(f)=>"/"+f;', loader: 'js'}));
+    b.onLoad({filter: /.*/, namespace: 'stub'}, () => ({contents: 'export const cancelRender=()=>{};export const continueRender=()=>{};export const delayRender=()=>0;export const staticFile=(f)=>"/"+f;', loader: 'js'}));
   }}],
 });
 const {themes, contrastTable} = await import(pathToFileURL(resolve(out, 'bundle.mjs')).href);
