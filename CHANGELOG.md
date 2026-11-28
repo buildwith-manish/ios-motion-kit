@@ -3,6 +3,10 @@
 Newest first. One section per tag; features that were never tagged are listed under their commit range. "Migrating" = what a video repo that uses this kit as a submodule must do. Bump the kit in a video repo with:
 `git -C kit fetch --tags && git -C kit checkout <tag> && git add kit && git commit -m "kit <tag>"` (then `npm ci --prefix kit` if kit/package-lock.json changed).
 
+## finance-charts-v1
+- `AreaMark glow` (default false): blurred duplicate of the top edge under the outline, series colour, contrast-safe opacity. `<SparklineMark>`: thin-stroke `LineMark` + glowing `AreaMark`, for small-multiples/card scenes. `<Scrubber at tone?>`: playhead inside `<Chart>` — guide line, pulsing-halo dot, hero value label sized with `numberSize` (tabular figures). `scrubGeometry(layout, values, at)` is the pure geometry (fractional index, gaps skipped). All additive; existing line recipes unchanged by default.
+- Migrating: none (additive).
+
 ## type-weights-v1
 - Inter 400 and 500 (latin + latin-ext, OFL) bundled and loaded by `useKitFonts`; width tables `inter-400.json` / `inter-500.json`, `INTER_400` / `INTER_500`, `metricsForWeight` covers 400..700. `theme.weights.light` (400) / `medium` (500) optional; `typeScale.heroLight` (400, tracking -0.04, tabular). Regular/bold output unchanged. **Migrating:** copy the new files in `public/kit/fonts` (scaffold step) so the font gate finds them.
 

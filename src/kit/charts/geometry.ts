@@ -165,6 +165,39 @@ export const chartLayout = (theme: Theme, spec: ChartSpec, width: number, height
   };
 };
 
+const nearestNonMissing = (values: ReadonlyArray<number | null>, from: number, dir: 1 | -1): number | null => {
+  for (let i = from; i >= 0 && i < values.length; i += dir) if (!isMissing(values[i])) return i;
+  return null;
+};
+
+/**
+ * Px point + interpolated value at a fractional data index `at` (0..n-1), for a scrubber/playhead. Linear between
+ * the nearest non-missing neighbours either side (a gap is skipped, not interpolated through 0). Null if every value
+ * is missing. `at` is clamped into range.
+ */
+export const scrubGeometry = (layout: ChartLayout, values: ReadonlyArray<number | null>, at: number): DvPoint & {value: number} | null => {
+  const n = values.length;
+  if (!n) return null;
+  const clamped = Math.min(Math.max(0, at), n - 1);
+  const i0 = Math.floor(clamped);
+  const i1 = Math.min(n - 1, Math.ceil(clamped));
+  const li = !isMissing(values[i0]) ? i0 : nearestNonMissing(values, i0, -1);
+  const ri = !isMissing(values[i1]) ? i1 : nearestNonMissing(values, i1, 1);
+  const left = li ?? ri;
+  const right = ri ?? li;
+  if (left === null || right === null) return null;
+  const span = right - left || 1;
+  const f = right === left ? 0 : Math.min(1, Math.max(0, (clamped - left) / span));
+  const v0 = values[left] as number;
+  const v1 = values[right] as number;
+  const value = v0 + (v1 - v0) * f;
+  const c0 = layout.catPos(left);
+  const c1 = layout.catPos(right);
+  const catAt = c0 + (c1 - c0) * f;
+  const vAt = layout.value(value);
+  return layout.horizontal ? {x: vAt, y: catAt, value} : {x: catAt, y: vAt, value};
+};
+
 /** Px points of one series (null where the value is missing). Use as Callout anchors (add the chart's own offset). */
 export const seriesPoints = (layout: ChartLayout, values: ReadonlyArray<number | null>, stackIndex?: number): Array<DvPoint | null> =>
   values.map((v, i) => {

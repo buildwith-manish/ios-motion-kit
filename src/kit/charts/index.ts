@@ -2,9 +2,9 @@
 export {linearScale, bandScale, timeScale, niceStep, niceDomain, linearTicks, timeTicks, parseTime, type LinearScale, type BandScale} from './scales';
 export {stackValues, stackExtent, isMissing, type StackedValue} from './stack';
 export {SERIES_TONES, seriesTone, seriesColor} from './palette';
-export {chartLayout, seriesPoints, lineSegments, prefixSamples, barRects, growRect, barPath, endLabelText, formatTimeTick, type ChartSpec, type ChartLayout, type SeriesData, type LineSegment, type BarRect, type CapDir, type TimeLabel} from './geometry';
+export {chartLayout, seriesPoints, scrubGeometry, lineSegments, prefixSamples, barRects, growRect, barPath, endLabelText, formatTimeTick, type ChartSpec, type ChartLayout, type SeriesData, type LineSegment, type BarRect, type CapDir, type TimeLabel} from './geometry';
 export {Chart, useChart, chartReveal, markOpacity, type ChartProps, type ChartContextValue} from './Chart';
-export {LineMark, AreaMark, BarMark, type LineMarkProps, type AreaMarkProps, type BarMarkProps} from './marks';
+export {LineMark, AreaMark, BarMark, SparklineMark, Scrubber, type LineMarkProps, type AreaMarkProps, type BarMarkProps, type SparklineMarkProps, type ScrubberProps} from './marks';
 export {PointMark, RuleMark, type PointMarkProps, type RuleMarkProps} from './marks';
 export {SectorMark, sectorMidpoints, type SectorMarkProps, type SectorDatum} from './SectorMark';
 export {sectorAngles, polar, arcPath, waterfallSteps, candleGeometry, slopeLayout, type SectorAngle, type WaterfallItem, type WaterfallStep, type Candle, type CandleGeom, type SlopeItem, type SlopeLayout} from './recipeGeometry';

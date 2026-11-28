@@ -2,7 +2,7 @@ import {describe, expect, it} from 'vitest';
 import {createTheme} from '../tokens';
 import {bandScale, linearScale, linearTicks, niceDomain, niceStep, parseTime, timeTicks} from './scales';
 import {stackExtent, stackValues} from './stack';
-import {barPath, barRects, chartLayout, growRect, lineSegments, prefixSamples, seriesPoints, type ChartSpec} from './geometry';
+import {barPath, barRects, chartLayout, growRect, lineSegments, prefixSamples, scrubGeometry, seriesPoints, type ChartSpec} from './geometry';
 
 const theme = createTheme();
 const spec = (o: Partial<ChartSpec> = {}): ChartSpec => ({x: ['A', 'B', 'C'], series: [{name: 's', values: [1, 2, 3]}], ...o});
@@ -155,5 +155,33 @@ describe('recipes geometry', () => {
     expect(s.from[0].y).toBe(s.to[1].y);
     expect(s.leftX).toBe(50);
     expect(s.rightX).toBe(550);
+  });
+});
+
+describe('scrubGeometry', () => {
+  it('lands exactly on a data point at an integer index', () => {
+    const l = chartLayout(theme, spec({series: [{name: 's', values: [1, 2, 3]}]}), 800, 400);
+    const pts = seriesPoints(l, [1, 2, 3]);
+    const g = scrubGeometry(l, [1, 2, 3], 1);
+    expect(g!.x).toBeCloseTo(pts[1]!.x, 6);
+    expect(g!.y).toBeCloseTo(pts[1]!.y, 6);
+    expect(g!.value).toBe(2);
+  });
+  it('interpolates linearly between neighbours', () => {
+    const l = chartLayout(theme, spec({series: [{name: 's', values: [0, 10]}]}), 800, 400, );
+    const g = scrubGeometry(l, [0, 10], 0.5);
+    expect(g!.value).toBe(5);
+  });
+  it('skips a gap to the next non-missing neighbour', () => {
+    const l = chartLayout(theme, spec({x: ['A', 'B', 'C', 'D'], series: [{name: 's', values: [0, null, 9, 12]}]}), 800, 400);
+    const g = scrubGeometry(l, [0, null, 9, 12], 1.5);
+    // at=1.5 is 3/4 of the way from index 0 (value 0) to index 2 (value 9) -> 6.75
+    expect(g!.value).toBe(6.75);
+  });
+  it('clamps out-of-range and returns null when every value is missing', () => {
+    const l = chartLayout(theme, spec({series: [{name: 's', values: [1, 2, 3]}]}), 800, 400);
+    expect(scrubGeometry(l, [1, 2, 3], -5)!.value).toBe(1);
+    expect(scrubGeometry(l, [1, 2, 3], 50)!.value).toBe(3);
+    expect(scrubGeometry(l, [null, null], 0.5)).toBeNull();
   });
 });

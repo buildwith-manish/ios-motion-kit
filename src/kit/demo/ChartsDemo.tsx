@@ -4,7 +4,7 @@ import {CANVAS, createTheme, safeRect, textStyle, ThemeProvider, unit, type Canv
 import {roleFontPx} from '../dataviz/common';
 import {NumberText} from '../text';
 import {
-  AreaMark, BarMark, seriesColor, Candlestick, Chart, LineMark, LollipopChart, PointMark, RuleMark, SectorMark, SlopeChart, Waterfall,
+  AreaMark, BarMark, seriesColor, Candlestick, Chart, LineMark, LollipopChart, PointMark, RuleMark, Scrubber, SectorMark, SlopeChart, SparklineMark, Waterfall,
 } from '../charts';
 
 /** Seconds each chart is on screen. Every chart has settled by ~2.2 s into its slot. */
@@ -28,7 +28,9 @@ const BUDGET = [
   {label: 'Housing', value: 1850}, {label: 'Food', value: 620}, {label: 'Transport', value: 480}, {label: 'Savings', value: 540}, {label: 'Other', value: 410},
 ];
 
-const SLIDES = ['Rates over time', 'Spending by month', 'State comparison', 'Quarterly budget', 'Budget breakdown', 'Cash waterfall', 'Weekly candles', 'Unemployment, 2020 vs 2026', 'Income per capita', 'Dot plot vs average'] as const;
+const TICKER = [182.1, 183.4, 181.9, 184.6, 186.2, 185.5, 187.8, 190.1, 189.3, 191.6, 193.0, 192.2, 194.8, 196.5, 195.7, 198.1];
+
+const SLIDES = ['Rates over time', 'Spending by month', 'State comparison', 'Quarterly budget', 'Budget breakdown', 'Cash waterfall', 'Weekly candles', 'Unemployment, 2020 vs 2026', 'Income per capita', 'Dot plot vs average', 'Stock ticker'] as const;
 export const CHARTS_SLIDE_COUNT = SLIDES.length;
 export const CHARTS_DEMO_SECONDS = CHARTS_SLIDE_COUNT * CHARTS_SLOT;
 
@@ -123,12 +125,21 @@ export const ChartsDemoFrame: React.FC<ChartsDemoProps & {frame: number}> = ({fr
     case 8:
       body = <LollipopChart {...common} orientation="horizontal" name="Income" yFormat="usdCompact" items={[{label: 'WA', value: 99000}, {label: 'CA', value: 95000}, {label: 'NY', value: 85000}, {label: 'TX', value: 79000}, {label: 'FL', value: 72000}, {label: 'OH', value: 67000}]} />;
       break;
-    default:
+    case 9:
       body = (
         <Chart {...common} x={STATES} orientation="horizontal" legend zero={false} yFormat="usdCompact"
           series={[{name: '2025', values: [91000, 76000, 82000, 69000, 94000, 67000]}, {name: '2026', values: [95000, 79000, 85000, 72000, 99000, 70000]}]}>
           <RuleMark value={82000} label="Average" showValue delay={0.5} />
           <PointMark />
+        </Chart>
+      );
+      break;
+    default:
+      body = (
+        <Chart {...common} x={TICKER.map((_, i) => i)} xType="linear" zero={false} yFormat="usd" grid={false}
+          series={[{name: 'AAPL', values: TICKER, tone: 'positive'}]}>
+          <SparklineMark />
+          <Scrubber at={Math.min(TICKER.length - 1, (f / (slotFrames * 0.85)) * (TICKER.length - 1))} tone="positive" />
         </Chart>
       );
   }

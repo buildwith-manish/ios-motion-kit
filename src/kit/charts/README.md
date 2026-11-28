@@ -19,6 +19,10 @@ const x = ['2024-01-01', '2024-07-01', '2025-01-01'];
 <Chart x={states} orientation="horizontal" series={s} frame={f}><BarMark radius={10} /></Chart>
 // Point / dot plot, Rule (reference line)
 <Chart x={states} series={s} frame={f}><RuleMark value={82000} label="Average" showValue /><PointMark /></Chart>
+// Stocks-style: gradient+glow area, thin line, scrubber with a pulsing dot and hero value label
+<Chart x={prices.map((_, i) => i)} xType="linear" grid={false} series={[{name: 'AAPL', values: prices, tone: 'positive'}]} frame={f}>
+  <SparklineMark /><Scrubber at={scrubIndex} tone="positive" />
+</Chart>
 // Sector (donut) with centre content
 <SectorMark data={[{label: 'Housing', value: 1850}, {label: 'Food', value: 620}]} size={520} frame={f} center={<NumberText to={2470} format="usd" frame={f} />} />
 // Recipes
@@ -29,6 +33,8 @@ const x = ['2024-01-01', '2024-07-01', '2025-01-01'];
 ```
 
 Demo: `Kit-Charts-Demo` (+ `-Vertical`, `-30fps`), sample data is illustrative.
+
+`AreaMark glow` traces a blurred duplicate of the top edge under the outline (theme series colour, contrast-safe opacity); `<SparklineMark>` is a thin-stroke `LineMark` + glowing `AreaMark` for small-multiples / card scenes; `<Scrubber at tone?>` is a playhead inside `<Chart>` — a guide line, a dot with a pulsing halo, and a hero value label sized with `numberSize` (tabular figures). `scrubGeometry(layout, values, at)` is the pure geometry behind it (fractional data index, gaps skipped to the nearest neighbour).
 
 ## Emphasis: one claim, pointed at
 

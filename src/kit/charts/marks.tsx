@@ -1,10 +1,12 @@
 import React from 'react';
 import {unit} from '../tokens/helpers';
+import {rgba} from '../tokens/color';
 import {clamp01, roleFontPx, toneColor, type Tone} from '../dataviz/common';
 import {formatNumber} from '../text/format';
+import {numberSize} from '../text/numberSize';
 import {nudge1D} from '../dataviz/layout';
 import {isMissing} from './stack';
-import {barPath, barRects, endLabelText, growRect, lineSegments, prefixSamples, seriesPoints, type LineSegment} from './geometry';
+import {barPath, barRects, endLabelText, growRect, lineSegments, prefixSamples, scrubGeometry, seriesPoints, type LineSegment} from './geometry';
 import {chartReveal, markOpacity, useChart} from './Chart';
 import type {ChartEmphasis} from './emphasis';
 import {seriesColor} from './palette';
@@ -94,12 +96,16 @@ export interface AreaMarkProps {
   /** Also stroke the top edge. Default true. */
   outline?: boolean;
   stagger?: number;
+  /** Soft blurred glow traced along the top edge, under the outline (theme series colour, contrast-safe opacity). Default false. */
+  glow?: boolean;
+  /** Glow blur radius, design px. Default 14. */
+  glowBlur?: number;
   /** Overrides the chart's emphasis for this mark. */
   emphasis?: ChartEmphasis;
 }
 
 /** Area fill under each series; with `stacked` on <Chart>, bands between stacked edges. Reveals left to right. Gaps break the fill. */
-export const AreaMark: React.FC<AreaMarkProps> = ({curve = 'smooth', opacity = 0.35, outline = true, stagger = 0.12, emphasis}) => {
+export const AreaMark: React.FC<AreaMarkProps> = ({curve = 'smooth', opacity = 0.35, outline = true, stagger = 0.12, glow = false, glowBlur = 14, emphasis}) => {
   const c = useChart();
   const {theme, spec, layout} = c;
   const u = unit(theme);
@@ -114,6 +120,7 @@ export const AreaMark: React.FC<AreaMarkProps> = ({curve = 'smooth', opacity = 0
     const p = chartReveal(c, stagger * k);
     const gid = `${c.idPrefix}-area-${k}-${Math.round(plot.y)}-${Math.round(plot.h)}`;
     const cid = `${gid}-clip`;
+    const fid = `${gid}-glow`;
     defs.push(
       <linearGradient key={gid} id={gid} gradientUnits="userSpaceOnUse" x1="0" y1={plot.y} x2="0" y2={plot.y + plot.h}>
         <stop offset="0" stopColor={color} stopOpacity={opacity} />
@@ -121,6 +128,7 @@ export const AreaMark: React.FC<AreaMarkProps> = ({curve = 'smooth', opacity = 0
       </linearGradient>,
       <clipPath key={cid} id={cid}><rect x={plot.x - 1} y={plot.y - 4 * u} width={(plot.w + 2) * p} height={plot.h + 8 * u} /></clipPath>,
     );
+    if (glow) defs.push(<filter key={fid} id={fid} x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation={glowBlur * u} /></filter>);
     return (
       <g key={`a${k}`} clipPath={`url(#${cid})`} opacity={markOpacity(c, {series: k, seriesName: s.name}, emphasis)}>
         {topSegs.map((g, gi) => {
@@ -130,6 +138,7 @@ export const AreaMark: React.FC<AreaMarkProps> = ({curve = 'smooth', opacity = 0
           return (
             <g key={gi}>
               <path d={d} fill={`url(#${gid})`} stroke="none" />
+              {glow ? <path d={pathOf(g.samples)} fill="none" stroke={color} strokeWidth={Math.max(3, 6 * u)} strokeLinecap="round" strokeLinejoin="round" opacity={clamp01(opacity + 0.2)} filter={`url(#${fid})`} /> : null}
               {outline ? <path d={pathOf(g.samples)} fill="none" stroke={color} strokeWidth={Math.max(1.5, 3 * u)} strokeLinejoin="round" strokeLinecap="round" /> : null}
             </g>
           );
@@ -138,6 +147,72 @@ export const AreaMark: React.FC<AreaMarkProps> = ({curve = 'smooth', opacity = 0
     );
   });
   return <g><defs>{defs}</defs>{els}</g>;
+};
+
+export interface SparklineMarkProps extends Pick<LineMarkProps, 'curve' | 'only' | 'emphasis'> {
+  /** Line thickness, design px. Default 3 (thinner than LineMark). */
+  stroke?: number;
+  /** Gradient area fill under the line. Default true. */
+  area?: boolean;
+  /** Soft glow on the area's top edge (see `AreaMark.glow`). Default true. */
+  glow?: boolean;
+}
+
+/** Compact line for small-multiples / card scenes: thin stroke, gradient area with a soft glow, no dots or end labels. Place inside a small, axis-free `<Chart grid={false}>`. */
+export const SparklineMark: React.FC<SparklineMarkProps> = ({stroke = 3, area = true, glow = true, curve, only, emphasis}) => (
+  <g>
+    {area ? <AreaMark curve={curve} opacity={0.3} outline={false} glow={glow} emphasis={emphasis} /> : null}
+    <LineMark stroke={stroke} dots={false} endLabels={false} curve={curve} only={only} emphasis={emphasis} />
+  </g>
+);
+
+export interface ScrubberProps {
+  /** Which series to scrub. Default 0. */
+  series?: number;
+  /** Fractional data index (0..n-1); animate this from the caller to move the scrubber. */
+  at: number;
+  /** Dot radius, design px. Default 7. */
+  radius?: number;
+  /** How far the pulse ring grows beyond the dot, design px. Default 10. */
+  pulseAmount?: number;
+  /** Pulses per second. Default 1.1. */
+  pulseRate?: number;
+  /** Max width the hero value label may take, design px (feeds `numberSize`). Default 240. */
+  labelWidth?: number;
+  /** A vertical (or horizontal, if `orientation="horizontal"`) guide from the plot edge to the dot. Default true. */
+  guide?: boolean;
+  tone?: Tone;
+}
+
+/** Playhead on a line: a guide to the plot edge, a dot with a pulsing halo, and a hero value label (tabular figures, sized with `numberSize`). Pure in `at` and the chart's `frame`. */
+export const Scrubber: React.FC<ScrubberProps> = ({series = 0, at, radius = 7, pulseAmount = 10, pulseRate = 1.1, labelWidth = 240, guide = true, tone}) => {
+  const c = useChart();
+  const {theme, spec, layout, frame, fps} = c;
+  const u = unit(theme);
+  const s = spec.series[series];
+  if (!s) return null;
+  const pt = scrubGeometry(layout, s.values, at);
+  if (!pt) return null;
+  const color = tone ? toneColor(theme, tone) : seriesColor(theme, series, s.tone);
+  const t = (frame ?? 0) / fps;
+  const pulse = clamp01(0.5 + 0.5 * Math.sin(2 * Math.PI * pulseRate * t));
+  const text = formatNumber(pt.value, spec.yFormat ?? 'int');
+  const size = numberSize(text, labelWidth * u, {min: 24 * u, max: 56 * u});
+  const {plot, horizontal} = layout;
+  const labelY = plot.y - 14 * u;
+  return (
+    <g>
+      {guide ? (
+        horizontal
+          ? <line x1={plot.x} x2={plot.x + plot.w} y1={pt.y} y2={pt.y} stroke={rgba(theme.colors.text.primary, 0.14)} strokeWidth={Math.max(1, 1.5 * u)} />
+          : <line x1={pt.x} x2={pt.x} y1={plot.y} y2={plot.y + plot.h} stroke={rgba(theme.colors.text.primary, 0.14)} strokeWidth={Math.max(1, 1.5 * u)} />
+      ) : null}
+      <circle cx={pt.x} cy={pt.y} r={radius * u + pulseAmount * u * pulse} fill={color} opacity={0.22 * (1 - pulse) + 0.08} />
+      <circle cx={pt.x} cy={pt.y} r={radius * u} fill={color} stroke={theme.colors.background.base} strokeWidth={Math.max(2, radius * u * 0.4)} />
+      <text x={horizontal ? plot.x + plot.w : pt.x} y={horizontal ? pt.y - 14 * u : labelY} textAnchor={horizontal ? 'end' : 'middle'}
+        style={{fontFamily: theme.fonts.body, fontSize: size, fontWeight: theme.weights.bold, fill: color, fontVariantNumeric: 'tabular-nums'}}>{text}</text>
+    </g>
+  );
 };
 
 export interface BarMarkProps {
