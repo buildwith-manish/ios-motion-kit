@@ -75,3 +75,6 @@ Everything below since v0.1.0, plus the one-command scene review. **Migrating:**
 
 ## v0.1.0
 - First tagged state: iOS-style tokens, glass, springs, text, dataviz, transitions, camera, audio, QA tooling, UI components, scene composition, map.
+
+## scene-morph-v1
+Additive. `kit/morph`: `sharedElement`, `MorphScene`, `resolveMorphLink`, `morphAt`; scene prop `morph` and `SceneSequence morphs` (both opt-in). Demo Kit-Morph-Demo. No migration needed.

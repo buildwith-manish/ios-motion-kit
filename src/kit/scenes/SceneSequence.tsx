@@ -22,6 +22,8 @@ import {DeviceScene} from './deviceTemplate';
 import {ChapterCard} from '../production/ChapterCard';
 import {DisclaimerCard} from '../production/DisclaimerCard';
 import {layoutSceneSequence} from './sequence';
+import {MorphScene} from '../morph/MorphScene';
+import {morphAt} from '../morph/link';
 import type {SceneDefinition, SceneDepthLevel, ScenePlacement, SceneSequenceOptions, SceneSequenceRenderOptions} from './types';
 
 /** Idle drift per depth level (off has none). Amplitude px / period seconds / scale at the design size. */
@@ -49,6 +51,8 @@ export interface SceneSequenceProps extends SceneSequenceOptions, SceneSequenceR
   frame: number;
   theme: Theme;
   scenes: readonly SceneDefinition[];
+  /** Content for linked `morph` ids (opt-in, default none): drawn as one element over the sequence, morphing across linked transitions. */
+  morphs?: (id: string) => React.ReactNode;
 }
 
 const SceneTemplate: React.FC<{frame: number; theme: Theme; placement: ScenePlacement}> = ({frame, theme, placement}) => {
@@ -137,6 +141,7 @@ export const SceneSequence: React.FC<SceneSequenceProps> = ({
   finish,
   kitRender,
   depth = 'off',
+  morphs,
 }) => {
   const {placements} = layoutSceneSequence(scenes, {transitionDuration, transitionKind});
   const time = frame / theme.canvas.fps;
@@ -167,7 +172,15 @@ export const SceneSequence: React.FC<SceneSequenceProps> = ({
     content = <SceneLayer frame={frame} theme={theme} placement={placement} defaultAtmosphere={atmosphere} depth={depth} />;
   }
 
-  const framed = <div style={{position: 'absolute', inset: 0, width: theme.canvas.width, height: theme.canvas.height, overflow: 'hidden', background: theme.colors.background.deep}}>{content}</div>;
+  const morph = morphs ? morphAt(placements, frame, theme.canvas.fps) : undefined;
+  const framed = (
+    <div style={{position: 'absolute', inset: 0, width: theme.canvas.width, height: theme.canvas.height, overflow: 'hidden', background: theme.colors.background.deep}}>
+      {content}
+      {morph && morphs && (
+        <MorphScene frame={frame} fps={theme.canvas.fps} from={morph.state.rect} to={morph.state.rect} start={0} duration={1}>{morphs(morph.id)}</MorphScene>
+      )}
+    </div>
+  );
   const finished = finish && finish !== 'off'
     ? <Finish level={finish} finalOnly kitRender={kitRender}>{framed}</Finish>
     : framed;

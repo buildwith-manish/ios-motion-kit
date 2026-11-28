@@ -2,7 +2,7 @@ import type {FormatPresetName, FormatSpec} from '../text/format';
 import type {AtmospherePreset} from '../background';
 import type {ShortfallBarsData, TickerStep} from '../dataviz';
 import type {FinishLevel} from '../finish';
-import type {TransitionKind, MotionBlurOption} from '../transitions';
+import type {TransitionKind, MotionBlurOption, Rect} from '../transitions';
 import type {ChoroplethOrder} from '../map/choroplethTiming';
 import type {DataManifest} from '../data/manifest';
 import type {EmphasisFocus} from '../charts/emphasis';
@@ -21,6 +21,8 @@ interface SceneBase {
   duration: number;
   transition?: SceneTransition | false;
   atmosphere?: AtmospherePreset | false;
+  /** Links this scene to an adjacent one with the same morph id (shared-element morph); see kit/morph. */
+  morph?: {id: string; fromRect: Rect; toRect: Rect};
 }
 
 export interface HookSceneData extends SceneBase {

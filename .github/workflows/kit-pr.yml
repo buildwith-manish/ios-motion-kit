@@ -49,6 +49,10 @@ jobs:
             entry: src/kit/ui/entry.tsx
             comp: Kit-Ui-Demo,Kit-Ui-Demo-Vertical,Kit-Ui-Demo-30fps
             times: 2,4.5,7.5,8.5
+          - suite: morph
+            entry: src/kit/morph/entry.tsx
+            comp: Kit-Morph-Demo
+            times: 1.5,3.4,3.7,4.5,7
           - suite: device
             entry: src/kit/device/entry.tsx
             comp: Kit-Device-Demo,Kit-Device-Demo-Vertical

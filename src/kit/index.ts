@@ -17,6 +17,7 @@ export * from './ui';
 export * from './device';
 export type {Box} from './qa'; // device also exports a Box: keep the qa one at the kit root (device's stays at kit/device)
 export * from './scenes';
+export * from './morph';
 export * from './map';
 export * from './charts';
 export * from './data/manifest';
