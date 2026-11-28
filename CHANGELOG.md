@@ -78,3 +78,6 @@ Everything below since v0.1.0, plus the one-command scene review. **Migrating:**
 
 ## scene-morph-v1
 Additive. `kit/morph`: `sharedElement`, `MorphScene`, `resolveMorphLink`, `morphAt`; scene prop `morph` and `SceneSequence morphs` (both opt-in). Demo Kit-Morph-Demo. No migration needed.
+
+## motion-blur-v1
+- `blurFromVelocity` (motion), Kit-MotionBlur-Demo, `kit_blur_perf.mjs`. `motionBlur` on TransitionScene/CameraRig already existed (default off); additive, no migration.

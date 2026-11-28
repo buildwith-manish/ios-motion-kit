@@ -22,6 +22,7 @@ const hero = iosSpring(t - 1, SPRING_PRESETS.hero.response, {bounce: SPRING_PRES
 | `enterStyle(state)` | State to an inline style patch. |
 | `idleDrift`, `heartbeat`, `microEvent` | Ambient signals; time and periods in seconds. |
 | `travelBlur(pxPerFrame, fps?)`, `gatedTravelBlur` | Directional-blur length; the gated one returns 0 at 1px/frame or slower. |
+| `blurFromVelocity(prev, cur, {max, shutter, minSpeed})` | Pure blur vector `{dx, dy, length}` from two consecutive positions (number or `{x, y}`, px). 0 at <= 1 px/frame, `speed x shutter`, capped at `max` (default 14, hard 20). Feeds `<MotionBlur>` (transitions); opt-in `motionBlur` on `TransitionScene` and `CameraRig`, default off. Demo: Kit-MotionBlur-Demo. |
 | `staggerDelay(i, gapSeconds?)` | Delay for the i-th item in a group, in seconds. |
 | `secondsToFrames`, `framesToSeconds` | Conversions at a given fps. |
 | `enterStack(n, {start, stagger})`, `emphasize(at)`, `exit(at)`, `handoff(from, to)` | Choreography presets (choreo.ts): `{start, progress(time)}` items in seconds. |
