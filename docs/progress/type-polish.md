@@ -4,4 +4,4 @@
 - [x] 2 trackingFor/autoTracking + numberSize/NumberText + tests
 - [x] 3 moneyFeatures/moneyCase; case+zero NOT in subsets (tnum, pnum only)
 - [x] 4 docs, changelog
-- [ ] [qa] push, CI green, tag type-polish-v1
+- [x] [qa] push 324a40b, kit-main-ci green (Font check, Visual ok); tagged type-polish-v1
