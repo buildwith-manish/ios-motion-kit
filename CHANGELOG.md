@@ -6,6 +6,8 @@ Newest first. One section per tag; features that were never tagged are listed un
 ## finance-charts-v1
 - `AreaMark glow` (default false): blurred duplicate of the top edge under the outline, series colour, contrast-safe opacity. `<SparklineMark>`: thin-stroke `LineMark` + glowing `AreaMark`, for small-multiples/card scenes. `<Scrubber at tone?>`: playhead inside `<Chart>` — guide line, pulsing-halo dot, hero value label sized with `numberSize` (tabular figures). `scrubGeometry(layout, values, at)` is the pure geometry (fractional index, gaps skipped). All additive; existing line recipes unchanged by default.
 - Migrating: none (additive).
+## type-polish-v1
+- `trackingFor`, opt-in `autoTracking` (scaleStyle hero/number/figure, NumberText, numberSize), `moneyFeatures` + opt-in `moneyCase` (no-op: shipped subsets lack `case`/`zero`), `Kit-Type-Demo`; font check now requires an exact loaded face per used weight and Inter 400 for `heroLight`. Nothing existing changes; no migration.
 
 ## type-weights-v1
 - Inter 400 and 500 (latin + latin-ext, OFL) bundled and loaded by `useKitFonts`; width tables `inter-400.json` / `inter-500.json`, `INTER_400` / `INTER_500`, `metricsForWeight` covers 400..700. `theme.weights.light` (400) / `medium` (500) optional; `typeScale.heroLight` (400, tracking -0.04, tabular). Regular/bold output unchanged. **Migrating:** copy the new files in `public/kit/fonts` (scaffold step) so the font gate finds them.

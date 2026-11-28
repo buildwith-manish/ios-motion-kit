@@ -249,5 +249,9 @@ export const collectFontState = (page) => page.evaluate(async () => {
     e.count++;
     seen.set(key, e);
   }
-  return {faces, used: [...seen.values()]};
+  const roles = [...document.querySelectorAll('[data-kit-role]')].map((el) => {
+    const cs = getComputedStyle(el);
+    return {role: el.getAttribute('data-kit-role'), expect: Number(el.getAttribute('data-kit-weight')) || null, family: cs.fontFamily.split(',')[0].trim().replace(/["']/g, ''), weight: cs.fontWeight, loaded: document.fonts.check(`${cs.fontWeight} 16px "${cs.fontFamily.split(',')[0].trim().replace(/["']/g, '')}"`)};
+  });
+  return {faces, used: [...seen.values()], roles};
 });

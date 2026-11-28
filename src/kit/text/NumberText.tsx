@@ -2,7 +2,9 @@ import React from 'react';
 import type {CSSProperties} from 'react';
 import {MotionBlur} from '../transitions/MotionBlur';
 import {useTheme} from '../tokens/ThemeProvider';
-import {textStyle, tabularNums} from '../tokens/text';
+import {textStyle, tabularNums, moneyFeatures} from '../tokens/text';
+import {trackingFor, weightOf} from '../tokens/typeScale';
+import {unit} from '../tokens/helpers';
 import type {Theme, TypeRole} from '../tokens/types';
 import {metricsForWeight, type FontMetrics} from './metrics';
 import {buildRollSegments, digitPresence, rollValueAt} from './numberRoll';
@@ -45,7 +47,11 @@ export interface NumberTextProps {
   blurCap?: number;
   role?: TypeRole;
   color?: 'primary' | 'secondary' | 'tertiary' | 'accent' | (string & {});
-  weight?: 'regular' | 'bold';
+  weight?: 'regular' | 'bold' | 'light' | 'medium';
+  /** Opt-in: tracking from trackingFor(size, weight) instead of the role's fixed tracking (default false). */
+  autoTracking?: boolean;
+  /** Opt-in: moneyFeatures() (tnum + case) instead of plain tnum (default false). */
+  moneyCase?: boolean;
   /** Font size in canvas px. Default: the role's size scaled to the canvas. */
   fontSize?: number;
   metrics?: FontMetrics;
@@ -129,9 +135,9 @@ export const NumberText: React.FC<NumberTextProps> = (raw) => {
     : raw;
   const {frame, start = 0, duration = 0.9, from = 0, to, then, decimals = 0, prefix = '', suffix = '', groupSep = ',', decimalSep = '.', layout = 'collapse', motionBlur = true, blurCap = 14, role = 'number'} = props;
   const fps = props.fps ?? theme.canvas.fps;
-  const base = textStyle(theme, role, {color: props.color, weight: props.weight, tabular: true});
+  const base = textStyle(theme, role, {color: props.color, weight: props.weight, tabular: true, moneyCase: props.moneyCase});
   const fontPx = props.fontSize ?? (base.fontSize as number);
-  const metrics = props.metrics ?? metricsForWeight(theme.weights[props.weight ?? theme.type[role].weight]);
+  const metrics = props.metrics ?? metricsForWeight(weightOf(theme, props.weight ?? theme.type[role].weight));
   const colW = metrics.digit * fontPx;
   const lineBoxPx = fontPx * LINE_BOX;
 
@@ -187,7 +193,8 @@ export const NumberText: React.FC<NumberTextProps> = (raw) => {
     <span
       style={{
         ...base,
-        ...tabularNums(),
+        ...(props.moneyCase ? {fontFeatureSettings: moneyFeatures()} : tabularNums()),
+        ...(props.autoTracking ? {letterSpacing: `${trackingFor(fontPx / unit(theme), weightOf(theme, props.weight ?? theme.type[role].weight))}em`} : null),
         fontSize: fontPx,
         lineHeight: `${lineBoxPx}px`,
         display: 'inline-flex',

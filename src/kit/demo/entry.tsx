@@ -22,6 +22,7 @@ import {KitFlyCompositions} from './FlyDemo';
 import {KitFormatCompositions} from './FormatDemo';
 import {KitChartsCompositions} from './ChartsDemo';
 import {KitLiquidCompositions} from './LiquidDemo';
+import {KitTypeCompositions} from './TypeDemo';
 
 registerRoot(withKitFonts(() => (
   <>
@@ -30,6 +31,7 @@ registerRoot(withKitFonts(() => (
     <KitAudioCompositions />
     <KitCameraCompositions />
     <KitTextCompositions />
+    <KitTypeCompositions />
     <KitQaCompositions />
     <KitDatavizCompositions />
     <KitAtmosphereCompositions />

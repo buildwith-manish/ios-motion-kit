@@ -30,3 +30,9 @@ hero 160 (120..200), number 96, figure 72, title 56, stat 48, label 36, caption 
 ## Weights
 
 Theme.weights: `regular` 600 and `bold` 700 (unchanged), optional `light` 400 and `medium` 500 (`weightOf(theme, role)` falls back to 400 / 500 on older themes). `heroLight` (Apple-ad numerals): weight 400, tracking -0.04, tabular, hero size range: `scaleStyle(theme, 'heroLight')`. `metricsForWeight`: >=700 INTER_700, >=600 INTER_600, >=500 INTER_500, else INTER_400. Font check expects weights 400, 500, 600, 700.
+
+## Type polish (opt-in)
+
+- `trackingFor(sizePx, weight)` (typeScale.ts, one table `TRACKING_TABLE`): about -0.01 em at 32 px down to -0.045 em at 200 px, clamped, a little tighter for 400/500. `scaleStyle(theme, role, {autoTracking: true})` uses it for hero, number, figure only; `NumberText autoTracking` and `numberSize(..., {autoTracking: true})` use the same function. Default off: nothing existing changes.
+- `moneyFeatures({zero?})` returns `"tnum" 1, "case" 1`; opt-in `moneyCase` on `NumberText`, `Delta`, `textStyle`, `scaleStyle`. **Unavailable with the shipped subsets:** the woff2 files (latin and latin-ext, 400..700) have GSUB `tnum` and `pnum` but no `case` and no `zero`, so the option is a no-op until a fuller subset is bundled.
+- CI proof: `Kit-Type-Demo` shows heroLight (400) and a 500 hero. `scripts/kit_font_still.mjs` fails if a used weight has no loaded face of exactly that weight, or if an element tagged `data-kit-role="heroLight"` does not render in Inter 400.

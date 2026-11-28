@@ -1,5 +1,6 @@
 import type {CSSProperties} from 'react';
 import {unit} from './helpers';
+import {moneyFeatures} from './text';
 import type {ExtraWeightRole, Theme, TypeScaleEntry, TypeScaleExtraRole, TypeScaleRole, WeightRole} from './types';
 
 /**
@@ -33,11 +34,37 @@ export const weightOf = (theme: Theme, role: WeightRole | ExtraWeightRole): numb
  * CSS for a scale role: family, size (design px * unit), weight, line height, tracking, tabular figures where the role has them.
  * @example <div style={scaleStyle(theme, 'hero')}>$2,480</div>
  */
-export const scaleStyle = (theme: Theme, role: TypeScaleRole | TypeScaleExtraRole, opts: {scale?: number; color?: string; tabular?: boolean} = {}): CSSProperties => {
+export const scaleStyle = (theme: Theme, role: TypeScaleRole | TypeScaleExtraRole, opts: {scale?: number; color?: string; tabular?: boolean; weight?: WeightRole | ExtraWeightRole; autoTracking?: boolean; moneyCase?: boolean} = {}): CSSProperties => {
   const t = typeScaleOf(theme)[role];
-  const {scale = 1, color = theme.colors.text.primary, tabular = t.tabular} = opts;
+  const {scale = 1, color = theme.colors.text.primary, tabular = t.tabular, weight = t.weight, autoTracking = false, moneyCase = false} = opts;
+  const numeric = weightOf(theme, weight);
+  const tracking = autoTracking && AUTO_TRACKING_ROLES.includes(role) ? trackingFor(t.size * scale, numeric) : t.tracking;
   return {
-    fontFamily: theme.fonts[t.family], fontSize: t.size * scale * unit(theme), fontWeight: weightOf(theme, t.weight), lineHeight: t.lineHeight,
-    letterSpacing: `${t.tracking}em`, color, margin: 0, ...(tabular ? {fontVariantNumeric: 'tabular-nums', fontFeatureSettings: '"tnum" 1'} : null),
+    fontFamily: theme.fonts[t.family], fontSize: t.size * scale * unit(theme), fontWeight: numeric, lineHeight: t.lineHeight,
+    letterSpacing: `${tracking}em`, color, margin: 0,
+    ...(tabular ? {fontVariantNumeric: 'tabular-nums', fontFeatureSettings: moneyCase ? moneyFeatures() : '"tnum" 1'} : null),
   };
+};
+
+/** Tracking (em) by design size (px at 1080 short side): tighter as the size grows, clamped to the first/last row. The one table. */
+export const TRACKING_TABLE: ReadonlyArray<readonly [sizePx: number, em: number]> = [[32, -0.01], [64, -0.02], [96, -0.03], [128, -0.037], [160, -0.042], [200, -0.045]];
+/** Extra tightening (em) for light weights, which look looser at display size; keyed by max weight. */
+export const TRACKING_WEIGHT_DELTA: ReadonlyArray<readonly [maxWeight: number, em: number]> = [[400, -0.004], [500, -0.002]];
+/** Roles that scaleStyle tracks by size when autoTracking is on. */
+export const AUTO_TRACKING_ROLES: ReadonlyArray<TypeScaleRole | TypeScaleExtraRole> = ['hero', 'number', 'figure'];
+
+/**
+ * Pure: letter-spacing in em for a size in design px and a numeric weight. Linear between TRACKING_TABLE rows,
+ * clamped outside (about -0.01 at 32 px down to -0.045 at 200 px), monotonic in size, plus a small light-weight delta.
+ * @example trackingFor(160, 400) // about -0.046
+ */
+export const trackingFor = (sizePx: number, weight: number = 700): number => {
+  const T = TRACKING_TABLE;
+  let em = T[T.length - 1][1];
+  if (!(sizePx > T[0][0])) em = T[0][1];
+  else for (let i = 1; i < T.length; i++) {
+    if (sizePx <= T[i][0]) { const [x0, y0] = T[i - 1]; const [x1, y1] = T[i]; em = y0 + ((y1 - y0) * (sizePx - x0)) / (x1 - x0); break; }
+  }
+  const d = TRACKING_WEIGHT_DELTA.find(([w]) => weight <= w);
+  return Math.round((em + (d ? d[1] : 0)) * 10000) / 10000;
 };

@@ -112,7 +112,7 @@ npx remotion still  src/index.ts Kit-Dataviz-Demo out/dataviz.png --frame=300
 Chromium missing? `npm i --no-save @sparticuz/chromium`, extract it to `/tmp/chromium`, then add
 `LD_LIBRARY_PATH=/tmp` and `--browser-executable=/tmp/chromium --chrome-mode=chrome-for-testing --gl=swangle`.
 Scripts: `scripts/kit-*.mjs` / `scripts/kit_*.mjs` (stills, audits, QA); `scripts/kit-camera-audit.ts` runs with `npx tsx`; the `.py` generators need `numpy` + `scipy` (`kit-font-metrics.py` needs `fonttools`).
-Fonts: Inter 400/500/600/700 are bundled (docs/fonts.md); `theme.weights.light`/`medium` and `typeScale.heroLight` give Apple-ad numerals (`scaleStyle(theme, 'heroLight')`).
+Type polish: opt-in `autoTracking` (`trackingFor`) and `moneyCase` (`moneyFeatures`; `case` is not in the shipped subsets, see docs/fonts.md); `Kit-Type-Demo` and the font check prove weights 400/500 are used. Fonts: Inter 400/500/600/700 are bundled (docs/fonts.md); `theme.weights.light`/`medium` and `typeScale.heroLight` give Apple-ad numerals (`scaleStyle(theme, 'heroLight')`).
 
 ## Test and visual regression
 
