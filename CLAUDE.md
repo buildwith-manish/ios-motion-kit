@@ -26,6 +26,7 @@ Reusable, video-agnostic iOS-style motion kit for Remotion 4.0.250 / React 18.3.
 | `node scripts/kit_blur_perf.mjs` | ms/frame with motion blur off vs on (Kit-MotionBlur-Perf-*); CI job `Motion blur perf`, `[qa]` | CI only (Chromium) |
 | `node scripts/kit_banding_check.mjs` | banding vs presets and Finish dither (Kit-Banding-Gradient); report in out/banding | CI only, `[qa]` (Chromium + ffmpeg) |
 | `node scripts/kit_font_still.mjs` | fails if a demo frame uses a fallback font; rules in scripts/kit_font_check.mjs; fonts/licenses in docs/fonts.md | CI only, `[qa]` (Chromium) |
+| `node scripts/kit_hero3d_render.mjs --part=1..4`, `kit_hero3d_check.mjs` | Kit-Hero3D-Demo (entry `src/kit/demo/hero3dEntry.tsx`, folder `src/kit/hero3d/`, imports three: not in the kit index); CI jobs `hero3d` + `hero3d-merge`, `[qa]` | CI only (Chromium) |
 | `npm run kit:init` | scripts/kit_init.mjs | see script |
 | `npm run kit:audio` / `kit:sfx-report` / `kit:shrink-previews` | music / SFX report / shrink previews | needs python3, numpy, scipy / bash |
 | `npm run kit:tts-prep, vo-normalize, vo-words, vo-layout, vo-envelope, pace-audit, config-check, figures-check, chapters, chapters-check, dump-cues, mix-check, normalize, contact-sheet, scene-stills` | the 8-step video pipeline (docs/pipeline.md) | tools run in video repos; contact-sheet and scene-stills need Chromium: CI only |
