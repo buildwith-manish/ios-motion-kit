@@ -1,6 +1,6 @@
 import type {CSSProperties} from 'react';
 import {unit} from './helpers';
-import {moneyFeatures} from './text';
+import {moneyFeatures} from './features';
 import type {ExtraWeightRole, Theme, TypeScaleEntry, TypeScaleExtraRole, TypeScaleRole, WeightRole} from './types';
 
 /**

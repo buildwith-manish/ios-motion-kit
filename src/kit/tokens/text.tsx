@@ -1,6 +1,8 @@
 import React from 'react';
 import type {CSSProperties, ReactNode} from 'react';
 import {unit} from './helpers';
+import {moneyFeatures} from './features';
+export {moneyFeatures};
 import {useTheme} from './ThemeProvider';
 import type {ExtraWeightRole, Theme, TypeRole, WeightRole} from './types';
 
@@ -9,12 +11,6 @@ import type {ExtraWeightRole, Theme, TypeRole, WeightRole} from './types';
  * @example <span style={tabularNums()}>$12,400</span>
  */
 export const tabularNums = (): CSSProperties => ({fontVariantNumeric: 'tabular-nums', fontFeatureSettings: '"tnum" 1'});
-
-/**
- * OpenType features for money: tabular figures + case-sensitive forms (currency signs and +/- sit at cap height); optional slashed zero.
- * @example <span style={{fontFeatureSettings: moneyFeatures({zero: true})}}>$12,400</span>
- */
-export const moneyFeatures = (opts: {zero?: boolean} = {}): string => `"tnum" 1, "case" 1${opts.zero ? ', "zero" 1' : ''}`;
 
 /** Options for textStyle(). */
 export interface TextStyleOptions {
