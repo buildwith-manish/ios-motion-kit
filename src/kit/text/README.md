@@ -42,7 +42,7 @@ Fonts, licenses and loading rules: `docs/fonts.md`. Type scale tokens (hero, num
 
 ## Width tables (fonts)
 
-`fonts/inter-600.json` and `inter-700.json` match the theme weights (600 / 700). For another font run the build step and
+`fonts/inter-600.json` and `inter-700.json` match the theme weights (600 / 700); `inter-400.json` / `inter-500.json` match the optional `weights.light` / `weights.medium` (INTER_400, INTER_500). For another font run the build step and
 pass the result as `metrics`:
 
 ```

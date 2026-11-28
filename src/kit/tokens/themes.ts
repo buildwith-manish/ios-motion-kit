@@ -48,7 +48,7 @@ const FONTS: Theme['fonts'] = {
 };
 
 /** Exactly two weights. */
-const WEIGHTS: Theme['weights'] = {regular: 600, bold: 700};
+const WEIGHTS: Theme['weights'] = {regular: 600, bold: 700, light: 400, medium: 500};
 
 /**
  * "midnight": deep navy with a mint accent (the Video 4 look).

@@ -1,3 +1,5 @@
+import inter400 from './fonts/inter-400.json';
+import inter500 from './fonts/inter-500.json';
 import inter600 from './fonts/inter-600.json';
 import inter700 from './fonts/inter-700.json';
 
@@ -19,6 +21,10 @@ export interface FontMetrics {
   advances: Record<string, number>;
 }
 
+/** Inter Regular (400), theme.weights.light. */
+export const INTER_400: FontMetrics = inter400 as FontMetrics;
+/** Inter Medium (500), theme.weights.medium. */
+export const INTER_500: FontMetrics = inter500 as FontMetrics;
 /** Inter SemiBold (600), the kit's default regular weight. Latin, Latin-1, typographic punctuation, currency. */
 export const INTER_600: FontMetrics = inter600 as FontMetrics;
 /** Inter Bold (700), the kit's default bold weight. */
@@ -29,7 +35,7 @@ export const INTER_700: FontMetrics = inter700 as FontMetrics;
  * uses a different font (generate it with scripts/kit-font-metrics.py).
  * @example const m = metricsForWeight(theme.weights.bold); // INTER_700
  */
-export const metricsForWeight = (weight: number): FontMetrics => (weight >= 700 ? INTER_700 : INTER_600);
+export const metricsForWeight = (weight: number): FontMetrics => (weight >= 700 ? INTER_700 : weight >= 600 ? INTER_600 : weight >= 500 ? INTER_500 : INTER_400);
 
 const isCombining = (cp: number): boolean =>
   (cp >= 0x300 && cp <= 0x36f) || (cp >= 0x591 && cp <= 0x5c7) || (cp >= 0x64b && cp <= 0x65f) || cp === 0x200d || cp === 0x200c || (cp >= 0xfe00 && cp <= 0xfe0f);

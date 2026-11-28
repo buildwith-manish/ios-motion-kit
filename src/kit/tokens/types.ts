@@ -65,6 +65,10 @@ export type FontRole = 'display' | 'body';
 /** Roles of the finer type scale (Theme.typeScale). */
 export type TypeScaleRole = 'hero' | 'number' | 'figure' | 'title' | 'stat' | 'label' | 'caption' | 'footnote';
 export type WeightRole = 'regular' | 'bold';
+/** Optional extra weights (theme.weights.light = 400, medium = 500) for display numerals; absent on older custom themes. */
+export type ExtraWeightRole = 'light' | 'medium';
+/** Extra type-scale roles (typeScaleOf() always has them; custom Theme.typeScale may omit them). */
+export type TypeScaleExtraRole = 'heroLight';
 export type EasingName = 'ios' | 'standard' | 'decelerate' | 'accelerate';
 export type SafeKind = 'title' | 'action';
 
@@ -106,7 +110,9 @@ export interface GlassTierSpec {
 }
 
 /** Type-scale entry of Theme.typeScale: a TypeStyle plus the fit range (design px) used by numberSize()/fitText(). */
-export interface TypeScaleEntry extends TypeStyle {
+export interface TypeScaleEntry extends Omit<TypeStyle, 'weight'> {
+  /** Theme weight role; 'light' / 'medium' are the optional extras. */
+  weight: WeightRole | ExtraWeightRole;
   /** Smallest size the role may shrink to when fitting. Never below the layout-lint minimum for its kind. */
   min: number;
   /** Largest size the role may grow to when fitting. */
@@ -162,10 +168,10 @@ export interface Theme {
   spacing: Record<SpacingKey, number>;
   type: Record<TypeRole, TypeStyle>;
   /** Finer scale: hero, number, figure, title, stat, label, caption, footnote. Optional so older custom themes stay valid; read it with typeScaleOf(). */
-  typeScale?: Record<TypeScaleRole, TypeScaleEntry>;
+  typeScale?: Record<TypeScaleRole, TypeScaleEntry> & Partial<Record<TypeScaleExtraRole, TypeScaleEntry>>;
   fonts: Record<FontRole, string>;
-  /** Exactly two weights. */
-  weights: Record<WeightRole, number>;
+  /** regular + bold always; light (400) and medium (500) are optional extras. */
+  weights: Record<WeightRole, number> & Partial<Record<ExtraWeightRole, number>>;
   safeArea: {landscape: SafeAreaSet; portrait: SafeAreaSet};
   motion: MotionTokens;
 }

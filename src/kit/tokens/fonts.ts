@@ -2,7 +2,7 @@ import {useEffect, useState} from 'react';
 import {cancelRender, continueRender, delayRender, staticFile} from 'remotion';
 
 /**
- * Bundled Inter (SIL OFL 1.1, see public/kit/fonts/LICENSE). Two weights, matching Theme.weights, in the latin and
+ * Bundled Inter (SIL OFL 1.1, see public/kit/fonts/LICENSE). Four weights (400 and 500 are the optional Theme.weights.light / medium, 600 / 700 the defaults), in the latin and
  * latin-ext subsets (latin-ext carries the rupee sign and most European accents). Served from public/kit/fonts via
  * staticFile(), so renders, stills and the QA scripts need no network and match the final output.
  */
@@ -22,6 +22,10 @@ export const KIT_FONT_FAMILY = 'Inter';
 
 /** Every bundled font file. */
 export const KIT_FONT_FILES: readonly KitFontFile[] = [
+  {family: KIT_FONT_FAMILY, weight: 400, file: 'kit/fonts/inter-latin-400-normal.woff2', unicodeRange: LATIN},
+  {family: KIT_FONT_FAMILY, weight: 400, file: 'kit/fonts/inter-latin-ext-400-normal.woff2', unicodeRange: LATIN_EXT},
+  {family: KIT_FONT_FAMILY, weight: 500, file: 'kit/fonts/inter-latin-500-normal.woff2', unicodeRange: LATIN},
+  {family: KIT_FONT_FAMILY, weight: 500, file: 'kit/fonts/inter-latin-ext-500-normal.woff2', unicodeRange: LATIN_EXT},
   {family: KIT_FONT_FAMILY, weight: 600, file: 'kit/fonts/inter-latin-600-normal.woff2', unicodeRange: LATIN},
   {family: KIT_FONT_FAMILY, weight: 600, file: 'kit/fonts/inter-latin-ext-600-normal.woff2', unicodeRange: LATIN_EXT},
   {family: KIT_FONT_FAMILY, weight: 700, file: 'kit/fonts/inter-latin-700-normal.woff2', unicodeRange: LATIN},

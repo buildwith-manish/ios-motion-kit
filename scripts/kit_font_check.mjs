@@ -2,7 +2,7 @@
 // faces: [{family, weight, status}] (document.fonts); used: [{family, weight, count, sample, loaded}] (text on screen).
 
 /** Problems found, as strings; empty means every kit face is loaded and all on-screen text uses it. */
-export const fontProblems = ({faces, used}, {family = 'Inter', weights = [600, 700], allowFamilies = []} = {}) => {
+export const fontProblems = ({faces, used}, {family = 'Inter', weights = [400, 500, 600, 700], allowFamilies = []} = {}) => {
   const out = [];
   const mine = faces.filter((f) => f.family === family);
   if (mine.length === 0) out.push(`no "${family}" FontFace registered: every frame would use a fallback font`);
