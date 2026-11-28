@@ -26,8 +26,12 @@ const filesUnder = (directory) => readdirSync(directory, {withFileTypes: true}).
   return sourceExtensions.has(extname(path)) ? [path] : [];
 });
 
+// The device module (kit/device) and its scene template are the one place device-style chrome is intended.
+const allowed = ['src/kit/device/', 'src/kit/scenes/deviceTemplate.tsx'];
 const findings = [];
 for (const path of filesUnder(sourceRoot)) {
+  const rel = relative(process.cwd(), path).split('\\').join('/');
+  if (allowed.some((a) => rel.startsWith(a))) continue;
   const lines = readFileSync(path, 'utf8').split(/\r?\n/);
   lines.forEach((line, index) => {
     if (forbidden.some((pattern) => pattern.test(line))) {
