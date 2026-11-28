@@ -1,4 +1,5 @@
 import {buildGlassTiers} from './glassTiers';
+import {buildElevation} from './elevation';
 import {CANVAS} from './canvas';
 import './fonts';
 import type {MotionTokens, RadiusKey, SafeAreaSet, SpacingKey, Theme, TypeRole, TypeStyle} from './types';
@@ -76,6 +77,7 @@ export const midnight: Theme = {
     ink: '#000000', inkGain: 1,
     shimmer: '#FFFFFF', shimmerAlpha: 0.4,
   }),
+  elevation: buildElevation('#000000', 1),
   radius: RADIUS,
   spacing: SPACING,
   type: TYPE,

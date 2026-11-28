@@ -36,7 +36,8 @@ Reusable, video-agnostic iOS-style motion kit for Remotion 4.0.250 / React 18.3.
 - `transitions`: TransitionScene. `camera`: CameraRig, Tilt3D, DepthLayers, RackFocus. `timing`: word-timing parsers and timeline builder.
 - `audio`: cues, CueTrack, MusicBed, ducking; `families.ts` lists SFX families, `sfx-manifest.json` is generated.
 - `device`: DeviceFrame, LockScreen, WalletCard, NotificationBanner + pure geometry (`device/geometry.ts`); demo `src/kit/device/entry.tsx` (Kit-Device-Demo[-Vertical]); scene type `device`.
-- `ui`: Pill, Chip, Button, Toggle, ListGroup, Sheet, etc. `scenes`: JSON scene templates + SceneSequence (map scenes in `mapTemplates.tsx`).
+- `ui`: Pill, Chip, Button, Toggle, ListGroup, Sheet, etc. `scenes`: JSON scene templates + SceneSequence (map scenes in `mapTemplates.tsx`; opt-in `depth` prop 'off'|'subtle'|'full' wraps layers in camera/DepthLayers, default 'off').
+- `tokens`: also has `elevation.ts` (`buildElevation`, theme.elevation e0..e4 shadow layers + glass tier; `elevationCss`/`elevationFilter` in `helpers.ts`).
 - `map`: map components (docs/kit-map-progress.md). `data`: data manifest helpers. `qa`: safe-area, contrast, motion, loudness checks.
 - `background`, `finish`, `icons`, `production`: exported from index.ts; see each folder. `demo`: demo compositions and entry.tsx.
 - `scripts/`: `kit-*.mjs` / `kit_*.mjs` stills, audits, QA, data; `map_*` map bake/verify; `sfx_*`; `new-video.mjs`. `scripts/pipeline/`: 8-step pipeline tools + `video.config.schema.json`, `config.defaults.json`.

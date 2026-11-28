@@ -81,6 +81,17 @@ export interface ShadowSpec {
   color: string;
 }
 
+/** Elevation levels: e0 (flat) .. e4 (highest). */
+export type ElevationKey = 'e0' | 'e1' | 'e2' | 'e3' | 'e4';
+
+/** One elevation step: stacked shadow layers plus the glass tier that reads best at that height. */
+export interface ElevationSpec {
+  /** Zero or more stacked box-shadow layers, darkest/tightest first. Empty at e0 (flat). */
+  shadows: ShadowSpec[];
+  /** Which `Theme.glass` tier this elevation pairs with. */
+  glassTier: GlassTierName;
+}
+
 /** Everything needed to draw one glass tier. */
 export interface GlassTierSpec {
   /** Faint dark underlay so text stays readable over bright backdrops. */
@@ -162,6 +173,8 @@ export interface Theme {
   canvas: Canvas;
   colors: ThemeColors;
   glass: Record<GlassTierName, GlassTierSpec>;
+  /** Shadow-layer elevation scale e0..e4; optional so older custom themes stay valid (read with `theme.elevation?.[key]`). */
+  elevation?: Record<ElevationKey, ElevationSpec>;
   /** px at the 1080 design size. */
   radius: Record<RadiusKey, number>;
   /** 4pt grid: key n = n * 4 px at the 1080 design size. */

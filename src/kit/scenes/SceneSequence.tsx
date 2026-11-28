@@ -1,9 +1,11 @@
 import React from 'react';
 import {Atmosphere} from '../background';
+import {CameraRig, DepthLayer, DepthLayers, depthTransform, type DepthIdle, type DepthTransform} from '../camera';
 import {Finish} from '../finish';
 import {TransitionScene} from '../transitions';
 import {ThemeProvider} from '../tokens/ThemeProvider';
-import type {Theme} from '../tokens';
+import {elevationFilter, unit} from '../tokens';
+import type {ElevationKey, Theme} from '../tokens';
 import {
   Comparison,
   EndCard,
@@ -20,7 +22,28 @@ import {DeviceScene} from './deviceTemplate';
 import {ChapterCard} from '../production/ChapterCard';
 import {DisclaimerCard} from '../production/DisclaimerCard';
 import {layoutSceneSequence} from './sequence';
-import type {SceneDefinition, ScenePlacement, SceneSequenceOptions, SceneSequenceRenderOptions} from './types';
+import type {SceneDefinition, SceneDepthLevel, ScenePlacement, SceneSequenceOptions, SceneSequenceRenderOptions} from './types';
+
+/** Idle drift per depth level (off has none). Amplitude px / period seconds / scale at the design size. */
+const DEPTH_IDLE: Record<Exclude<SceneDepthLevel, 'off'>, DepthIdle> = {
+  subtle: {amplitude: 8, periodSeconds: 28, scale: 0.006},
+  full: {amplitude: 16, periodSeconds: 20, scale: 0.012},
+};
+
+/** Elevation token applied to the near (content) layer at each depth level. */
+const DEPTH_ELEVATION: Record<Exclude<SceneDepthLevel, 'off'>, ElevationKey> = {subtle: 'e2', full: 'e3'};
+
+/** Depth of the near (content) layer vs the far (atmosphere) layer at 0.1; shared by rendering and tests. */
+const DEPTH_NEAR = 0.7;
+const DEPTH_FAR = 0.1;
+
+/**
+ * Pure offset for one scene layer at `level` and `depth` (0 far .. 1 near) at `time` seconds: identity at 'off',
+ * otherwise the same idle drift {@link DepthLayers} applies, with no camera pose (scenes only idle-drift here).
+ * @example sceneParallaxOffset('subtle', 0.7, 2) // {x, y, scale} near-layer drift at 2s
+ */
+export const sceneParallaxOffset = (level: SceneDepthLevel, depth: number, time: number): DepthTransform =>
+  level === 'off' ? {x: 0, y: 0, scale: 1} : depthTransform(depth, undefined, time, DEPTH_IDLE[level]);
 
 export interface SceneSequenceProps extends SceneSequenceOptions, SceneSequenceRenderOptions {
   frame: number;
@@ -71,12 +94,35 @@ const SceneLayer: React.FC<{
   theme: Theme;
   placement: ScenePlacement;
   defaultAtmosphere?: SceneSequenceProps['atmosphere'];
-}> = ({frame, theme, placement, defaultAtmosphere}) => {
+  depth?: SceneDepthLevel;
+}> = ({frame, theme, placement, defaultAtmosphere, depth = 'off'}) => {
   const preset = placement.scene.atmosphere === undefined ? defaultAtmosphere : placement.scene.atmosphere;
   const content = <SceneTemplate frame={frame} theme={theme} placement={placement} />;
+
+  if (depth === 'off') {
+    return (
+      <div style={{position: 'absolute', inset: 0, overflow: 'hidden', background: theme.colors.background.deep}}>
+        {preset ? <Atmosphere frame={frame} preset={preset} quiet theme={theme}>{content}</Atmosphere> : content}
+      </div>
+    );
+  }
+
+  const elevation = theme.elevation?.[DEPTH_ELEVATION[depth]];
+  const nearStyle = elevation ? {filter: elevationFilter(elevation, unit(theme))} : undefined;
+  const layers = (camera?: {x: number; y: number; scale: number; rotate: number}) => (
+    <DepthLayers frame={frame} theme={theme} camera={camera} idle={DEPTH_IDLE[depth]}>
+      {preset && <DepthLayer depth={DEPTH_FAR}><Atmosphere frame={frame} preset={preset} quiet theme={theme} /></DepthLayer>}
+      <DepthLayer depth={DEPTH_NEAR} style={nearStyle}>{content}</DepthLayer>
+    </DepthLayers>
+  );
+
   return (
     <div style={{position: 'absolute', inset: 0, overflow: 'hidden', background: theme.colors.background.deep}}>
-      {preset ? <Atmosphere frame={frame} preset={preset} quiet theme={theme}>{content}</Atmosphere> : content}
+      {depth === 'full' ? (
+        <CameraRig frame={frame} theme={theme} keyframes={[{t: placement.start}, {t: placement.end, scale: 1.04, ease: 'ios'}]}>
+          {(cam) => layers(cam.state)}
+        </CameraRig>
+      ) : layers()}
     </div>
   );
 };
@@ -90,6 +136,7 @@ export const SceneSequence: React.FC<SceneSequenceProps> = ({
   atmosphere,
   finish,
   kitRender,
+  depth = 'off',
 }) => {
   const {placements} = layoutSceneSequence(scenes, {transitionDuration, transitionKind});
   const time = frame / theme.canvas.fps;
@@ -111,13 +158,13 @@ export const SceneSequence: React.FC<SceneSequenceProps> = ({
         response={transition.response}
         curve={transition.curve}
         motionBlur={transition.motionBlur}
-        outgoing={<SceneLayer frame={frame} theme={theme} placement={transitionPlacement} defaultAtmosphere={atmosphere} />}
-        incoming={<SceneLayer frame={frame} theme={theme} placement={incoming} defaultAtmosphere={atmosphere} />}
+        outgoing={<SceneLayer frame={frame} theme={theme} placement={transitionPlacement} defaultAtmosphere={atmosphere} depth={depth} />}
+        incoming={<SceneLayer frame={frame} theme={theme} placement={incoming} defaultAtmosphere={atmosphere} depth={depth} />}
       />
     );
   } else {
     const placement = placements.find(({start, end}) => time >= start && time < end) ?? (time < placements[0].start ? placements[0] : placements[placements.length - 1]);
-    content = <SceneLayer frame={frame} theme={theme} placement={placement} defaultAtmosphere={atmosphere} />;
+    content = <SceneLayer frame={frame} theme={theme} placement={placement} defaultAtmosphere={atmosphere} depth={depth} />;
   }
 
   const framed = <div style={{position: 'absolute', inset: 0, width: theme.canvas.width, height: theme.canvas.height, overflow: 'hidden', background: theme.colors.background.deep}}>{content}</div>;

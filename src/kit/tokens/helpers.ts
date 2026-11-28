@@ -1,5 +1,5 @@
 import {cubicBezier, secondsToFrames, framesToSeconds} from '../motion';
-import type {EasingName, SafeKind, SafeRect, ShadowSpec, Theme} from './types';
+import type {EasingName, ElevationSpec, SafeKind, SafeRect, ShadowSpec, Theme} from './types';
 
 /** Design size of the shorter canvas side that every px token is authored against. */
 export const DESIGN_SHORT_SIDE = 1080;
@@ -76,3 +76,17 @@ export const ease = (theme: Theme, name: EasingName): ((x: number) => number) =>
  */
 export const shadowCss = (s: ShadowSpec, scale: number = 1): string =>
   `${s.x * scale}px ${s.y * scale}px ${s.blur * scale}px ${s.spread * scale}px ${s.color}`;
+
+/**
+ * ElevationSpec -> CSS `box-shadow` value (comma-joined layers), scaled by `scale`. 'none' at e0 (no layers).
+ * @example boxShadow: elevationCss(theme.elevation.e2, unit(theme))
+ */
+export const elevationCss = (spec: ElevationSpec, scale: number = 1): string =>
+  spec.shadows.length ? spec.shadows.map((s) => shadowCss(s, scale)).join(', ') : 'none';
+
+/**
+ * ElevationSpec -> CSS `filter: drop-shadow(...)` layers, for wrapping non-rectangular content. 'none' at e0.
+ * @example filter: elevationFilter(theme.elevation.e3, unit(theme))
+ */
+export const elevationFilter = (spec: ElevationSpec, scale: number = 1): string =>
+  spec.shadows.length ? spec.shadows.map((s) => `drop-shadow(${s.x * scale}px ${s.y * scale}px ${s.blur * scale}px ${s.color})`).join(' ') : 'none';

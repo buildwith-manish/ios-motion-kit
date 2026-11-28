@@ -61,6 +61,10 @@ jobs:
             entry: src/kit/scenes/entry.tsx
             comp: Kit-Scenes-Demo
             times: 2,7,12,17,22,27
+          - suite: scene-depth
+            entry: src/kit/scenes/entry.tsx
+            comp: Kit-Scene-Depth-Off,Kit-Scene-Depth-Subtle,Kit-Scene-Depth-Full
+            times: 2,6,10
           - suite: chart-headline
             entry: src/kit/scenes/entry.tsx
             comp: Kit-ChartHeadline-Demo,Kit-ChartHeadline-Demo-Vertical

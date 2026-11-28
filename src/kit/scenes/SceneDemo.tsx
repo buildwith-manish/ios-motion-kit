@@ -122,6 +122,16 @@ const SceneDemoFrame: React.FC<{canvas: Canvas}> = ({canvas}) => {
   return <SceneSequence frame={frame} theme={theme} scenes={SCENE_DEMO_SCENES} atmosphere="deep-ocean" finish="light" />;
 };
 
+/** Object-centric subset (device/phone/lock-screen/card scenes) used by the depth demos below. */
+const SCENE_DEPTH_SCENES: readonly SceneDefinition[] = SCENE_DEMO_SCENES.filter((s) => s.type === 'device' || s.type === 'stat' || s.type === 'endCard');
+const SCENE_DEPTH_DURATION_IN_FRAMES = sceneSequenceFrames(SCENE_DEPTH_SCENES, CANVAS.landscape30.fps);
+
+const SceneDepthFrame: React.FC<{canvas: Canvas; depth: 'off' | 'subtle' | 'full'}> = ({canvas, depth}) => {
+  const frame = useCurrentFrame();
+  const theme = createTheme({canvas});
+  return <SceneSequence frame={frame} theme={theme} scenes={SCENE_DEPTH_SCENES} atmosphere="deep-ocean" finish="light" depth={depth} />;
+};
+
 export const KitSceneCompositions: React.FC = () => (
   <>
   <Composition
@@ -129,6 +139,33 @@ export const KitSceneCompositions: React.FC = () => (
     component={SceneDemoFrame}
     defaultProps={{canvas: CANVAS.landscape30}}
     durationInFrames={SCENE_DEMO_DURATION_IN_FRAMES}
+    width={CANVAS.landscape30.width}
+    height={CANVAS.landscape30.height}
+    fps={CANVAS.landscape30.fps}
+  />
+  <Composition
+    id="Kit-Scene-Depth-Off"
+    component={SceneDepthFrame}
+    defaultProps={{canvas: CANVAS.landscape30, depth: 'off'}}
+    durationInFrames={SCENE_DEPTH_DURATION_IN_FRAMES}
+    width={CANVAS.landscape30.width}
+    height={CANVAS.landscape30.height}
+    fps={CANVAS.landscape30.fps}
+  />
+  <Composition
+    id="Kit-Scene-Depth-Subtle"
+    component={SceneDepthFrame}
+    defaultProps={{canvas: CANVAS.landscape30, depth: 'subtle'}}
+    durationInFrames={SCENE_DEPTH_DURATION_IN_FRAMES}
+    width={CANVAS.landscape30.width}
+    height={CANVAS.landscape30.height}
+    fps={CANVAS.landscape30.fps}
+  />
+  <Composition
+    id="Kit-Scene-Depth-Full"
+    component={SceneDepthFrame}
+    defaultProps={{canvas: CANVAS.landscape30, depth: 'full'}}
+    durationInFrames={SCENE_DEPTH_DURATION_IN_FRAMES}
     width={CANVAS.landscape30.width}
     height={CANVAS.landscape30.height}
     fps={CANVAS.landscape30.fps}

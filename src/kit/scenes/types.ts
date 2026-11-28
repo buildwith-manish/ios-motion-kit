@@ -328,8 +328,13 @@ export interface SceneSequenceOptions {
   transitionKind?: TransitionKind;
 }
 
+/** How much camera/parallax depth to add around each scene's content. Default 'off' keeps old videos unchanged. */
+export type SceneDepthLevel = 'off' | 'subtle' | 'full';
+
 export interface SceneSequenceRenderOptions {
   atmosphere?: AtmospherePreset | false;
   finish?: FinishLevel;
   kitRender?: {profile?: string};
+  /** Wraps each scene's layers in DepthLayers (+ CameraRig at 'full') for slow parallax and per-layer elevation shadows. Default 'off'. */
+  depth?: SceneDepthLevel;
 }
