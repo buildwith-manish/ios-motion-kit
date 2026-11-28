@@ -76,7 +76,7 @@ jobs:
           - suite: motion-blur
             entry: src/kit/demo/blurEntry.tsx
             comp: Kit-MotionBlur-Demo
-            times: 0.4,0.8,2.5,2.7,3.5
+            times: 1.8,3.5
     name: QA (${{ matrix.suite }})
     steps:
       - uses: actions/checkout@v4

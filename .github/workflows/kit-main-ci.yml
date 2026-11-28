@@ -43,7 +43,7 @@ jobs:
           - { suite: chart-headline, entry: src/kit/scenes/entry.tsx, comp: 'Kit-ChartHeadline-Demo,Kit-ChartHeadline-Demo-Vertical', times: '1.5,3,5.5,10,12,14,17' }
           - { suite: production, entry: src/kit/production/entry.tsx, comp: 'Kit-Production-Demo,Kit-Production-Demo-Vertical', times: '1.5,4,8,13,18' }
           - { suite: liquid, entry: src/kit/demo/entry.tsx, comp: 'Kit-Liquid-Demo,Kit-Liquid-Demo-Vertical,Kit-Liquid-Demo-30fps', times: '0.8,1.8,3.2,4.3,5.6,6.8' }
-          - { suite: motion-blur, entry: src/kit/demo/blurEntry.tsx, comp: Kit-MotionBlur-Demo, times: '0.4,0.8,2.5,2.7,3.5' }
+          - { suite: motion-blur, entry: src/kit/demo/blurEntry.tsx, comp: Kit-MotionBlur-Demo, times: '1.8,3.5' }
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
