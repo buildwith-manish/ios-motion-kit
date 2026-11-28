@@ -6,6 +6,10 @@ Newest first. One section per tag; features that were never tagged are listed un
 ## type-weights-v1
 - Inter 400 and 500 (latin + latin-ext, OFL) bundled and loaded by `useKitFonts`; width tables `inter-400.json` / `inter-500.json`, `INTER_400` / `INTER_500`, `metricsForWeight` covers 400..700. `theme.weights.light` (400) / `medium` (500) optional; `typeScale.heroLight` (400, tracking -0.04, tabular). Regular/bold output unchanged. **Migrating:** copy the new files in `public/kit/fonts` (scaffold step) so the font gate finds them.
 
+## device-hero-v1
+
+Adds `src/kit/device/` (DeviceFrame, LockScreen, WalletCard, NotificationBanner), scene type `device`, Kit-Device-Demo[-Vertical]. Additive; no migration needed. Video repos with an exhaustive `switch` over `scene.type` must handle `'device'`.
+
 ## v0.2.0 (release)
 Everything below since v0.1.0, plus the one-command scene review. **Migrating:** checkout `v0.2.0`; read the notes of the sections below that you use. Breaking: see `kit-production-port-v1` and `export-quality-v1`; otherwise none.
 - New: `npm run kit:review -- --comp <id> [--times 1,3,5] [--portrait] [--loudness]` writes `dist/review/<comp>/` with stills, a contact sheet and `review.md` merging contrast, safe-area, motion audit, layout lint (and loudness). `reusable-preview.yml` gets an opt-in `review` input (default false) that uploads that folder. Contact sheet needs ffmpeg.

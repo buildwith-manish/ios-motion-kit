@@ -16,6 +16,7 @@ import {
 } from './templates';
 import {ChoroplethScene, FlyToCityScene, RegionHighlightScene, TileGridScene} from './mapTemplates';
 import {ChartHeadlineScene} from './chartTemplates';
+import {DeviceScene} from './deviceTemplate';
 import {ChapterCard} from '../production/ChapterCard';
 import {DisclaimerCard} from '../production/DisclaimerCard';
 import {layoutSceneSequence} from './sequence';
@@ -60,6 +61,8 @@ const SceneTemplate: React.FC<{frame: number; theme: Theme; placement: ScenePlac
       return <FlyToCityScene frame={frame} start={start} theme={theme} scene={scene} />;
     case 'chartHeadline':
       return <ChartHeadlineScene frame={frame} start={start} theme={theme} scene={scene} />;
+    case 'device':
+      return <DeviceScene frame={frame} start={start} theme={theme} scene={scene} />;
   }
 };
 

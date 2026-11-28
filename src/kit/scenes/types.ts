@@ -272,6 +272,21 @@ export interface ChartHeadlineSceneData extends SceneBase {
   reveal?: {start?: number};
 }
 
+export interface DeviceSceneData extends SceneBase {
+  type: 'device';
+  /** Object on stage: a phone lock screen (default) or a wallet card. */
+  object?: 'lockScreen' | 'walletCard';
+  eyebrow?: string;
+  title: string;
+  body?: string;
+  /** lockScreen: clock and date text. */
+  time?: string;
+  date?: string;
+  notifications?: readonly {app: string; title: string; body?: string; when?: string}[];
+  /** walletCard: card details. */
+  card?: {number?: string; holder?: string; expires?: string; brand?: string};
+}
+
 export type SceneDefinition =
   | HookSceneData
   | StatSceneData
@@ -287,7 +302,8 @@ export type SceneDefinition =
   | RegionHighlightSceneData
   | TileGridSceneData
   | FlyToCitySceneData
-  | ChartHeadlineSceneData;
+  | ChartHeadlineSceneData
+  | DeviceSceneData;
 
 export interface SceneTransitionWindow extends SceneTransition {
   kind: TransitionKind;

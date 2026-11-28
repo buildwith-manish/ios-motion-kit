@@ -35,6 +35,7 @@ Reusable, video-agnostic iOS-style motion kit for Remotion 4.0.250 / React 18.3.
 - `text`: RevealText, Emphasis, NumberText, Caption. `dataviz`: SpringBar, Ring, Ticker, LineDraw, Delta, Callout. `charts`: scales, marks, Chart.
 - `transitions`: TransitionScene. `camera`: CameraRig, Tilt3D, DepthLayers, RackFocus. `timing`: word-timing parsers and timeline builder.
 - `audio`: cues, CueTrack, MusicBed, ducking; `families.ts` lists SFX families, `sfx-manifest.json` is generated.
+- `device`: DeviceFrame, LockScreen, WalletCard, NotificationBanner + pure geometry (`device/geometry.ts`); demo `src/kit/device/entry.tsx` (Kit-Device-Demo[-Vertical]); scene type `device`.
 - `ui`: Pill, Chip, Button, Toggle, ListGroup, Sheet, etc. `scenes`: JSON scene templates + SceneSequence (map scenes in `mapTemplates.tsx`).
 - `map`: map components (docs/kit-map-progress.md). `data`: data manifest helpers. `qa`: safe-area, contrast, motion, loudness checks.
 - `background`, `finish`, `icons`, `production`: exported from index.ts; see each folder. `demo`: demo compositions and entry.tsx.

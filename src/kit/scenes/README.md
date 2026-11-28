@@ -15,7 +15,7 @@ const duration = sceneSequenceDuration(scenes); // seconds
 <SceneSequence frame={frame} theme={theme} scenes={scenes} atmosphere="deep-ocean" finish="light" />;
 ```
 
-`SceneDefinition` is plain JSON: `hook`, `stat`, `ranking`, `comparison`, `neededVsEarned`, `takeaway`, `endCard`, or
+`SceneDefinition` is plain JSON: `hook`, `stat`, `ranking`, `comparison`, `neededVsEarned`, `takeaway`, `endCard`, `device`, or
 `mapHero`. Ranking step times are relative to that scene's start. Each scene can override the default transition and
 atmosphere; use `transition: false` or `atmosphere: false` to disable either. `fitSceneTitle` provides conservative
 title sizing within the theme's safe area.

@@ -52,3 +52,4 @@ export {KitUiCompositions} from '../ui/UiDemo';
 export {KitSceneCompositions} from '../scenes/SceneDemo';
 export {KitMapSceneCompositions} from '../scenes/MapScenesDemo';
 import {KitMapSceneCompositions as KitMapSceneRoot} from '../scenes/MapScenesDemo';
+export {KitDeviceCompositions} from '../device/DeviceDemo';

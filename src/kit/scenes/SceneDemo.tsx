@@ -26,6 +26,18 @@ export const SCENE_DEMO_SCENES: readonly SceneDefinition[] = [
     delta: 'A simple baseline to plan around',
   },
   {
+    id: 'device-lock',
+    type: 'device',
+    duration: 5,
+    eyebrow: 'On your lock screen',
+    title: 'The nudge arrives before the bill does',
+    body: 'A calm alert turns a surprise into a plan.',
+    notifications: [
+      {app: 'Budget', title: 'Rent is due Friday', body: '$2,000 from checking', when: 'now'},
+      {app: 'Budget', title: 'Groceries on track', body: '$510 of $560 used', when: '2m'},
+    ],
+  },
+  {
     id: 'ranking',
     type: 'ranking',
     duration: 5.5,
