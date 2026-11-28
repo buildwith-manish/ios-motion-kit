@@ -35,7 +35,7 @@ export const LockScreen: React.FC<LockScreenProps> = ({frame, start, width, heig
   const u = width / 390;
   return (
     <div style={{position: 'absolute', inset: 0, color: theme.colors.text.primary}}>
-      <div style={{position: 'absolute', left: 0, right: 0, top: L.dateY, textAlign: 'center', ...textStyle(theme, 'caption', {color: 'secondary', weight: 'bold'}), fontSize: L.dateSize}}>{date}</div>
+      <div style={{position: 'absolute', left: 0, right: 0, top: L.dateY, textAlign: 'center', ...textStyle(theme, 'caption', {color: 'primary', weight: 'bold'}), fontSize: L.dateSize}}>{date}</div>
       <div style={{position: 'absolute', left: 0, right: 0, top: L.timeY, textAlign: 'center', ...textStyle(theme, 'display', {weight: 'bold'}), fontSize: L.timeSize, lineHeight: 1}}>{time}</div>
       {notifications.map((n, i) => (
         <div key={`${n.app}-${i}`} style={{position: 'absolute', left: L.bannerX, top: notificationSlotY(L, i)}}>

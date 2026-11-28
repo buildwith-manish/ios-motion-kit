@@ -34,12 +34,12 @@ export const NotificationBanner: React.FC<NotificationBannerProps> = ({frame, st
   const m = notificationMotion(frame / theme.canvas.fps, start, index, stagger, theme.motion.spring.SMOOTH, 36 * u, end);
   return (
     <Glass tier="card" theme={theme} radius={22 * u} width={width * u} height={height * u} style={{opacity: m.opacity, transform: `translate3d(0, ${m.y}px, 0) scale(${m.scale})`, boxSizing: 'border-box', padding: `${8 * u}px ${12 * u}px`, overflow: 'hidden', ...props.style}}>
-      <div style={{display: 'flex', justifyContent: 'space-between', gap: 8 * u, ...textStyle(theme, 'caption', {color: 'secondary'}), fontSize: 11 * u}}>
+      <div style={{display: 'flex', justifyContent: 'space-between', gap: 8 * u, ...textStyle(theme, 'caption', {color: 'primary'}), fontSize: 11 * u}}>
         <span>{app}</span>
         {when && <span>{when}</span>}
       </div>
       <div style={{...textStyle(theme, 'caption', {weight: 'bold'}), fontSize: 14 * u, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis'}}>{title}</div>
-      {body && <div style={{...textStyle(theme, 'caption', {color: 'secondary'}), fontSize: 12 * u, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis'}}>{body}</div>}
+      {body && <div style={{...textStyle(theme, 'caption', {color: 'primary'}), fontSize: 12 * u, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis'}}>{body}</div>}
     </Glass>
   );
 };
