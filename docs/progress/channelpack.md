@@ -4,4 +4,4 @@
 - [x] scripts/kit_thumb.mjs + npm kit:thumb (renders dark+light, contrast + layout lint)
 - [x] tests/kit/channelPack.test.ts (11 pass)
 - [x] CI: suite `brand` (main + pr), job `thumb`; CLAUDE.md + CHANGELOG lines
-- [ ] fix round 2: contrast_check fails (dark+light), adding annotations to see findings; then CI green, tag
+- [ ] fix round 3: badge text colour was overridden by textStyle (now onAccent); re-run CI, then tag

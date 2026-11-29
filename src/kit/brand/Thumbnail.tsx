@@ -56,7 +56,7 @@ export const Thumbnail: React.FC<ThumbnailProps> = ({theme, pack, number, label,
     <div style={{position: 'absolute', inset: 0, overflow: 'hidden', background: c.background.base, color: c.text.primary, fontFamily: theme.fonts.body}}>
       <div style={{position: 'absolute', inset: 0, background: `radial-gradient(ellipse at ${cx}% ${cy}%, ${rgba(c.background.lift, 0.85)} 0%, ${rgba(c.background.lift, 0)} 62%), radial-gradient(ellipse at 100% 100%, ${rgba(c.background.deep, 0.9)} 0%, ${rgba(c.background.deep, 0)} 55%)`}} />
       <div style={{position: 'absolute', left: p(96), top: p(150)}}><ChannelLockup theme={theme} pack={pack} /></div>
-      <div data-qa-role="secondary" style={{position: 'absolute', right: p(96), top: p(150), width: p(150), height: p(150), borderRadius: '50%', background: c.accent, color: c.onAccent, display: 'flex', alignItems: 'center', justifyContent: 'center', ...textStyle(theme, 'number', {weight: 'bold'}), fontSize: p(72), boxShadow: `0 ${p(8)}px ${p(28)}px ${rgba(c.accent, 0.35)}`}}>
+      <div data-qa-role="secondary" style={{position: 'absolute', right: p(96), top: p(150), width: p(150), height: p(150), borderRadius: '50%', background: c.accent, display: 'flex', alignItems: 'center', justifyContent: 'center', ...textStyle(theme, 'number', {weight: 'bold'}), color: c.onAccent, fontSize: p(72), boxShadow: `0 ${p(8)}px ${p(28)}px ${rgba(c.accent, 0.35)}`}}>
         #{rank}
       </div>
       <div data-kit-role="hero" style={{position: 'absolute', left: p(96), top: p(380), width: p(1728), ...scaleStyle(theme, 'hero', {tabular: true}), fontSize: p(thumbNumberSize(number)), lineHeight: 1.05, whiteSpace: 'nowrap', color: c.text.primary}}>{number}</div>
