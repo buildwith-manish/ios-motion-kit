@@ -63,7 +63,8 @@ describe('episode project', () => {
 
   it('expands top-10-recap into two five-row recaps and countdown-short from rank N to 1', () => {
     const c = compileEpisode(project, ctx);
-    const recaps = c.scenes.filter((s) => s.type === 'recap') as unknown as {rows: {id: string}[]; top: number}[];
+    const recaps = c.scenes.filter((s) => s.type === 'recap') as unknown as {rows: {id: string}[]; top: number; startRank?: number}[];
+    expect(recaps.map((r) => r.startRank)).toEqual([6, undefined]);
     expect(recaps.map((r) => r.rows.map((x) => x.id).join(''))).toEqual(['fghij', 'abcde']);
     const stats = c.scenes.filter((s) => s.type === 'stat') as unknown as {title: string; label: string; value: number}[];
     expect(stats.map((s) => [s.title, s.label, s.value])).toEqual([['#3', 'Item C', 84], ['#2', 'Item B', 91], ['#1', 'Item A', 98]]);

@@ -110,7 +110,7 @@ export const EPISODE_PRESETS: Record<string, EpisodePreset> = {
       const format = optText(p, 'format');
       const {path} = rowsAt(p, 'rows', d, 10);
       return [
-        {id: `${s.id}-6-10`, type: 'recap', duration: 6, props: withFormat({title: `${title}: ranks 6 to 10`, top: 5}, format), bind: {rows: `${path}.5:10`}},
+        {id: `${s.id}-6-10`, type: 'recap', duration: 6, props: withFormat({title: `${title}: ranks 6 to 10`, top: 5, startRank: 6}, format), bind: {rows: `${path}.5:10`}},
         {id: `${s.id}-top5`, type: 'recap', duration: 6, props: withFormat({title: `${title}: top 5`, top: 5}, format), bind: {rows: `${path}.0:5`}},
         ...closing(s.id, p),
       ];

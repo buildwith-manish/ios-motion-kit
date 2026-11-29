@@ -156,6 +156,8 @@ export interface RecapSceneData extends SceneBase {
   rows: readonly {id: string; label: string; value: number}[];
   /** Rows shown. Default and maximum 8. */
   top?: number;
+  /** Rank printed beside the first row. Default 1 (use 6 when the rows start at rank 6). */
+  startRank?: number;
   format?: FormatPresetName | FormatSpec;
   choreo?: boolean;
 }

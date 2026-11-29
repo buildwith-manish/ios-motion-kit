@@ -112,7 +112,12 @@ jobs:
       - name: Install QA codec tools
         run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
       - name: Contrast check
-        run: node scripts/kit_contrast_check.mjs --comp "${{ matrix.comp }}" --entry "${{ matrix.entry }}" --times "${{ matrix.times }}" --no-images --out "out/pr-qa/${{ matrix.suite }}/contrast"
+        run: |
+          set +e
+          node scripts/kit_contrast_check.mjs --comp "${{ matrix.comp }}" --entry "${{ matrix.entry }}" --times "${{ matrix.times }}" --no-images --out "out/pr-qa/${{ matrix.suite }}/contrast" 2>&1 | tee /tmp/contrast.log
+          code=${PIPESTATUS[0]}
+          if [ "$code" -ne 0 ]; then echo "::error title=contrast ${{ matrix.suite }} exit $code::$(tail -n 25 /tmp/contrast.log | cut -c1-300 | sed ':a;N;$!ba;s/\n/%0A/g')"; fi
+          exit $code
       - name: Safe-area check
         run: node scripts/kit_safe_area_check.mjs --comp "${{ matrix.comp }}" --entry "${{ matrix.entry }}" --times "${{ matrix.times }}" --no-images --out "out/pr-qa/${{ matrix.suite }}/safe-area"
       - name: Motion audit

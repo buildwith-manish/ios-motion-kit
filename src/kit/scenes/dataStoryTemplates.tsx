@@ -156,7 +156,7 @@ export const RecapScene: React.FC<SceneProps<RecapSceneData>> = ({frame, start, 
         <SectionTitleContent theme={theme} title={scene.title} align="start" />
       </div>
       <div data-kit-role="hero">
-        <ListGroup frame={frame} start={start + 0.3} theme={theme} rowStagger={0.1} fontSize={Math.max(36, 36 * unit(theme))} rows={rows.map((r, i) => ({id: r.id, label: `${i + 1}.  ${r.label}`, value: formatNumber(r.value, spec)}))} />
+        <ListGroup frame={frame} start={start + 0.3} theme={theme} rowStagger={0.1} fontSize={Math.max(36, 36 * unit(theme))} rows={rows.map((r, i) => ({id: r.id, label: `${(scene.startRank ?? 1) + i}.  ${r.label}`, value: formatNumber(r.value, spec)}))} />
       </div>
     </SceneLayout>
   );
