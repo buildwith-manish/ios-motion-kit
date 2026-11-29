@@ -2,7 +2,7 @@ import {sourceLine} from '../data/manifest';
 import type {SceneDefinition} from '../scenes/types';
 import {bindDatasetId, resolveBind} from './bind';
 import {EPISODE_CANVAS, EPISODE_LOOK_PRESETS, EPISODE_PRESETS, EpisodePresetError} from './presets';
-import {EPISODE_NUMERIC_FIELDS, EPISODE_SOURCE_SLOT_TYPES} from './sceneTypes';
+import {EPISODE_NUMERIC_FIELDS, EPISODE_REQUIRED_FIELDS, EPISODE_SOURCE_SLOT_TYPES} from './sceneTypes';
 import {checkEpisode} from './validate';
 import {EpisodeError, type EpisodeContext, type EpisodeIssue, type EpisodeProject, type EpisodeScene} from './types';
 
@@ -66,6 +66,7 @@ export const compileEpisode = (project: unknown, ctx: EpisodeContext): CompiledE
       used.push(bindDatasetId(bp));
     }
     const scene = {id: s.id, type: s.type, duration: s.duration, ...clone(s.props ?? {}), ...bound} as Record<string, unknown>;
+    for (const f of EPISODE_REQUIRED_FIELDS[String(s.type)] ?? []) if (scene[f] === undefined) fail(`${path}.props.${f}`, `scene "${s.id}" (${String(s.type)}) is missing "${f}"`);
     const sourceIds = [...new Set(used)];
     for (const id of sourceIds) if (!datasetIds.includes(id)) datasetIds.push(id);
     if (sourceIds.length) {

@@ -1,6 +1,6 @@
 import {readFileSync} from 'node:fs';
 import {describe, expect, it} from 'vitest';
-import {EPISODE_SCENE_TYPES, EpisodeError, checkEpisode, compileEpisode, compileEpisodeOrDraft, resolveBind} from '../../src/kit/project';
+import {EPISODE_REQUIRED_FIELDS, EPISODE_SCENE_TYPES, EpisodeError, checkEpisode, compileEpisode, compileEpisodeOrDraft, resolveBind} from '../../src/kit/project';
 import project from '../../src/kit/project/sample/video.project.json';
 import manifest from '../../src/kit/project/sample/data.manifest.json';
 import ranking from '../../src/kit/project/sample/data/sample-ranking.json';
@@ -15,6 +15,20 @@ describe('episode project', () => {
     const src = readFileSync('src/kit/scenes/types.ts', 'utf8');
     const types = [...src.matchAll(/export interface \w+ extends SceneBase \{[^}]*?type: '(\w+)'/gs)].map((m) => m[1]);
     expect([...EPISODE_SCENE_TYPES].sort()).toEqual(types.sort());
+  });
+
+  it('knows every required scene field', () => {
+    const src = readFileSync('src/kit/scenes/types.ts', 'utf8');
+    for (const m of src.matchAll(/export interface \w+ extends SceneBase \{(.*?)\n\}/gs)) {
+      const type = /type: '(\w+)'/.exec(m[1])?.[1] ?? '';
+      const fields = [...m[1].matchAll(/^ {2}(\w+): /gm)].map((f) => f[1]).filter((f) => f !== 'type');
+      expect([type, EPISODE_REQUIRED_FIELDS[type]]).toEqual([type, fields]);
+    }
+  });
+
+  it('reports a missing required field with its path', () => {
+    const issues = checkEpisode(withScenes([{id: 'a', type: 'valueChange', duration: 3, props: {label: 'x'}, bind: {from: 'sample-change.before', to: 'sample-change.after'}}]), ctx);
+    expect(issues.map((i) => i.path)).toEqual(['scenes[0].props.title']);
   });
 
   it('resolves dotted paths, indexes and slices', () => {
@@ -34,7 +48,7 @@ describe('episode project', () => {
     const bad = withScenes([
       {id: 'a', type: 'nope', duration: 3},
       {id: 'b', type: 'stat', duration: 3, props: {label: 'x'}, bind: {value: 'missing-ds.rows.0.value'}},
-      {id: 'c', type: 'hook', duration: 3, lines: ['zz9']},
+      {id: 'c', type: 'hook', duration: 3, props: {title: 'x'}, lines: ['zz9']},
     ]);
     const issues = checkEpisode(bad, ctx);
     expect(issues.every((i) => i.file === 'video.project.json' && i.level === 'error')).toBe(true);

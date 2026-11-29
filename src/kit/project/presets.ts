@@ -96,7 +96,7 @@ export const EPISODE_PRESETS: Record<string, EpisodePreset> = {
       const after = num('after');
       return [
         {id: `${s.id}-hook`, type: 'hook', duration: 2.5, props: {title: text(p, 'title')}},
-        {id: `${s.id}-change`, type: 'valueChange', duration: 5, props: withFormat({label: text(p, 'label')}, optText(p, 'format')), bind: {from: before, to: after}},
+        {id: `${s.id}-change`, type: 'valueChange', duration: 5, props: withFormat({title: text(p, 'label'), label: text(p, 'label')}, optText(p, 'format')), bind: {from: before, to: after}},
         ...closing(s.id, p),
       ];
     },

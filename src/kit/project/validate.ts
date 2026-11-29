@@ -1,6 +1,6 @@
 import {bindDatasetId, resolveBind} from './bind';
 import {EPISODE_PRESETS} from './presets';
-import {EPISODE_SCENE_TYPES} from './sceneTypes';
+import {EPISODE_REQUIRED_FIELDS, EPISODE_SCENE_TYPES} from './sceneTypes';
 import {EPISODE_FORMATS, EPISODE_LOOKS, type EpisodeContext, type EpisodeIssue} from './types';
 
 const UNKNOWN = /\bUNKNOWN\b/;
@@ -53,6 +53,10 @@ export const checkEpisode = (project: unknown, ctx: EpisodeContext): EpisodeIssu
     if (hasType) {
       if (typeof raw.type !== 'string' || !(EPISODE_SCENE_TYPES as readonly string[]).includes(raw.type)) add(`${p}.type`, `unknown scene type "${String(raw.type)}" (known: ${EPISODE_SCENE_TYPES.join(', ')})`);
       if (typeof raw.duration !== 'number' || !Number.isFinite(raw.duration) || raw.duration <= 0) add(`${p}.duration`, 'duration must be a positive number of seconds');
+    }
+    if (hasType && typeof raw.type === 'string' && EPISODE_REQUIRED_FIELDS[raw.type]) {
+      const have = new Set([...Object.keys(isObj(raw.props) ? raw.props : {}), ...Object.keys(isObj(raw.bind) ? raw.bind : {})]);
+      for (const f of EPISODE_REQUIRED_FIELDS[raw.type]) if (!have.has(f)) add(`${p}.props.${f}`, `scene type "${raw.type}" needs "${f}" (in props or bind)`);
     }
     if (hasPreset) {
       const preset = typeof raw.preset === 'string' ? EPISODE_PRESETS[raw.preset] : undefined;
