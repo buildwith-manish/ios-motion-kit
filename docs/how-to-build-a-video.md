@@ -95,3 +95,19 @@ const scenes = [
 
 `regionsFromRows(rows, {...})` / `regionsFromCsv(text, {...})` turn rows with a state name, USPS code or FIPS into `data`.
 Timings (`reveal`, `at`, `hold`) are seconds from the scene start.
+
+## Choose the look (packs, skins, layouts, type)
+Everything is plain JSON in `video.project.json`; unknown names fail `npm run kit:project-check` and list the valid values.
+
+```json
+{"look": "systemDarkIndigo", "skin": "flat", "typeSystem": "ios",
+ "scenes": [{"id": "open", "type": "hook", "duration": 3, "layout": "fullBleed", "props": {"eyebrow": "Costs", "title": "Rent now beats pay"}},
+            {"id": "n1", "type": "stat", "duration": 4, "layout": "hero", "transition": "fadeThroughColor", "camera": "slowPush", "props": {"label": "Median rent", "value": 1850, "prefix": "$"}}]}
+```
+- `look`: a style pack (`systemDark`, `systemLight`, `money`, tints like `systemDarkIndigo`) or `{extends, overrides}`. One pack per video.
+- `skin`: `glass`, `flat`, `outline`, `gradient`, `minimal`. At most two per video.
+- `layout`: `default`, `hero`, `split`, `fullBleed`, `sidebar`, `stack`.
+- `typeSystem: "ios"`: Inter Display and the iOS text styles.
+- `transition`, `camera`, `motionTier`: see docs/style-guide.md.
+
+A scaffolded repo contains `video.project.styled.json`, a sample that uses a non-default pack; copy it over `video.project.json` to start from it. Then run `npm run kit:style-check` (warns on mixed packs, more than two skins, hard-coded colours) and see docs/style-guide.md for which choice fits which story. `npm run kit:gallery` (CI) renders a contact sheet of every pack, skin, chart type and layout.

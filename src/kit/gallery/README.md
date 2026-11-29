@@ -44,7 +44,7 @@ npm run kit:ios-check -- [--static-only] [--project file ...] [--comp ids] [--ou
 | easing | source: no linear easing (`Easing.linear`, `linear` transitions) in new files |
 | effects | source: no glow or confetti; DOM: no zero-offset chromatic shadow |
 | apple | source and `public/` names: no SF Pro, SF Symbols, Apple logos |
-| accent | project files: a scene sets at most one accent; DOM: coloured text is the accent or gain/loss only |
+| accent | project files: a scene sets at most one accent; DOM: coloured text is a tint of the accent hue or of the gain/loss colours (hue within 25 degrees) |
 
 Source rules scan the files created by the visual-flex task (the token-lint list) and this folder. The DOM audit renders every gallery cell and prints a per-scene pass/fail table (also written to `$GITHUB_STEP_SUMMARY` and `out/ios-check/ios-check.md`). `--static-only` skips the browser (runs in the fast CI job). Exit 1 on any finding.
 

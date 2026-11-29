@@ -36,11 +36,13 @@ log(`Source scan: ${files.length} files, ${projects.length} project file(s).`);
 log('');
 log('| rule | findings |\n| --- | --- |');
 for (const r of ['fonts', 'weights', 'easing', 'effects', 'apple', 'radius', 'hairline', 'accent']) log(`| ${r} | ${byRule.get(r)?.length ?? 0} |`);
-for (const f of findings) { log(`- ${f.rule}: ${f.file}${f.line ? `:${f.line}` : ''}: ${f.message}`); console.log(`::error title=ios ${f.rule}::${f.file}${f.line ? `:${f.line}` : ''}: ${f.message}`); }
+for (const f of findings) log(`- ${f.rule}: ${f.file}${f.line ? `:${f.line}` : ''}: ${f.message}`);
+if (findings.length) console.log(`::error title=ios-check source findings::${findings.slice(0, 12).map((f) => `${f.rule} ${f.file}${f.line ? `:${f.line}` : ''}: ${f.message}`).join('%0A').slice(0, 3800)}`);
 let bad = findings.length;
 
 // 2. DOM audit: every Kit-Gallery cell in every format.
 const rows = [];
+const agg = new Map();
 if (!flag('--static-only')) {
   const {getBundle, launchPlaywright, openRemotionBrowser, pickCompositions} = await import('./kit_qa_common.mjs');
   const {openCompositionPage, serveDir} = await import('./kit_qa_page.mjs');
@@ -96,12 +98,21 @@ if (!flag('--static-only')) {
         const failed = {};
         for (const f of fs) (failed[f.rule] ??= []).push(f.message);
         rows.push({scene: `${comp.id}/${cell.id}`, label: cell.label, failed});
-        for (const f of fs.slice(0, 3)) console.log(`::error title=ios ${f.rule} ${comp.id}/${cell.id}::${f.message}`);
+        for (const f of fs) {
+          const key = `${f.rule}: ${f.message.replace(/^\d+ /, '').replace(/\(e\.g\. ".*"\)/, '').replace(/\d+px/g, 'Npx').trim()}`;
+          const a = agg.get(key) ?? {scenes: 0, first: `${comp.id}/${cell.id}`, example: f.message};
+          if (!a.seen?.has(`${comp.id}/${cell.id}`)) { a.scenes++; (a.seen ??= new Set()).add(`${comp.id}/${cell.id}`); }
+          agg.set(key, a);
+        }
         bad += fs.length;
       }
       await view.close();
     }
   } finally { await browser.close(); await server.close(); }
+  if (agg.size) {
+    const msg = [...agg.entries()].map(([k, a]) => `${k} -> ${a.scenes} scene(s), first ${a.first}: ${a.example}`).join('%0A').slice(0, 3800);
+    console.log(`::error title=ios-check ${agg.size} distinct finding(s)::${msg}`);
+  }
   log('');
   log(`### Scenes (${rows.length} Kit-Gallery stills)`);
   log(kit.iosTable(rows));

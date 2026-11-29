@@ -3,6 +3,69 @@
 Newest first. One section per tag; features that were never tagged are listed under their commit range. "Migrating" = what a video repo that uses this kit as a submodule must do. Bump the kit in a video repo with:
 `git -C kit fetch --tags && git -C kit checkout <tag> && git add kit && git commit -m "kit <tag>"` (then `npm ci --prefix kit` if kit/package-lock.json changed).
 
+## visual-flex-v1
+
+More visual choices, the same iOS look: style packs, chart skins and kinds, layouts, transitions and camera moves, the iOS type system, and the gallery with its two checks. Everything is additive; defaults and baselines are unchanged. Style guide: docs/style-guide.md. Migrating: nothing is required; bump the kit, then run `npm run kit:style-check` and `npm run kit:project-check` on your project file.
+
+### P1 styles (style packs, registry, token lint)
+
+- New `StylePack` system (`src/kit/styles/`): systemDark, systemLight, six accent tints of each, and `money`; dark and light palettes from iOS system colours, glass tier, motion personality (calm / normal / punchy), density (airy / balanced / dense).
+- `look` in `video.project.json` accepts a pack name or `{extends, overrides}` (overrides: `accent`, `motion`); contrast is validated per accent. `ocean`, `aurora`, `graphite`, `paper` are unchanged.
+- `Theme.style` (optional) and `styleOf(theme)`; `deltaColor`, `deltaFill`, `gainLossMark`, `densityOf`.
+- Shared plumbing: name registry `src/kit/project/registries/` (one file per part), `scripts/kit_token_lint.mjs` (+ config), `scripts/kit_stylepack_check.mjs`, docs/style-pack-api.md.
+- Demo: Kit-Style-Demo, Kit-Style-Demo-Vertical.
+
+Migrating: none needed; old looks and themes render the same. To use a pack set `"look": "systemDark"` (or `{"extends": ..., "overrides": ...}`) and build the theme with `packTheme(project.look, canvas)`.
+
+### P2 chart skins
+
+- `skin` (`glass`, `flat`, `outline`, `gradient`, `minimal`) on `<Chart>`, marks (`LineMark`, `AreaMark`, `BarMark`, `PointMark`, `WaterfallMark`), `SectorMark`, `SlopeChart`, the `chartHeadline` scene, a scene (`skin`) and the project (`skin`). `patterns` adds print-safe hatches / dashes. Waterfall gain / loss use the style pack's semantic fills and ▲ / ▼ labels when a skin is set.
+- New: `src/kit/charts/skins.ts`, `skinPaint.tsx`, `SkinDemo.tsx`, demo `Kit-ChartSkins-Demo[-Vertical]`, registry names in `registries/skins.ts`.
+- Migrating: none. Unset `skin` is the original look.
+
+### P3 more chart kinds
+
+- `chartHeadline` scenes accept ten more `chart.kind` values: `lollipop`, `dumbbell`, `bump` (rank over time), `treemap`, `calendar` (heatmap), `gauge` (dial / ring / half), `flow` (one-level paycheck sankey), `histogram`, `bullet`, `scatter` (labeled, collision-free). Emphasis steps, labels, source line, `skin` (all five) and `patterns` work on each; gain / loss carry an arrow or sign.
+- New: `src/kit/charts/more/` (pure geometry + validators + components `DumbbellChart`, `BumpChart`, `TreemapChart`, `CalendarHeatmap`, `GaugeChart`, `FlowChart`, `HistogramChart`, `BulletChart`, `LabeledScatter`), `scenes/moreChartNode.tsx`, demo `Kit-ChartMore-Demo[-Vertical]`, tests `tests/kit/moreCharts.test.ts`. Validators report `Scene "id": chart.path: message`; an unknown kind lists the valid ones.
+- Migrating: none. Existing kinds (`bar`, `line`, `slope`, `waterfall`, `sector`) are unchanged.
+
+### P4 layout variants
+
+- New `src/kit/layouts/`: layout variants `hero`, `split`, `fullBleed`, `sidebar`, `stack` for `hook`, `takeaway`, `stat`, `comparison`, `ranking`, `neededVsEarned`; slot API (`LayoutFrame`, `layoutGeometry`) for charts to adopt later.
+- Scene field `layout` (scene or `props`), registry `layout` names, `checkLayouts` + `resolveLayout`: unsupported scene type / format falls back to `default` with a `WARN` in `kit:project-check`.
+- Demo `Kit-Layout-Demo[-Vertical|-Square]`, CI suite `layouts`.
+- Migrating: nothing. No `layout` = unchanged output.
+
+### P5 transitions and camera
+
+- Four new transitions with their own personality: `fadeThroughColor` (calm), `cardFlip` (decisive), `numberMorph` (precise, counting shared figures through `<MatchedElement number>`), `slideParallax` (punchy). Pure layer functions, audited at 30/60 fps, landscape and vertical.
+- Each style pack's motion personality sets the default transition (calm -> fadeThroughColor, punchy -> slideParallax, normal and the old looks -> blurDissolve, unchanged). Scenes override with `transition`.
+- Three named camera moves on top of the camera rig: `slowPush`, `parallaxDrift`, `rackFocus` (scene option `cameraMove`, JSON `camera`).
+- Calm tier (`motionTier: 'calm'`, automatic for calm packs): large-travel transitions are swapped for gentler ones and camera moves use half amplitude.
+- `transition` now also accepts a plain name string; unknown transition / camera / tier values fail `kit:project-check` listing the valid values. Registry: `src/kit/project/registries/motion.ts`.
+- Demos: `Kit-Motion-Demo[-Vertical]`, `Kit-Motion-Number[-Vertical]` (suites `motion`, `motion-number`).
+
+Migrating: nothing to do. Defaults and old looks are unchanged; opt in with `"transition": "cardFlip"`, `"camera": "slowPush"`, `"motionTier": "calm"`. Custom code that switches over `TransitionKind` must handle the four new kinds.
+
+### P6 iOS type system
+
+- New `src/kit/type/`: iOS text-style scale (largeTitle..caption), optical-size tracking, opt-in `typeSystem: "ios"` (`applyTypeSystem`), tabular / gradient / outline numerals, Nunito rounded role for badges and timers, kinetic variants `trackingSettle` and `baselineCascade`.
+- Bundled Inter Display 400..700 (latin + latin-ext) and Nunito 600/700 (OFL, licenses in `public/kit/fonts`), width tables `inter-display-*.json`, `nunito-*.json`; font gate loads them and `typeSystemProblems` checks them; docs/fonts.md rows.
+- `metricsForTheme` / `metricsForFace` (additive); `RevealText`, `NumberText`, `NumberToWord` use the Display table only for `typeSystem: "ios"` themes.
+- Names registered as `textStyle`; `typeSystem` validated by `kit:project-check`.
+
+Migrating: nothing required, defaults are unchanged. Video repos: re-copy `public/kit/fonts` (the scaffold copies all files) to use `typeSystem: "ios"`.
+
+### P8 gallery, checks, authoring
+
+- `Kit-Gallery[-Vertical|-Square]`: one still per pack, skin, chart type and layout; `npm run kit:gallery` builds the contact sheet through `kit:review` (CI artifact `gallery-contact-sheet`); also a QA suite.
+- `npm run kit:style-check`: validates look, skin, layout, type usage of a project file (valid values listed in errors); warns on more than one pack, more than 2 skins, hard-coded colours.
+- `npm run kit:ios-check`: iOS fidelity rules (fonts, weights, tabular figures, one accent, hairlines, card radii, easing, glow, Apple assets) with a per-scene table in the CI summary; `--static-only` runs in the fast job.
+- `templates/video/video.project.styled.json`: sample project using a non-default pack, skin, layout and the iOS type system.
+- docs/style-guide.md; docs/how-to-build-a-video.md and CLAUDE.md updated.
+
+Migrating: nothing to change. Existing video repos keep working; run `npm run kit:style-check` on your project file to see warnings.
+
 ## channelpack-v1
 
 Adds `src/kit/brand/`: `ChannelPack` (palette, look preset, fonts from docs/fonts.md, intro/outro stings, monogram lockup), `validateChannelPack`, `channelTheme(pack, mode)`, `Thumbnail` (1280x720) and `ChannelLockup`; `npm run kit:thumb -- --project <file>` (CI). Migrating: none (additive).

@@ -93,6 +93,12 @@ describe('ios dom rules and table', () => {
   it('accepts gain/loss colours and ignores greys and transparent text', () => {
     expect(iosDomFindings({...clean, textColors: [{color: 'rgb(48, 209, 88)', count: 1, sample: 'g'}, {color: 'rgb(142, 142, 147)', count: 1, sample: 'h'}, {color: 'rgba(255, 0, 0, 0)', count: 1, sample: 'i'}]}, ctx)).toEqual([]);
   });
+  it('treats tints of the accent as the accent, other hues as a second accent', () => {
+    const t = (color: string) => iosDomFindings({...clean, textColors: [{color, count: 1, sample: 'x'}]}, ctx).map((f) => f.rule);
+    expect(t('rgb(163, 209, 255)')).toEqual([]);
+    expect(t('rgb(10, 80, 160)')).toEqual([]);
+    expect(t('rgb(255, 159, 10)')).toEqual(['accent']);
+  });
   it('parses colours', () => {
     expect(parseCssColor('#0a84ff')).toEqual([10, 132, 255, 1]);
     expect(parseCssColor('rgba(1, 2, 3, 0.5)')).toEqual([1, 2, 3, 0.5]);

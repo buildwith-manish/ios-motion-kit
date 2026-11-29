@@ -75,6 +75,21 @@ export const isChromatic = (c: readonly number[]): boolean => {
 
 const dist = (a: readonly number[], b: readonly number[]): number => Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]);
 
+/** Hue in degrees (0-360) of an rgb colour. */
+export const hueOf = (c: readonly number[]): number => {
+  const [r, g, b] = [c[0] / 255, c[1] / 255, c[2] / 255];
+  const mx = Math.max(r, g, b), d = mx - Math.min(r, g, b);
+  if (d === 0) return 0;
+  const h = mx === r ? ((g - b) / d) % 6 : mx === g ? (b - r) / d + 2 : (r - g) / d + 4;
+  return (h * 60 + 360) % 360;
+};
+const hueGap = (a: number, b: number): number => { const d = Math.abs(a - b) % 360; return d > 180 ? 360 - d : d; };
+/** Max hue difference for "the same accent": tints and shades of the accent (light text on glass) count as the accent. */
+export const ACCENT_HUE_TOLERANCE = 25;
+/** True when `c` is the same colour family as one of the allowed colours (same hue for coloured ones, near-identical for neutral ones). */
+export const matchesAllowed = (c: readonly number[], allowed: readonly (readonly number[])[]): boolean =>
+  allowed.some((a) => (isChromatic(a) ? hueGap(hueOf(a), hueOf(c)) <= ACCENT_HUE_TOLERANCE : dist(a, c) <= 48));
+
 /** What the browser reports for one rendered scene (collected by scripts/kit_ios_check.mjs). */
 export interface IosDomState {
   used: {family: string; weight: string; count: number; sample: string}[];
@@ -106,7 +121,7 @@ export const iosDomFindings = (s: IosDomState, ctx: IosDomContext): IosDomFindin
   for (const t of s.textColors) {
     const c = parseCssColor(t.color);
     if (!c || c[3] < 0.05 || !isChromatic(c)) continue;
-    if (!allowed.some((a) => dist(a, c) <= 48)) out.push({rule: 'accent', message: `${t.count} text element(s) in ${t.color}, which is not the accent or gain/loss colour (e.g. "${t.sample}")`});
+    if (!matchesAllowed(c, allowed)) out.push({rule: 'accent', message: `${t.count} text element(s) in ${t.color}, which is not a tint of the accent or gain/loss colour (e.g. "${t.sample}")`});
   }
   return out;
 };
