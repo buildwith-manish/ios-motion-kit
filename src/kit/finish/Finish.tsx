@@ -2,6 +2,7 @@ import React, {useId} from 'react';
 import type {CSSProperties, ReactNode} from 'react';
 import {useTheme} from '../tokens/ThemeProvider';
 import {unit} from '../tokens/helpers';
+import {gradeMatrix, lookOf} from '../tokens/look';
 
 export type FinishLevel = 'off' | 'light' | 'full';
 
@@ -104,6 +105,7 @@ const FinishBase: React.FC<Omit<FinishProps, 'dither' | 'frame'>> = ({
   const active = level !== 'off';
   const grade = level === 'off' ? 'light' : level;
   const heavy = active && (!finalOnly || kitRender?.profile === 'final');
+  const lookGrade = theme.look ? lookOf(theme).grade : null;
   const blur = Math.min(10 * unit(theme), 20);
   const filterId = `kit-finish-${id}`;
 
@@ -113,11 +115,12 @@ const FinishBase: React.FC<Omit<FinishProps, 'dither' | 'frame'>> = ({
         <svg aria-hidden style={{position: 'absolute', width: 0, height: 0}}>
           <defs>
             <filter id={filterId} x="-8%" y="-8%" width="116%" height="116%" colorInterpolationFilters="sRGB">
-              <feComponentTransfer in="SourceGraphic" result="graded">
+              <feComponentTransfer in="SourceGraphic" result={lookGrade ? 'curved' : 'graded'}>
                 <feFuncR type="table" tableValues={curve(grade, 'r')} />
                 <feFuncG type="table" tableValues={curve(grade, 'g')} />
                 <feFuncB type="table" tableValues={curve(grade, 'b')} />
               </feComponentTransfer>
+              {lookGrade && <feColorMatrix in="curved" type="matrix" values={gradeMatrix(lookGrade).join(' ')} result="graded" />}
               {level === 'full' && heavy ? (
                 <>
                   <feColorMatrix in="graded" result="luma" values=".2126 .7152 .0722 0 0 .2126 .7152 .0722 0 0 .2126 .7152 .0722 0 0 .2126 .7152 .0722 0 0" />
@@ -147,7 +150,7 @@ const FinishBase: React.FC<Omit<FinishProps, 'dither' | 'frame'>> = ({
             zIndex: 2,
             pointerEvents: 'none',
             background: `radial-gradient(ellipse at center, transparent 48%, ${theme.colors.background.deep} 100%)`,
-            opacity: 0.22,
+            opacity: lookGrade ? Math.min(1, 0.22 * lookGrade.vignette) : 0.22,
           }}
         />
       )}

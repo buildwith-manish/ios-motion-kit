@@ -39,3 +39,6 @@ Non-React code: `import {themes, getTheme, midnight} from '../kit'` gives the pl
 | `useKitFonts()`, `<KitFontGate>`, `withKitFonts(Root)`, `loadKitFontsStrict()` | Hold the render until fonts load; errors name the font (docs/fonts.md). |
 | `tabularNums()` | Tabular-figures style patch. |
 | `rgba(hex, alpha)` | Hex + alpha to `rgba()`. |
+
+## Look (shared light, shadow, grade)
+Optional `Theme.look` (`DeepPartial<Look>`, read with `lookOf(theme)`): `lightDir {angleDeg (0 = top, clockwise; 315 = top-left), elevationDeg}`, `shadow.softness` per e0..e4 (blur multiplier), `light {key, rim, ambient}` (Hero3D multipliers), `grade {tint, tintAmount, contrast, saturation, vignette}` (Finish). Wired into `lookedElevation()` (SceneSequence depth shadows), `glassStyle` (fill/rim gradient angle), `Hero3D` (light positions and intensities) and `Finish` (colour matrix + vignette). With no `look`, output is unchanged (guards test `theme.look`). Preset `looks.payRanked` (dark, cool-neutral, soft top-left key) is used only by `Kit-Look-Demo` (`src/kit/demo/lookEntry.tsx`). Pure helpers: `shadowOffset`, `aimShadow`, `gradeMatrix`, `applyGrade`, `lightPosition`, `glassAngleDeg`.

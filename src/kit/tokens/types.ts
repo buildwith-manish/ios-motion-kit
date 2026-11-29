@@ -175,6 +175,8 @@ export interface Theme {
   glass: Record<GlassTierName, GlassTierSpec>;
   /** Shadow-layer elevation scale e0..e4; optional so older custom themes stay valid (read with `theme.elevation?.[key]`). */
   elevation?: Record<ElevationKey, ElevationSpec>;
+  /** Optional shared look (light direction, shadow softness, light intensities, grade). Absent = today's output, byte for byte. Read with lookOf(). */
+  look?: DeepPartial<import('./look').Look>;
   /** px at the 1080 design size. */
   radius: Record<RadiusKey, number>;
   /** 4pt grid: key n = n * 4 px at the 1080 design size. */

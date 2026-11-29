@@ -7,7 +7,7 @@ import {ThreeCanvas} from '@remotion/three';
 import {useThree} from '@react-three/fiber';
 import * as THREE from 'three';
 import {RoomEnvironment} from 'three/examples/jsm/environments/RoomEnvironment.js';
-import {rgba, useTheme} from '../tokens';
+import {lightPosition, lookOf, rgba, useTheme} from '../tokens';
 import {BarStack, Card, Coin, type HeroColors} from './meshes';
 import {HeroCss} from './HeroCss';
 import {orbitAt, selectRenderer, type HeroObject, type OrbitOpts} from './pure';
@@ -95,13 +95,16 @@ export const Hero3D: React.FC<Hero3DProps> = ({object, frame, orbit, values = DE
   const intro = ease((frame - start) / 24);
   const bob = object === 'barStack' ? 0 : 0.04 * Math.sin((2 * Math.PI * frame) / (fps * 4));
   const pos = pose.position;
+  const look = theme.look ? lookOf(theme) : null;
+  const keyPos = look ? lightPosition(look.lightDir, 7, 'key') : [3.5, 4.5, 5];
+  const rimPos = look ? lightPosition(look.lightDir, 7, 'rim') : [-4.5, 2.2, -3.5];
   return (
     <ThreeCanvas width={width} height={height} dpr={1} camera={{fov: 32, near: 0.1, far: 60, position: pos}} gl={{antialias: true}}>
       <Rig pos={pos} />
       <Env />
-      <ambientLight color={k.background.lift} intensity={0.5} />
-      <directionalLight color={k.text.primary} intensity={2.4} position={[3.5, 4.5, 5]} />
-      <directionalLight color={k.accent} intensity={3.2} position={[-4.5, 2.2, -3.5]} />
+      <ambientLight color={k.background.lift} intensity={0.5 * (look?.light.ambient ?? 1)} />
+      <directionalLight color={k.text.primary} intensity={2.4 * (look?.light.key ?? 1)} position={keyPos as [number, number, number]} />
+      <directionalLight color={k.accent} intensity={3.2 * (look?.light.rim ?? 1)} position={rimPos as [number, number, number]} />
       <ContactShadow deep={k.background.deep} w={object === 'barStack' ? 5 : 4.2} d={3.4} />
       <group scale={0.6 + 0.4 * intro} position={[0, bob + (object === 'barStack' ? 0 : 0.2), 0]}>
         {object === 'card' && <Card c={c} />}

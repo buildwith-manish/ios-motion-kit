@@ -3,6 +3,7 @@ export * from './color';
 export * from './canvas';
 export * from './glassTiers';
 export * from './elevation';
+export * from './look';
 export * from './themes';
 export * from './createTheme';
 export * from './ThemeProvider';

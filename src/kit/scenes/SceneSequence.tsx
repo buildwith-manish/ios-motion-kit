@@ -4,7 +4,7 @@ import {CameraRig, DepthLayer, DepthLayers, depthTransform, type DepthIdle, type
 import {Finish} from '../finish';
 import {TransitionScene} from '../transitions';
 import {ThemeProvider} from '../tokens/ThemeProvider';
-import {elevationFilter, unit} from '../tokens';
+import {elevationFilter, lookedElevation, unit} from '../tokens';
 import type {ElevationKey, Theme} from '../tokens';
 import {
   Comparison,
@@ -130,7 +130,7 @@ const SceneLayer: React.FC<{
     );
   }
 
-  const elevation = theme.elevation?.[DEPTH_ELEVATION[depth]];
+  const elevation = lookedElevation(theme, DEPTH_ELEVATION[depth]);
   const nearStyle = elevation ? {filter: elevationFilter(elevation, unit(theme))} : undefined;
   const layers = (camera?: {x: number; y: number; scale: number; rotate: number}) => (
     <DepthLayers frame={frame} theme={theme} camera={camera} idle={DEPTH_IDLE[depth]}>

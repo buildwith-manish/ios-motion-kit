@@ -1,5 +1,6 @@
 import type {CSSProperties} from 'react';
 import {radius as radiusPx, shadowCss, unit} from '../tokens/helpers';
+import {glassAngleDeg, lookOf} from '../tokens/look';
 import type {GlassTierName, RadiusKey, Theme} from '../tokens/types';
 
 const clamp01 = (t: number) => Math.min(1, Math.max(0, t));
@@ -22,13 +23,14 @@ export const glassStyle = (theme: Theme, tier: GlassTierName, radiusOverride?: R
   const t = theme.glass[tier];
   const u = unit(theme);
   const r = radiusOverride === undefined ? radiusPx(theme, t.radius) : typeof radiusOverride === 'number' ? radiusOverride : radiusPx(theme, radiusOverride);
+  const ang = theme.look ? glassAngleDeg(lookOf(theme)) : 135;
   const blur = `blur(${t.blurPx * u}px) saturate(${t.saturatePct}%)`;
   const inset = `inset 0 ${t.insetHighlight.y * u}px 0 ${t.insetHighlight.color}`;
   return {
     borderRadius: r,
     surface: {
       borderRadius: r,
-      background: `linear-gradient(135deg, ${t.fillFrom}, ${t.fillTo}), ${t.underlay}`,
+      background: `linear-gradient(${ang}deg, ${t.fillFrom}, ${t.fillTo}), ${t.underlay}`,
       backdropFilter: blur,
       WebkitBackdropFilter: blur,
       boxShadow: `${inset}, ${shadowCss(t.shadowTight, u)}, ${shadowCss(t.shadowWide, u)}`,
@@ -39,7 +41,7 @@ export const glassStyle = (theme: Theme, tier: GlassTierName, radiusOverride?: R
       borderRadius: 'inherit',
       padding: t.rimWidthPx * u,
       pointerEvents: 'none',
-      background: `linear-gradient(135deg, ${t.rimFrom} 0%, ${t.rimMid} 45%, ${t.rimTo} 100%)`,
+      background: `linear-gradient(${ang}deg, ${t.rimFrom} 0%, ${t.rimMid} 45%, ${t.rimTo} 100%)`,
       // Punch out the middle so only the ring remains (a gradient border; border-image would lose the radius).
       WebkitMask: 'linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0)',
       WebkitMaskComposite: 'xor',

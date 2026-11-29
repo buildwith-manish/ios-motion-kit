@@ -160,6 +160,36 @@ jobs:
           ffmpeg -y -v error -f concat -safe 0 -i list.txt -c copy out/hero3d/preview.mp4
       - uses: actions/upload-artifact@v4
         with: { name: hero3d-preview, path: out/hero3d/preview.mp4, retention-days: 7 }
+  look:
+    name: Look demo (${{ matrix.shape }})
+    if: github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[qa]')
+    needs: fast
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        shape: [landscape, vertical]
+    env:
+      KIT_NO_DOWNLOAD: '1'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 20, cache: npm }
+      - run: npm ci
+      - uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cache/remotion
+            ~/.cache/ms-playwright
+            /tmp/chromium
+          key: ${{ runner.os }}-kit-chromium-123.0.1-${{ hashFiles('package-lock.json') }}
+      - run: command -v ffmpeg || (sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg)
+      - run: node scripts/kit_contrast_tokens.mjs | tail -3
+      - run: node scripts/kit_look_still.mjs --shape=${{ matrix.shape }} --out=out/look
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: 'look-${{ matrix.shape }}', path: 'out/look/${{ matrix.shape }}', retention-days: 7, if-no-files-found: ignore }
   review-pack:
     name: Review pack (kit:review on Kit-Liquid-Demo)
     if: github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[qa]')
