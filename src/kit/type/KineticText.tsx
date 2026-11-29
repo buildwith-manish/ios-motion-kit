@@ -54,7 +54,7 @@ export const KineticText: React.FC<KineticTextProps> = ({variant, text, frame, s
     <div data-kit-role={kitRole} style={{width, display: 'flex', flexDirection: 'column', alignItems: align === 'center' ? 'center' : 'flex-start'}}>
       {fit.lines.map((line, i) => {
         if (variant === 'trackingSettle') {
-          const s = trackingSettleState(time, start + i * theme.motion.stagger.base, {duration: theme.motion.duration.slow, finalEm: t.tracking});
+          const s = trackingSettleState(time, start + i * theme.motion.stagger.base, {duration: theme.motion.duration.base, finalEm: t.tracking});
           return <div key={i} style={{...lineStyle, opacity: s.opacity, letterSpacing: `${s.trackingEm}em`}}>{line}</div>;
         }
         const lineWords = words.filter((w) => w.line === i);

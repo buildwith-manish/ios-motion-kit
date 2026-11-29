@@ -81,7 +81,7 @@ jobs:
           - suite: typesystem
             entry: src/kit/type/entry.tsx
             comp: Kit-TypeSystem-Demo,Kit-TypeSystem-Demo-Vertical
-            times: 1.5,5.5,9.5,13.5
+            times: 1.5,3.5,5.5,7.5,9.5
           - suite: device
             entry: src/kit/device/entry.tsx
             comp: Kit-Device-Demo,Kit-Device-Demo-Vertical
