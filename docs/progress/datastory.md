@@ -3,4 +3,4 @@
 - [x] B long ranking + breakdown
 - [x] C valueChange + versus
 - [x] D rank-change, step chart, recap, method
-- [ ] E consistency + lint, [qa], tag datastory-v1
+- [x] E consistency + lint (datastory-lint.yml: layout clean), [qa], tag datastory-v1
