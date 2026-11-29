@@ -2,7 +2,7 @@ import {describe, expect, it} from 'vitest';
 import {decimalsOf, difference, percentChange, rankOf, roundedShares, roundTo, share, total} from '../../src/kit/data/derive';
 import {bindDatasetIds, bindPaths, resolveBind} from '../../src/kit/project/bind';
 import {isFigureSet, validateFigureSet} from '../../src/kit/data/figures';
-import {diffReport, formatDiffReport, pathReads, scenesUsing} from '../../src/kit/data/diff';
+import {diffReport, formatDiffReport, pathReads, scenesUsing, type DiffProject} from '../../src/kit/data/diff';
 
 describe('rounding', () => {
   it('rounds half away from zero, no float noise, no -0', () => {
@@ -113,7 +113,7 @@ describe('validateFigureSet', () => {
   });
 });
 
-const project = {scenes: [
+const project: DiffProject = {scenes: [
   {id: 'count', params: {rows: 'rent.rows'}},
   {id: 'move', bind: {before: 'rent.before', after: 'rent.after', change: 'pct(rent.before, rent.after, 1)'}},
   {id: 'top3', bind: {rows: 'rent.rows.0:2'}},
