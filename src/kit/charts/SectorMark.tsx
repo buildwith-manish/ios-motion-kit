@@ -8,6 +8,8 @@ import type {Theme} from '../tokens/types';
 import {springProgress, type DvPoint, type Tone} from '../dataviz/common';
 import {seriesColor} from './palette';
 import {emphasisOpacity, emphasisTime, type ChartEmphasis} from './emphasis';
+import {bodyPaint} from './skinPaint';
+import {skinSpec, patternFor, type ChartSkin} from './skins';
 import {arcPath, polar, sectorAngles, type SectorAngle} from './recipeGeometry';
 
 export interface SectorDatum {
@@ -35,6 +37,10 @@ export interface SectorMarkProps {
   center?: React.ReactNode;
   /** Focus steps; sectors are matched by `label` (or index). */
   emphasis?: ChartEmphasis;
+  /** How sectors are drawn (see ./skins). Default: the original solid look. */
+  skin?: ChartSkin;
+  /** Hatch pattern per sector besides colour (print-safe). Default false. */
+  patterns?: boolean;
   theme?: Theme;
   style?: CSSProperties;
 }
@@ -57,6 +63,10 @@ export const SectorMark: React.FC<SectorMarkProps> = (props) => {
   const p = props.frame === undefined ? 1 : springProgress(props.frame / fps - (props.start ?? 0), props.response ?? SPRING.GENTLE);
   const angles = sectorAngles(props.data.map((d) => d.value), {gapDeg: props.gapDeg ?? 2.5, startDeg: props.startDeg});
   const start0 = props.startDeg ?? 0;
+  const sk = props.skin ? skinSpec(props.skin) : undefined;
+  const ringThin = sk && sk.thickness < 1 ? Math.min(thick, Math.max(6 * u, thick * sk.thickness)) : thick;
+  const inset = (thick - ringThin) / 2;
+  const defs: React.ReactNode[] = [];
   return (
     <div style={{position: 'relative', width: size, height: size, ...props.style}}>
       <svg width={size} height={size} viewBox={`0 0 ${size} ${size}`} style={{position: 'absolute', left: 0, top: 0}}>
@@ -66,8 +76,19 @@ export const SectorMark: React.FC<SectorMarkProps> = (props) => {
           const a1 = start0 + (a.end - start0) * p;
           if (a1 - a0 < 0.01) return null;
           const mo = emphasisOpacity(theme, props.emphasis, emphasisTime(props.frame, fps), {id: props.data[a.index].label, index: a.index});
-          return <path key={a.index} d={arcPath(r, r, r, r - thick, a0, a1)} fill={seriesColor(theme, a.index, props.data[a.index].tone)} opacity={mo} />;
+          const color = seriesColor(theme, a.index, props.data[a.index].tone);
+          if (!props.skin && !props.patterns) return <path key={a.index} d={arcPath(r, r, r, r - thick, a0, a1)} fill={color} opacity={mo} />;
+          const paint = bodyPaint(theme, color, props.skin, `kc-sector-${a.index}`, {pattern: props.patterns ? patternFor(a.index) : undefined});
+          defs.push(...paint.defs.map((d, di) => <React.Fragment key={`d${a.index}-${di}`}>{d}</React.Fragment>));
+          const d = arcPath(r, r, r - inset, r - thick + inset, a0, a1);
+          return (
+            <g key={a.index} opacity={mo}>
+              <path d={d} fill={paint.fill} fillOpacity={paint.fillOpacity} stroke={paint.stroke} strokeWidth={paint.strokeWidth} strokeLinejoin="round" />
+              {paint.overlay ? <path d={d} fill={paint.overlay} /> : null}
+            </g>
+          );
         })}
+        {defs.length ? <defs>{defs}</defs> : null}
       </svg>
       {props.center ? <div style={{position: 'absolute', left: thick, top: thick, width: size - 2 * thick, height: size - 2 * thick, display: 'flex', alignItems: 'center', justifyContent: 'center', flexDirection: 'column'}}>{props.center}</div> : null}
     </div>

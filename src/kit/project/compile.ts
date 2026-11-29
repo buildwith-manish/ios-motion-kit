@@ -72,6 +72,8 @@ export const compileEpisode = (project: unknown, ctx: EpisodeContext): CompiledE
     }
     const scene = {id: s.id, type: s.type, duration: s.duration, ...clone(s.props ?? {}), ...bound} as Record<string, unknown>;
     for (const f of EPISODE_REQUIRED_FIELDS[String(s.type)] ?? []) if (scene[f] === undefined) fail(`${path}.props.${f}`, `scene "${s.id}" (${String(s.type)}) is missing "${f}"`);
+    const sceneSkin = (s as {skin?: string}).skin ?? p.skin;
+    if (sceneSkin && scene.skin === undefined && String(s.type) === 'chartHeadline') scene.skin = sceneSkin;
     const sourceIds = [...new Set(used)];
     for (const id of sourceIds) if (!datasetIds.includes(id)) datasetIds.push(id);
     if (sourceIds.length) {

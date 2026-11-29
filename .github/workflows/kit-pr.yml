@@ -74,6 +74,10 @@ jobs:
             entry: src/kit/styles/entry.tsx
             comp: Kit-Style-Demo,Kit-Style-Demo-Vertical
             times: 0.8,2.8,4.8,6.8,8.8,10.8
+          - suite: chart-skins
+            entry: src/kit/charts/entry.tsx
+            comp: Kit-ChartSkins-Demo,Kit-ChartSkins-Demo-Vertical
+            times: 2,4.5,7,9.5,12,14.5,17
           - suite: device
             entry: src/kit/device/entry.tsx
             comp: Kit-Device-Demo,Kit-Device-Demo-Vertical

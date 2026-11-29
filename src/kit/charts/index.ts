@@ -20,3 +20,5 @@ export {rankPoints, rankLineUpTo, type RankItem, type XY} from './rankPath';
 export {stepPath, type Tier, type StepGeometry} from './stepPath';
 export {RankChange, type RankChangeProps} from './RankChange';
 export {StepChart, type StepChartProps} from './StepChart';
+export {CHART_SKINS, isChartSkin, validateChartSkin, skinSpec, skinThickness, patternFor, deltaPattern, deltaMarkText, PATTERNS, type ChartSkin, type SkinSpec, type FillMode, type PatternName} from './skins';
+export {bodyPaint, type BodyPaint} from './skinPaint';

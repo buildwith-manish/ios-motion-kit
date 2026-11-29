@@ -12,9 +12,12 @@ import {emphasisOpacity, emphasisTime, type ChartEmphasis} from './emphasis';
 import {PointMark, type PointMarkProps} from './marks';
 import {barPath, growRect, type BarRect} from './geometry';
 import {seriesColor} from './palette';
+import {styleOf, gainLossMark} from '../styles';
+import {bodyPaint} from './skinPaint';
+import {skinSpec, deltaPattern, deltaMarkText, type ChartSkin} from './skins';
 import {candleGeometry, slopeLayout, waterfallSteps, type Candle, type SlopeItem, type WaterfallItem, type WaterfallStep} from './recipeGeometry';
 
-type Frame = Pick<ChartProps, 'frame' | 'start' | 'response' | 'fps' | 'theme' | 'style' | 'width' | 'height' | 'idPrefix' | 'emphasis'>;
+type Frame = Pick<ChartProps, 'frame' | 'start' | 'response' | 'fps' | 'theme' | 'style' | 'width' | 'height' | 'idPrefix' | 'emphasis' | 'skin' | 'patterns'>;
 
 /* ---------- waterfall ---------- */
 export interface WaterfallMarkProps {
@@ -27,16 +30,34 @@ export interface WaterfallMarkProps {
   connectors?: boolean;
   /** Overrides the chart's emphasis for this mark. */
   emphasis?: ChartEmphasis;
+  /** Overrides the chart's skin for this mark. With a skin, gain / loss use the style pack's semantic fills and labels carry ▲ / ▼. */
+  skin?: ChartSkin;
 }
 
 /** Floating bars for a running total; place inside a <Chart> whose series cover every start/end. */
-export const WaterfallMark: React.FC<WaterfallMarkProps> = ({steps, radius = 8, stagger = 0.08, labels = true, connectors = true, emphasis}) => {
+export const WaterfallMark: React.FC<WaterfallMarkProps> = ({steps, radius = 8, stagger = 0.08, labels = true, connectors = true, emphasis, skin: ownSkin}) => {
   const c = useChart();
   const {theme, spec, layout} = c;
+  const skin = ownSkin ?? c.skin;
+  const sk = skin ? skinSpec(skin) : undefined;
+  const pack = styleOf(theme);
   const u = unit(theme);
   const font = roleFontPx(theme, 'caption');
   const yFmt = resolveSpec(spec.yFormat ?? 'int');
   const bw = layout.band.bandwidth;
+  const skinBody = (i: number, g: {x: number; y: number; w: number; h: number}, dir: 'up' | 'down', kind: WaterfallStep['kind']): React.ReactNode => {
+    const mark = gainLossMark(kind === 'up' ? 1 : kind === 'down' ? -1 : 0);
+    const color = kind === 'up' ? pack.gainFill : kind === 'down' ? pack.lossFill : theme.colors.accent;
+    const paint = bodyPaint(theme, color, skin, `${c.idPrefix}-wf-${i}`, {pattern: kind === 'total' ? undefined : deltaPattern(mark.kind)});
+    const d = barPath(g, dir, radius * u * (sk ? sk.radiusScale : 1));
+    return (
+      <>
+        <defs>{paint.defs}</defs>
+        <path d={d} fill={paint.fill} fillOpacity={paint.fillOpacity} stroke={paint.stroke} strokeWidth={paint.strokeWidth} />
+        {paint.overlay ? <path d={d} fill={paint.overlay} /> : null}
+      </>
+    );
+  };
   return (
     <g>
       {steps.map((s, i) => {
@@ -49,12 +70,13 @@ export const WaterfallMark: React.FC<WaterfallMarkProps> = ({steps, radius = 8, 
         const g = growRect(rect, p);
         const tone: Tone = s.kind === 'up' ? 'positive' : s.kind === 'down' ? 'negative' : 'accent';
         const next = steps[i + 1];
-        const text = formatNumber(s.kind === 'total' ? s.end : s.value, s.kind === 'total' ? yFmt : {...yFmt, sign: 'always'});
+        const plain = formatNumber(s.kind === 'total' ? s.end : s.value, s.kind === 'total' ? yFmt : {...yFmt, sign: 'always'});
+        const text = skin && s.kind !== 'total' ? deltaMarkText(s.kind === 'up' ? 1 : -1) + plain : plain;
         const above = dir === 'up';
         return (
           <g key={`w${i}`} opacity={markOpacity(c, {id: s.label, index: i}, emphasis)}>
             {connectors && next ? <line x1={x + bw} x2={layout.band.start(i + 1)} y1={b} y2={b} stroke={rgba(theme.colors.text.primary, 0.25)} strokeWidth={Math.max(1, 1.5 * u)} opacity={clamp01(chartReveal(c, (i + 1) * stagger))} /> : null}
-            {p > 0 ? <path d={barPath(g, dir, radius * u)} fill={toneColor(theme, tone)} /> : null}
+            {p > 0 ? (skin || c.patterns ? skinBody(i, g, dir, s.kind) : <path d={barPath(g, dir, radius * u)} fill={toneColor(theme, tone)} />) : null}
             {labels ? (
               <text x={x + bw / 2} y={above ? Math.min(a, b) - 6 * u : Math.max(a, b) + font * 1.1} textAnchor="middle" opacity={clamp01((p - 0.5) * 2)}
                 style={{fontFamily: theme.fonts.body, fontSize: font, fontWeight: theme.weights.bold, fill: theme.colors.text.secondary, fontVariantNumeric: 'tabular-nums'}}>{text}</text>
@@ -180,6 +202,8 @@ export interface SlopeChartProps {
   fps?: number;
   /** Focus steps; items are matched by `name` (or index). */
   emphasis?: ChartEmphasis;
+  /** How lines and dots are drawn (see ./skins). Default: the original look. */
+  skin?: ChartSkin;
   theme?: ChartProps['theme'];
   style?: ChartProps['style'];
 }
@@ -205,6 +229,10 @@ export const SlopeChart: React.FC<SlopeChartProps> = (props) => {
   const ly = nudge1D(g.from.map((p) => ({center: p.y, size: font * 1.3})), bounds);
   const ry = nudge1D(g.to.map((p) => ({center: p.y, size: font * 1.3})), bounds);
   const label = (fill: string): React.CSSProperties => ({fontFamily: theme.fonts.body, fontSize: font, fontWeight: theme.weights.bold, fill, fontVariantNumeric: 'tabular-nums'});
+  const sk = props.skin ? skinSpec(props.skin) : undefined;
+  const dot = (x: number, y: number, p: number, color: string) => (sk && props.skin === 'outline'
+    ? <circle cx={x} cy={y} r={6 * u * clamp01(p * 6)} fill={theme.colors.background.base} stroke={color} strokeWidth={Math.max(1.5, 2.5 * u)} />
+    : <circle cx={x} cy={y} r={6 * u * clamp01(p * 6)} fill={color} />);
   const head = (props.frame === undefined ? 1 : springProgress(props.frame / fps - (props.start ?? 0), props.response ?? SPRING.GENTLE));
   return (
     <div style={{position: 'relative', width: W, height: H, ...props.style}}>
@@ -220,9 +248,9 @@ export const SlopeChart: React.FC<SlopeChartProps> = (props) => {
           const e = {x: a.x + (b.x - a.x) * p, y: a.y + (b.y - a.y) * p};
           return (
             <g key={`s${i}`} opacity={mo}>
-              <line x1={a.x} y1={a.y} x2={e.x} y2={e.y} stroke={color} strokeWidth={Math.max(2, 4 * u)} strokeLinecap="round" />
-              <circle cx={a.x} cy={a.y} r={6 * u * clamp01(p * 6)} fill={color} />
-              <circle cx={e.x} cy={e.y} r={6 * u * clamp01(p * 6)} fill={color} />
+              <line x1={a.x} y1={a.y} x2={e.x} y2={e.y} stroke={color} strokeWidth={Math.max(2, 4 * u * (sk ? sk.lineScale : 1))} strokeLinecap="round" />
+              {dot(a.x, a.y, p, color)}
+              {dot(e.x, e.y, p, color)}
               <text x={a.x - 12 * u} y={ly[i]} textAnchor="end" dominantBaseline="central" opacity={clamp01(p * 3)} style={label(theme.colors.text.secondary)}>{leftT[i]}</text>
               <text x={b.x + 12 * u} y={ry[i]} textAnchor="start" dominantBaseline="central" opacity={clamp01((p - 0.5) * 2)} style={label(theme.colors.text.secondary)}>{rightT[i]}</text>
             </g>

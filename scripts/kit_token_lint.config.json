@@ -1,6 +1,9 @@
 {
   "include": [
-    "src/kit/styles"
+    "src/kit/styles",
+    "src/kit/charts/skins.ts",
+    "src/kit/charts/skinPaint.tsx",
+    "src/kit/charts/SkinDemo.tsx"
   ],
   "allowHex": [
     "src/kit/styles/palettes.ts"

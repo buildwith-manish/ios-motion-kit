@@ -62,3 +62,29 @@ Series-level marks (a line) have no index, so index and range focus do not dim l
 | `<StartEndWaterfall startValue steps end>` | Glass waterfall with labels >= 36 px and one shared number style; pure layout `flowLayout` (waterfallLayout.ts). |
 | `<StackedBar parts labelMode>` | One glass bar split into parts, chip legend; percents sum to 100 (`stackedShares`). |
 | `<RankChange items stages>` / `<StepChart tiers xMax>` | Bump chart and tier step chart; pure parts `rankPoints`, `rankLineUpTo`, `stepPath`. |
+
+## Skins (P2)
+
+`skin` changes only how marks are drawn (fill, edge, weight). Geometry, animation and emphasis are identical, and leaving it unset keeps the original look pixel for pixel.
+
+| Skin | Bodies | Lines / areas |
+|---|---|---|
+| `glass` | translucent tint, hairline edge, top sheen (no blur: real glass only via `<Glass>`) | gradient area |
+| `flat` | solid, small radius | uniform light area |
+| `outline` | 12 % tint, 2 px edge, hollow dots | line only |
+| `gradient` | vertical colour fade | stronger gradient area |
+| `minimal` | thin capsule bars and rings | thin line, no area fill |
+
+```tsx
+<Chart x={q} series={s} skin="outline" patterns><BarMark /></Chart>
+```
+
+JSON (project, scene, or `props`; the project skin applies to every `chartHeadline` scene that has none):
+
+```json
+{"skin": "flat", "scenes": [{"id": "rent", "type": "chartHeadline", "duration": 8, "skin": "outline", "props": {"title": "Rent outran pay", "chart": {"kind": "bar", "data": [{"label": "2019", "value": 1200}, {"label": "2024", "value": 1850}]}}}]}
+```
+
+Unknown names fail `kit:project-check`: `file: path: unknown skin "neon" (valid: glass, flat, outline, gradient, minimal)`.
+
+Semantic colours and redundant encoding: with a skin, `WaterfallMark` takes gain / loss fills from the style pack (`styleOf(theme).gainFill / lossFill`) and labels carry `▲` / `▼`. `patterns` gives each series a hatch (bars, sectors) or dash (lines, areas) and draws losses hatched, so a greyscale print still separates them. Demo: `Kit-ChartSkins-Demo[-Vertical]` (`src/kit/charts/entry.tsx`) shows line, area, bar, stacked, sector and waterfall in every skin.

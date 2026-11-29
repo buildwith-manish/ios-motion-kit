@@ -384,6 +384,8 @@ export interface ChartHeadlineCompare {
 /** One claim, one chart: the title states the claim, emphasis steps point at the evidence. */
 export interface ChartHeadlineSceneData extends SceneBase {
   type: 'chartHeadline';
+  /** Mark skin: glass, flat, outline, gradient, minimal (kit/charts/skins). Default: the project skin, else the original look. */
+  skin?: string;
   /** The claim, written as an action title ("Rent grew twice as fast as pay"). Required. */
   title: string;
   subtitle?: string;

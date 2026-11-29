@@ -125,7 +125,7 @@ describe('project look and registry', () => {
   it('fails unknown registry names and lists the valid ones', () => {
     const [i] = check({skin: 'glassy'});
     expect(i).toMatchObject({path: 'skin'});
-    expect(i.message).toContain('none registered yet');
+    expect(i.message).toContain('valid: glass, flat, outline, gradient, minimal');
     const [j] = check({}, [{id: 'a', type: 'hook', duration: 3, props: {title: 'Hi', layout: 'wide'}}]);
     expect(j.path).toBe('scenes[0].props.layout');
     expect(validNames('look')).toContain('money');

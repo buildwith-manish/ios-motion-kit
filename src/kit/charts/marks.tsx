@@ -10,6 +10,11 @@ import {barPath, barRects, endLabelText, growRect, lineSegments, prefixSamples, 
 import {chartReveal, markOpacity, useChart} from './Chart';
 import type {ChartEmphasis} from './emphasis';
 import {seriesColor} from './palette';
+import {bodyPaint} from './skinPaint';
+import {skinSpec, skinThickness, patternFor, type ChartSkin} from './skins';
+
+const DASHES: readonly (string | undefined)[] = [undefined, '12 8', '3 8', '14 8 3 8'];
+const dashFor = (k: number): string | undefined => DASHES[((k % DASHES.length) + DASHES.length) % DASHES.length];
 
 const pathOf = (pts: ReadonlyArray<{x: number; y: number}>): string => pts.map((q, k) => `${k === 0 ? 'M' : 'L'}${q.x.toFixed(2)} ${q.y.toFixed(2)}`).join('');
 
@@ -42,14 +47,17 @@ export interface LineMarkProps {
   only?: readonly number[];
   /** Overrides the chart's emphasis for this mark. */
   emphasis?: ChartEmphasis;
+  /** Overrides the chart's skin for this mark. */
+  skin?: ChartSkin;
 }
 
 /** Multi-series line, drawn on along its arc with a head dot. Missing values break the line. */
-export const LineMark: React.FC<LineMarkProps> = ({curve = 'smooth', stroke = 5, dots = false, endLabels = false, stagger = 0.12, only, emphasis}) => {
+export const LineMark: React.FC<LineMarkProps> = ({curve = 'smooth', stroke = 5, dots = false, endLabels = false, stagger = 0.12, only, emphasis, skin: ownSkin}) => {
   const c = useChart();
   const {theme, spec, layout} = c;
   const u = unit(theme);
-  const sw = stroke * u;
+  const skin = ownSkin ?? c.skin;
+  const sw = stroke * u * (skin ? skinSpec(skin).lineScale : 1);
   const font = roleFontPx(theme, 'caption');
   const labels: Array<{k: number; x: number; y: number; color: string; o: number}> = [];
   const els = spec.series.map((s, k) => {
@@ -68,7 +76,7 @@ export const LineMark: React.FC<LineMarkProps> = ({curve = 'smooth', stroke = 5,
     const mo = markOpacity(c, {series: k, seriesName: s.name}, emphasis);
     return (
       <g key={`l${k}`} opacity={mo}>
-        {d ? <path d={d} fill="none" stroke={color} strokeWidth={sw} strokeLinecap="round" strokeLinejoin="round" /> : null}
+        {d ? <path d={d} fill="none" stroke={color} strokeWidth={sw} strokeLinecap="round" strokeLinejoin="round" strokeDasharray={c.patterns ? dashFor(k) : undefined} /> : null}
         {dots ? segs.flatMap((g, gi) => g.points.map((q, qi) => <circle key={`d${gi}-${qi}`} cx={q.x} cy={q.y} r={sw * 0.7} fill={color} opacity={head && p >= 1 ? 1 : 0} />)) : null}
         {head ? <circle cx={head.x} cy={head.y} r={sw * 1.1 * fade} fill={color} stroke={theme.colors.background.base} strokeWidth={Math.max(2, sw * 0.45) * fade} /> : null}
       </g>
@@ -102,14 +110,19 @@ export interface AreaMarkProps {
   glowBlur?: number;
   /** Overrides the chart's emphasis for this mark. */
   emphasis?: ChartEmphasis;
+  /** Overrides the chart's skin for this mark. */
+  skin?: ChartSkin;
 }
 
 /** Area fill under each series; with `stacked` on <Chart>, bands between stacked edges. Reveals left to right. Gaps break the fill. */
-export const AreaMark: React.FC<AreaMarkProps> = ({curve = 'smooth', opacity = 0.35, outline = true, stagger = 0.12, glow = false, glowBlur = 14, emphasis}) => {
+export const AreaMark: React.FC<AreaMarkProps> = ({curve = 'smooth', opacity = 0.35, outline = true, stagger = 0.12, glow = false, glowBlur = 14, emphasis, skin: ownSkin}) => {
   const c = useChart();
   const {theme, spec, layout} = c;
   const u = unit(theme);
   const {plot} = layout;
+  const skin = ownSkin ?? c.skin;
+  const sk = skin ? skinSpec(skin) : undefined;
+  if (sk) { opacity = sk.areaOpacity; if (sk.area === 'none') outline = true; }
   const defs: React.ReactNode[] = [];
   const els = spec.series.map((s, k) => {
     const color = seriesColor(theme, k, s.tone);
@@ -124,7 +137,7 @@ export const AreaMark: React.FC<AreaMarkProps> = ({curve = 'smooth', opacity = 0
     defs.push(
       <linearGradient key={gid} id={gid} gradientUnits="userSpaceOnUse" x1="0" y1={plot.y} x2="0" y2={plot.y + plot.h}>
         <stop offset="0" stopColor={color} stopOpacity={opacity} />
-        <stop offset="1" stopColor={color} stopOpacity={spec.stacked ? opacity * 0.6 : 0} />
+        <stop offset="1" stopColor={color} stopOpacity={spec.stacked ? opacity * 0.6 : sk?.area === 'solid' ? opacity : 0} />
       </linearGradient>,
       <clipPath key={cid} id={cid}><rect x={plot.x - 1} y={plot.y - 4 * u} width={(plot.w + 2) * p} height={plot.h + 8 * u} /></clipPath>,
     );
@@ -137,9 +150,9 @@ export const AreaMark: React.FC<AreaMarkProps> = ({curve = 'smooth', opacity = 0
           const d = `${pathOf(g.samples)}L${[...b.samples].reverse().map((q) => `${q.x.toFixed(2)} ${q.y.toFixed(2)}`).join('L')}Z`;
           return (
             <g key={gi}>
-              <path d={d} fill={`url(#${gid})`} stroke="none" />
+              {sk?.area === 'none' ? null : <path d={d} fill={`url(#${gid})`} stroke="none" />}
               {glow ? <path d={pathOf(g.samples)} fill="none" stroke={color} strokeWidth={Math.max(3, 6 * u)} strokeLinecap="round" strokeLinejoin="round" opacity={clamp01(opacity + 0.2)} filter={`url(#${fid})`} /> : null}
-              {outline ? <path d={pathOf(g.samples)} fill="none" stroke={color} strokeWidth={Math.max(1.5, 3 * u)} strokeLinejoin="round" strokeLinecap="round" /> : null}
+              {outline ? <path d={pathOf(g.samples)} fill="none" stroke={color} strokeWidth={Math.max(1.5, 3 * u * (sk ? sk.lineScale : 1))} strokeLinejoin="round" strokeLinecap="round" strokeDasharray={c.patterns ? dashFor(k) : undefined} /> : null}
             </g>
           );
         })}
@@ -224,26 +237,51 @@ export interface BarMarkProps {
   seriesStagger?: number;
   /** Overrides the chart's emphasis for this mark. */
   emphasis?: ChartEmphasis;
+  /** Overrides the chart's skin for this mark. */
+  skin?: ChartSkin;
 }
 
 /** Grouped or stacked bars (vertical or horizontal), growing from the baseline with rounded caps. Missing values draw nothing. */
-export const BarMark: React.FC<BarMarkProps> = ({radius = 10, stagger = 0.04, seriesStagger = 0.03, emphasis}) => {
+export const BarMark: React.FC<BarMarkProps> = ({radius = 10, stagger = 0.04, seriesStagger = 0.03, emphasis, skin: ownSkin}) => {
   const c = useChart();
   const {theme, spec, layout} = c;
   const u = unit(theme);
+  const skin = ownSkin ?? c.skin;
   const rects = barRects(layout, spec);
-  return (
+  const defs: React.ReactNode[] = [];
+  const seen = new Set<number>();
+  const out = (
     <g>
       {rects.map((row, k) => row.map((r, i) => {
         if (!r) return null;
         const p = chartReveal(c, i * stagger + k * seriesStagger);
         if (p <= 0) return null;
-        const g = growRect(r, p);
+        let g = growRect(r, p);
         const color = seriesColor(theme, k, spec.series[k].tone);
-        return <path key={`b${k}-${i}`} d={barPath(g, r.cap, radius * u)} fill={color} opacity={markOpacity(c, {id: String(spec.x[i]), index: i, series: k, seriesName: spec.series[k].name}, emphasis)} />;
+        const mo = markOpacity(c, {id: String(spec.x[i]), index: i, series: k, seriesName: spec.series[k].name}, emphasis);
+        const pattern = c.patterns ? patternFor(k) : undefined;
+        if (!skin && !pattern) return <path key={`b${k}-${i}`} d={barPath(g, r.cap, radius * u)} fill={color} opacity={mo} />;
+        const sk = skin ? skinSpec(skin) : undefined;
+        if (sk && sk.thickness < 1) {
+          const vert = r.dir === 'up' || r.dir === 'down';
+          const full = vert ? g.w : g.h;
+          const t = skinThickness(full, skin, 3 * u);
+          g = vert ? {...g, x: g.x + (full - t) / 2, w: t} : {...g, y: g.y + (full - t) / 2, h: t};
+        }
+        const paint = bodyPaint(theme, color, skin, `${c.idPrefix}-bar-${k}`, {horizontal: layout.horizontal, pattern});
+        if (!seen.has(k)) { seen.add(k); defs.push(...paint.defs.map((d, di) => <React.Fragment key={`d${k}-${i}-${di}`}>{d}</React.Fragment>)); }
+        const d = barPath(g, r.cap, radius * u * (sk ? sk.radiusScale : 1));
+        return (
+          <g key={`b${k}-${i}`} opacity={mo}>
+            <path d={d} fill={paint.fill} fillOpacity={paint.fillOpacity} stroke={paint.stroke} strokeWidth={paint.strokeWidth} />
+            {paint.overlay ? <path d={d} fill={paint.overlay} /> : null}
+            {sk?.sheen && r.dir === 'up' && g.w > 6 * u && g.h > 4 * u ? <line x1={g.x + 5 * u} x2={g.x + g.w - 5 * u} y1={g.y + Math.max(1, 1.5 * u)} y2={g.y + Math.max(1, 1.5 * u)} stroke={rgba(theme.colors.text.primary, 0.35)} strokeWidth={Math.max(1, 1.5 * u)} strokeLinecap="round" /> : null}
+          </g>
+        );
       }))}
     </g>
   );
+  return defs.length ? <g><defs>{defs}</defs>{out}</g> : out;
 };
 
 
@@ -261,13 +299,17 @@ export interface PointMarkProps {
   only?: readonly number[];
   /** Overrides the chart's emphasis for this mark. */
   emphasis?: ChartEmphasis;
+  /** Overrides the chart's skin for this mark. */
+  skin?: ChartSkin;
 }
 
 /** Dots at every data point (scatter / dot plot); with `stem` a lollipop. Works vertical and horizontal. Gaps draw nothing. */
-export const PointMark: React.FC<PointMarkProps> = ({radius = 7, stagger = 0.05, seriesStagger = 0.1, stem = false, stemWidth = 3, only, emphasis}) => {
+export const PointMark: React.FC<PointMarkProps> = ({radius = 7, stagger = 0.05, seriesStagger = 0.1, stem = false, stemWidth = 3, only, emphasis, skin: ownSkin}) => {
   const c = useChart();
   const {theme, spec, layout} = c;
   const u = unit(theme);
+  const skin = ownSkin ?? c.skin;
+  const sk = skin ? skinSpec(skin) : undefined;
   const zero = Math.min(Math.max(0, layout.value.domain[0]), layout.value.domain[1]);
   return (
     <g>
@@ -283,8 +325,11 @@ export const PointMark: React.FC<PointMarkProps> = ({radius = 7, stagger = 0.05,
           const end = {x: base.x + (pt.x - base.x) * p, y: base.y + (pt.y - base.y) * p};
           return (
             <g key={`p${k}-${i}`} opacity={markOpacity(c, {id: String(spec.x[i]), index: i, series: k, seriesName: s.name}, emphasis)}>
-              {stem ? <line x1={base.x} y1={base.y} x2={end.x} y2={end.y} stroke={color} strokeWidth={stemWidth * u} strokeLinecap="round" /> : null}
-              <circle cx={stem ? end.x : pt.x} cy={stem ? end.y : pt.y} r={radius * u * (stem ? 1 : p)} fill={color} />
+              {stem ? <line x1={base.x} y1={base.y} x2={end.x} y2={end.y} stroke={color} strokeWidth={stemWidth * u * (sk ? sk.lineScale : 1)} strokeLinecap="round" strokeDasharray={c.patterns ? dashFor(k) : undefined} /> : null}
+              {sk ? (
+                <circle cx={stem ? end.x : pt.x} cy={stem ? end.y : pt.y} r={radius * u * (stem ? 1 : p) * (skin === 'minimal' ? 0.7 : 1)} fill={sk.fill === 'tint' && skin === 'outline' ? theme.colors.background.base : color} fillOpacity={skin === 'glass' ? sk.fillOpacity : 1}
+                  stroke={sk.edgeOpacity > 0 ? color : undefined} strokeWidth={sk.edgeOpacity > 0 ? Math.max(1.5, sk.edgeWidth * 1.5 * u) : undefined} />
+              ) : <circle cx={stem ? end.x : pt.x} cy={stem ? end.y : pt.y} r={radius * u * (stem ? 1 : p)} fill={color} />}
             </g>
           );
         });

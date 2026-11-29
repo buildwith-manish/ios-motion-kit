@@ -5,7 +5,7 @@ import type {Theme} from '../tokens';
 import {formatNumber} from '../text/format';
 import {
   BarMark, Chart, CompareMarker, DirectLabel, LineMark, SectorMark, SlopeChart, Waterfall, emphasisOpacity, emphasisStepProgress, emphasisTime, seriesColor,
-  type ChartEmphasis,
+  isChartSkin, validateChartSkin, type ChartEmphasis, type ChartSkin,
 } from '../charts';
 import {MapSourceLine} from '../map';
 import {chartHeadlineLayout} from './chartHeadlineLayout';
@@ -31,7 +31,10 @@ export const ChartHeadlineScene: React.FC<ChartHeadlineSceneProps> = ({frame, st
   const c = scene.chart;
   const intro = (delay: number): number => iosSpring(time - start - delay, SPRING.SMOOTH);
   const source = chartSceneSource(scene);
-  const common = {frame, start: reveal, fps, theme, width: L.chart.w, height: L.chart.h, emphasis};
+  const skinName = scene.skin;
+  if (skinName !== undefined && !isChartSkin(skinName)) throw new Error(validateChartSkin('chartHeadline', `${scene.id}.skin`, skinName));
+  const skin = skinName as ChartSkin | undefined;
+  const common = {frame, start: reveal, fps, theme, width: L.chart.w, height: L.chart.h, emphasis, skin};
 
   let chart: React.ReactNode = null;
   if (c.kind === 'bar') {
@@ -63,7 +66,7 @@ export const ChartHeadlineScene: React.FC<ChartHeadlineSceneProps> = ({frame, st
     const fmt = c.format ?? 'int';
     chart = (
       <div style={{display: 'flex', flexDirection: L.portrait ? 'column' : 'row', alignItems: 'center', justifyContent: 'center', gap: 40 * u, width: L.chart.w, height: L.chart.h}}>
-        <SectorMark data={c.data} size={side * (L.portrait ? 0.7 : 0.95)} frame={frame} start={reveal} fps={fps} theme={theme} emphasis={emphasis} />
+        <SectorMark data={c.data} size={side * (L.portrait ? 0.7 : 0.95)} frame={frame} start={reveal} fps={fps} theme={theme} emphasis={emphasis} skin={skin} />
         <div style={{display: 'flex', flexDirection: 'column', gap: 14 * u}}>
           {c.data.map((d, i) => (
             <div key={d.label} style={{display: 'flex', alignItems: 'center', gap: 14 * u, opacity: emphasisOpacity(theme, emphasis, emphasisTime(frame, fps), {id: d.label, index: i})}}>
