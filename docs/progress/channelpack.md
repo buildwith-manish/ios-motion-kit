@@ -5,4 +5,4 @@
 - [x] tests/kit/channelPack.test.ts (11 pass)
 - [x] CI: suite `brand` (main + pr), job `thumb`; CLAUDE.md + CHANGELOG lines
 - [x] 3 fix rounds used (tsc Props type; badge colour via annotations). thumb job green.
-- [ ] fix: demos now 30 frames (motion audit needs several frames); verify CI, tag channelpack-v1
+- [x] CI green on 96d4be6; tagged channelpack-v1
