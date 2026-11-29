@@ -35,6 +35,8 @@ scenes throw before any frame renders. Choropleth, regionHighlight and flyToCity
 (`npm run kit:fetch-data`); `tileGrid` needs none. Full example: `src/kit/scenes/mapScenesDemoData.ts`
 (`Kit-MapScenes-Demo`, `Kit-MapScenes-Demo-Vertical`).
 
+`stateMap` is the topic-agnostic heat-map scene (needs no baked data): `{type: 'stateMap', title, data, scale?, domain?, format?, legendTitle?, source?, highlight?: ['TX'], highlightAt?, values?, reveal?: {start, spread, order: 'value'|'rank'|'grid'}, choreo?}`. Values, labels, units and formats are all scene data. Glass tiles (code >= 28 px, 11 columns fit at 1080 wide), tiles enter in value / rank order on an iOS spring, `highlight` scales and brightens while the rest dim; `choreo` (default off) staggers heading, legend and source. Elements carry `data-kit-role` (hero grid, secondary heading, rail legend, footer source). Demo: `Kit-StateMap-Demo`, `Kit-StateMap-Demo-Vertical` (1080x1920).
+
 ```ts
 const scenes = [
   {id: 'map', type: 'choropleth', duration: 8, title: 'Median rent', data: {CA: 1900, TX: 1300, WV: 850, DC: null}, format: 'usd', source: 'Sample data'},

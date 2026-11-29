@@ -270,6 +270,30 @@ export interface TileGridSceneData extends SceneBase {
   reveal?: {start?: number; spread?: number; order?: ChoroplethOrder};
 }
 
+export interface StateMapSceneData extends SceneBase {
+  type: 'stateMap';
+  title: string;
+  subtitle?: string;
+  /** {state: value}; keys may be FIPS, USPS code or name (DC included); null marks a missing value (hatched). Topic-agnostic: units come from `format`. */
+  data: Record<string, number | null>;
+  scale?: 'sequential' | 'diverging';
+  domain?: number[];
+  /** Preset name or spec (kit/text/format) for the legend. Default 'int'. */
+  format?: FormatPresetName | FormatSpec;
+  legendTitle?: string;
+  source?: string;
+  /** States that scale up and brighten while the rest dim (FIPS, USPS code or name). */
+  highlight?: readonly string[];
+  /** Second (from the scene start) the highlight eases in. Default: after the reveal. */
+  highlightAt?: number;
+  /** Print the value on each tile when tiles are tall enough. Default false. */
+  values?: boolean;
+  /** Tile reveal: 'value' lowest first (default), 'rank' highest first, 'grid' reading order. Seconds from the scene start. */
+  reveal?: {start?: number; spread?: number; order?: 'value' | 'rank' | 'grid'};
+  /** Opt-in: heading, legend and source line enter with enterStack. Default off. */
+  choreo?: boolean;
+}
+
 export interface RegionHighlightSceneData extends SceneBase {
   type: 'regionHighlight';
   title: string;
@@ -412,6 +436,7 @@ export type SceneDefinition =
   | ChoroplethSceneData
   | RegionHighlightSceneData
   | TileGridSceneData
+  | StateMapSceneData
   | FlyToCitySceneData
   | ChartHeadlineSceneData
   | DeviceSceneData;

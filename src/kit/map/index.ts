@@ -31,3 +31,5 @@ export {Arc, type ArcProps} from './Arc';
 export {RouteDraw, type RouteDrawProps} from './RouteDraw';
 export {TILE_GRID_CELLS, TILE_GRID_COLS, TILE_GRID_ROWS, tileGridLayout, inkOn, type TileRect, type TileGridLayout} from './tileGridLayout';
 export {TileGridMap, type TileGridMapProps} from './TileGridMap';
+export {StateHeat, type StateHeatProps} from './StateHeat';
+export {STATE_IDS, STATE_TILE_MIN_TEXT, stateGridPositions, valueColorIndex, stateRanks, stateRevealOrder, stateRevealStagger, stateRevealTimes, stateTileProgress, stateTileEmphasis, type StateCell, type StateRevealOrder, type TileEmphasis} from './stateHeatLogic';

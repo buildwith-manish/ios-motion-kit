@@ -16,7 +16,7 @@ import {
   StatCard,
   Takeaway,
 } from './templates';
-import {ChoroplethScene, FlyToCityScene, RegionHighlightScene, TileGridScene} from './mapTemplates';
+import {ChoroplethScene, FlyToCityScene, RegionHighlightScene, StateMapScene, TileGridScene} from './mapTemplates';
 import {ChartHeadlineScene} from './chartTemplates';
 import {DeviceScene} from './deviceTemplate';
 import {BreakdownScene, LongRankingScene, MethodScene, RankChangeScene, RecapScene, StepChartScene, ValueChangeScene, VersusScene, WaterfallScene} from './dataStoryTemplates';
@@ -101,6 +101,8 @@ const SceneTemplate: React.FC<{frame: number; theme: Theme; placement: ScenePlac
       return <ChoroplethScene frame={frame} start={start} theme={theme} scene={scene} />;
     case 'regionHighlight':
       return <RegionHighlightScene frame={frame} start={start} theme={theme} scene={scene} />;
+    case 'stateMap':
+      return <StateMapScene frame={frame} start={start} theme={theme} scene={scene} />;
     case 'tileGrid':
       return <TileGridScene frame={frame} start={start} theme={theme} scene={scene} />;
     case 'flyToCity':

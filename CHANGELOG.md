@@ -84,3 +84,5 @@ Additive. `kit/morph`: `sharedElement`, `MorphScene`, `resolveMorphLink`, `morph
 
 ## kinetic-type-v1
 Additive. `text`: `LineMaskReveal` (wraps RevealText lines+mask), `NumberToWord`, `EmphasisScale`, pure `kineticMath.ts`. Demo Kit-Kinetic-Demo[-Vertical]. No migration needed.
+## statemap-v1
+- `StateHeat`, `stateMap` scene (additive, `tileGrid` untouched), helpers in `map/stateHeatLogic.ts`, demos Kit-StateMap-Demo[-Vertical]. No migration.

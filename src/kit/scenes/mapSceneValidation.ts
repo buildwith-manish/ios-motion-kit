@@ -52,6 +52,7 @@ export const validateMapScene = (scene: SceneDefinition): void => {
       }
       return;
     }
+    case 'stateMap':
     case 'tileGrid': {
       canonicalRegionData(scene.id, 'states', scene.data);
       const need = scene.scale === 'diverging' ? 3 : 2;
@@ -60,6 +61,11 @@ export const validateMapScene = (scene: SceneDefinition): void => {
         if (d.length !== need || !d.every(finite) || d.some((v, i) => i > 0 && v <= d[i - 1])) {
           throw new RangeError(`Scene "${scene.id}": domain must be ${need} increasing numbers for a ${scene.scale ?? 'sequential'} scale`);
         }
+      }
+      if (scene.type === 'stateMap') {
+        for (const h of scene.highlight ?? []) if (normalizeStateId(h) === null) throw new RangeError(`Scene "${scene.id}": highlight "${h}" is not a US state`);
+        if (scene.reveal?.order !== undefined && !['value', 'rank', 'grid'].includes(scene.reveal.order)) throw new RangeError(`Scene "${scene.id}": reveal.order must be value, rank or grid`);
+        if (scene.highlightAt !== undefined && !(finite(scene.highlightAt) && scene.highlightAt >= 0 && scene.highlightAt < scene.duration)) throw new RangeError(`Scene "${scene.id}": highlightAt must be inside the scene`);
       }
       const r = scene.reveal;
       if (r && ((r.start !== undefined && !(finite(r.start) && r.start >= 0 && r.start < scene.duration)) || (r.spread !== undefined && !(finite(r.spread) && r.spread >= 0)))) {

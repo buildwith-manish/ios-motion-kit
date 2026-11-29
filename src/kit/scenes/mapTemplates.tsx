@@ -2,7 +2,7 @@ import React, {useEffect, useMemo, useState} from 'react';
 import {continueRender, delayRender, staticFile} from 'remotion';
 import {geoAlbers, geoAlbersUsa} from 'd3-geo';
 import {sampleCamera} from '../camera';
-import {iosSpring} from '../motion';
+import {enterStack, iosSpring} from '../motion';
 import {safeRect, tabularNums, textStyle, unit, useTheme} from '../tokens';
 import type {Theme} from '../tokens';
 import {rgba} from '../tokens/color';
@@ -10,7 +10,7 @@ import {formatNumber} from '../text/format';
 import type {FormatPresetName, FormatSpec} from '../text/format';
 import {
   allFeatures, Arc, Choropleth, featureById, fitExtent, flightPlan, FlyMap, HighlightStage, highlightProgress, makeColorScale,
-  MapCallouts, MapCanvas, MapLegend, TileGridMap, MapPin, MapSourceLine, RegionLayer, RouteDraw, topoFeatures, useBakedTopo, useCity,
+  MapCallouts, MapCanvas, MapLegend, StateHeat, TileGridMap, MapPin, MapSourceLine, RegionLayer, RouteDraw, topoFeatures, useBakedTopo, useCity,
   useCityAlignment, useRegionShapes, regionFile, useUsProjection,
   type RegionKind,
 } from '../map';
@@ -18,8 +18,8 @@ import {
   BAKED_CITIES, US_STATES, canonicalRegionData, canonicalRegionId, flyTiming, highlightSteps, normalizeStateId, planHighlights,
   type MapLevel, type RegionRecord,
 } from './regionData';
-import type {ChoroplethSceneData, FlyToCitySceneData, RegionHighlightSceneData, TileGridSceneData} from './types';
-import type {SceneTemplateProps} from './templates';
+import type {ChoroplethSceneData, FlyToCitySceneData, RegionHighlightSceneData, StateMapSceneData, TileGridSceneData} from './types';
+import {choreoStyle, type SceneTemplateProps} from './templates';
 
 const KIND: Record<MapLevel, RegionKind> = {states: 'state', counties: 'county', cbsa: 'cbsa', zcta: 'zcta'};
 
@@ -335,6 +335,44 @@ export const TileGridScene: React.FC<TileGridSceneProps> = ({frame, start, theme
       <Heading theme={theme} title={scene.title} subtitle={scene.subtitle} left={safe.left} top={safe.top} />
       <MapLegend scale={scale} title={scene.legendTitle} format={fmt} style={legendStyle} />
       {scene.source ? <MapSourceLine text={scene.source} style={{position: 'absolute', left: safe.left, bottom: bottomInset - 8 * u}} /> : null}
+    </div>
+  );
+};
+
+export interface StateMapSceneProps extends SceneTemplateProps {scene: StateMapSceneData}
+
+/**
+ * stateMap: topic-agnostic US state heat map (glass tile grid, no baked data). Values, labels, units and formats all come from
+ * the scene data. Every on-screen element carries data-kit-role; `choreo` (default off) staggers heading, legend and source.
+ */
+export const StateMapScene: React.FC<StateMapSceneProps> = ({frame, start, theme, scene}) => {
+  const {u, safe, portrait, top, right, bottom, rightInset, bottomInset} = useLayout(theme, Boolean(scene.subtitle));
+  const format = scene.format ?? 'int';
+  const byFips = useMemo(() => canonicalRegionData(scene.id, 'states', scene.data), [scene.id, scene.data]);
+  const data = useMemo(() => Object.fromEntries(US_STATES.filter((s) => byFips[s.fips] !== undefined).map((s) => [s.usps, byFips[s.fips]])), [byFips]);
+  const highlight = useMemo(() => (scene.highlight ?? []).map((h) => US_STATES.find((s) => s.fips === normalizeStateId(h))?.usps).filter((v): v is string => Boolean(v)), [scene.highlight]);
+  const scale = makeColorScale(theme, {type: scene.scale ?? 'sequential', domain: scene.domain}, data);
+  const box = portrait
+    ? {x0: safe.left, y0: top, x1: right, y1: top + safe.width * 0.8}
+    : {x0: safe.left, y0: top, x1: right - 520 * u, y1: bottom - 40 * u};
+  const legendStyle: React.CSSProperties = portrait
+    ? {position: 'absolute', left: safe.left, top: box.y1 + 36 * u}
+    : {position: 'absolute', right: rightInset, bottom: bottomInset};
+  const fmt = (v: number) => formatNumber(v, format);
+  const local = frame - start * theme.canvas.fps;
+  const time = local / theme.canvas.fps;
+  const c = scene.choreo ? enterStack(3, {start: 0.05, stagger: 0.12}) : [];
+  return (
+    <div style={{position: 'absolute', inset: 0}}>
+      <StateHeat theme={theme} frame={local} start={scene.reveal?.start ?? 0.6} spread={scene.reveal?.spread ?? 1.4} order={scene.reveal?.order ?? 'value'} data={data} scale={scale} box={box} highlight={highlight} highlightAt={scene.highlightAt} showValues={scene.values ?? false} format={fmt} />
+      <div data-kit-role="secondary" style={{position: 'absolute', left: safe.left, top: safe.top, ...choreoStyle(c[0], time)}}>
+        <div style={{...textStyle(theme, 'title', {scale: 0.85}), color: theme.colors.text.primary}}>{scene.title}</div>
+        {scene.subtitle ? <div style={{...textStyle(theme, 'caption', {color: 'secondary'}), marginTop: 10 * u}}>{scene.subtitle}</div> : null}
+      </div>
+      <div data-kit-role="rail" style={{...legendStyle, ...choreoStyle(c[1], time)}}>
+        <MapLegend scale={scale} title={scene.legendTitle} format={fmt} />
+      </div>
+      {scene.source ? <div data-kit-role="footer" style={{position: 'absolute', left: safe.left, bottom: bottomInset - 8 * u, ...choreoStyle(c[2], time)}}><MapSourceLine text={scene.source} /></div> : null}
     </div>
   );
 };

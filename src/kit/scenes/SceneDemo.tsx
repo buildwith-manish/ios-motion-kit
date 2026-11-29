@@ -133,6 +133,26 @@ const SceneDepthFrame: React.FC<{canvas: Canvas; depth: 'off' | 'subtle' | 'full
   return <SceneSequence frame={frame} theme={theme} scenes={SCENE_DEPTH_SCENES} atmosphere="deep-ocean" finish="light" depth={depth} />;
 };
 
+
+/** Neutral sample index per state (deterministic, no real data): the stateMap template knows no topic, unit or source. */
+export const STATE_MAP_SAMPLE: Readonly<Record<string, number>> = Object.fromEntries(
+  'AL AK AZ AR CA CO CT DE DC FL GA HI ID IL IN IA KS KY LA ME MD MA MI MN MS MO MT NE NV NH NJ NM NY NC ND OH OK OR PA RI SC SD TN TX UT VT VA WA WV WI WY'.split(' ').map((id) => [id, (id.charCodeAt(0) * 31 + id.charCodeAt(1) * 17) % 90 + 10]),
+);
+
+export const STATE_MAP_DEMO_SCENES: readonly SceneDefinition[] = [
+  {
+    id: 'state-map', type: 'stateMap', duration: 8, title: 'Every state at a glance', subtitle: 'Sample index, higher is darker', data: STATE_MAP_SAMPLE, format: 'int',
+    legendTitle: 'Sample index', source: 'Sample data', highlight: ['TX', 'CA', 'NY'], highlightAt: 3, reveal: {start: 0.6, spread: 1.4, order: 'rank'}, choreo: true,
+  },
+];
+const STATE_MAP_FRAMES = sceneSequenceFrames(STATE_MAP_DEMO_SCENES, CANVAS.landscape30.fps);
+
+const StateMapDemoFrame: React.FC<{canvas: Canvas}> = ({canvas}) => {
+  const frame = useCurrentFrame();
+  const theme = createTheme({canvas});
+  return <SceneSequence frame={frame} theme={theme} scenes={STATE_MAP_DEMO_SCENES} atmosphere="deep-ocean" finish="light" />;
+};
+
 export const KitSceneCompositions: React.FC = () => (
   <>
   <Composition
@@ -171,6 +191,8 @@ export const KitSceneCompositions: React.FC = () => (
     height={CANVAS.landscape30.height}
     fps={CANVAS.landscape30.fps}
   />
+  <Composition id="Kit-StateMap-Demo" component={StateMapDemoFrame} defaultProps={{canvas: CANVAS.landscape30}} durationInFrames={STATE_MAP_FRAMES} width={CANVAS.landscape30.width} height={CANVAS.landscape30.height} fps={CANVAS.landscape30.fps} />
+  <Composition id="Kit-StateMap-Demo-Vertical" component={StateMapDemoFrame} defaultProps={{canvas: CANVAS.vertical30}} durationInFrames={STATE_MAP_FRAMES} width={CANVAS.vertical30.width} height={CANVAS.vertical30.height} fps={CANVAS.vertical30.fps} />
   <KitChartHeadlineCompositions />
   <KitDataStoryCompositions />
   </>
