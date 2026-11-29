@@ -6,7 +6,7 @@
  */
 import {bundle} from '@remotion/bundler';
 import {openBrowser, renderStill, selectComposition} from '@remotion/renderer';
-import {mkdirSync, readFileSync} from 'node:fs';
+import {existsSync, mkdirSync, readFileSync} from 'node:fs';
 import {spawnSync} from 'node:child_process';
 import {join, dirname, resolve} from 'node:path';
 import {fileURLToPath} from 'node:url';
@@ -34,7 +34,15 @@ for (const mode of ['dark', 'light']) {
   if (!r.ok) { bad++; console.log(`::error::blank thumbnail ${output}`); }
   for (const script of ['kit_contrast_check.mjs', 'kit_layout_lint.mjs']) {
     const res = spawnSync(process.execPath, [join(ROOT, 'scripts', script), '--comp', id, '--entry', entry, '--serve-url', serveUrl, '--props', JSON.stringify(inputProps), '--times', '0', '--no-images', '--out', join(OUT, 'qa', `${mode}-${script.replace(/\.mjs$/, '')}`)], {stdio: 'inherit'});
-    if (res.status !== 0) { bad++; console.log(`::error::${script} (${mode}) exit ${res.status}`); }
+    if (res.status !== 0) {
+      bad++;
+      console.log(`::error::${script} (${mode}) exit ${res.status}`);
+      const dir = join(OUT, 'qa', `${mode}-${script.replace(/\.mjs$/, '')}`);
+      for (const f of ['contrast.json', 'layout-lint.json']) {
+        if (!existsSync(join(dir, f))) continue;
+        for (const c of JSON.parse(readFileSync(join(dir, f), 'utf8')).compositions ?? []) for (const x of c.findings ?? []) console.log(`::error::${mode} ${f} ${JSON.stringify(x.worst ?? x).slice(0, 380)}`);
+      }
+    }
   }
 }
 await browser.close({silent: true});
