@@ -28,3 +28,26 @@ export const fontProblems = ({faces, used, roles = []}, {family = 'Inter', weigh
   }
   return out;
 };
+
+/** Faces of the opt-in type system: family -> weights that must be loaded when the family is registered or used. */
+export const TYPE_SYSTEM_FAMILIES = {'Inter Display': [400, 500, 600, 700], Nunito: [600, 700]};
+
+/**
+ * Problems for the type-system families (Inter Display, Nunito): every registered face is loaded, and a family used on screen has a
+ * loaded face of exactly that weight. Pass the same state as fontProblems; add the family names to its allowFamilies.
+ */
+export const typeSystemProblems = ({faces, used}, families = TYPE_SYSTEM_FAMILIES) => {
+  const out = [];
+  for (const [family, weights] of Object.entries(families)) {
+    const mine = faces.filter((f) => f.family === family);
+    if (mine.length === 0) out.push(`no "${family}" FontFace registered: the ios type system would render in a fallback font`);
+    for (const f of mine) if (f.status !== 'loaded') out.push(`${family} ${f.weight} has status "${f.status}", expected "loaded"`);
+    for (const w of weights) if (!mine.some((f) => f.status === 'loaded' && Number(f.weight) === w)) out.push(`${family} ${w}: no loaded face`);
+    for (const u of used) {
+      if (u.family !== family) continue;
+      if (!u.loaded) out.push(`${u.count} text element(s) use ${family} ${u.weight} but document.fonts.check() is false (e.g. "${u.sample}")`);
+      if (!mine.some((f) => f.status === 'loaded' && Number(f.weight) === Number(u.weight))) out.push(`${u.count} text element(s) use ${family} ${u.weight} but no loaded face has that weight (e.g. "${u.sample}")`);
+    }
+  }
+  return out;
+};

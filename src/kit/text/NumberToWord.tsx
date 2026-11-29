@@ -3,7 +3,7 @@ import {useTheme} from '../tokens/ThemeProvider';
 import {unit} from '../tokens/helpers';
 import {textStyle} from '../tokens/text';
 import type {Theme, TypeRole} from '../tokens/types';
-import {metricsForWeight} from './metrics';
+import {metricsForTheme} from './metrics';
 import {KINETIC_MIN_TEXT, swapProgress, swapState, swapWidth} from './kineticMath';
 
 export interface NumberToWordProps {
@@ -34,7 +34,7 @@ export const NumberToWord: React.FC<NumberToWordProps> = ({frame, start, from, t
   const time = frame / (fps ?? theme.canvas.fps);
   const size = Math.max(KINETIC_MIN_TEXT, fontSize ?? 120 * unit(theme));
   const base = textStyle(theme, role, {color, tabular: true});
-  const metrics = metricsForWeight(theme.weights[theme.type[role].weight]);
+  const metrics = metricsForTheme(theme, theme.weights[theme.type[role].weight], theme.type[role].family);
   const tracking = theme.type[role].tracking;
   const p = swapProgress(time, start, duration);
   const s = swapState(p, size * 0.25);

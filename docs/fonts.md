@@ -36,3 +36,16 @@ Theme.weights: `regular` 600 and `bold` 700 (unchanged), optional `light` 400 an
 - `trackingFor(sizePx, weight)` (typeScale.ts, one table `TRACKING_TABLE`): about -0.01 em at 32 px down to -0.045 em at 200 px, clamped, a little tighter for 400/500. `scaleStyle(theme, role, {autoTracking: true})` uses it for hero, number, figure only; `NumberText autoTracking` and `numberSize(..., {autoTracking: true})` use the same function. Default off: nothing existing changes.
 - `moneyFeatures({zero?})` returns `"tnum" 1, "case" 1`; opt-in `moneyCase` on `NumberText`, `Delta`, `textStyle`, `scaleStyle`. **Unavailable with the shipped subsets:** the woff2 files (latin and latin-ext, 400..700) have GSUB `tnum` and `pnum` but no `case` and no `zero`, so the option is a no-op until a fuller subset is bundled.
 - CI proof: `Kit-Type-Demo` shows heroLight (400) and a 500 hero. `scripts/kit_font_still.mjs` fails if a used weight has no loaded face of exactly that weight, or if an element tagged `data-kit-role="heroLight"` does not render in Inter 400.
+
+## Type system faces (opt-in `typeSystem: "ios"`, visual-flex P6)
+
+Loaded by the same gate as Inter (`KIT_TYPE_FONT_FILES`, `loadKitFontsStrict`), checked by `typeSystemProblems` in `scripts/kit_font_check.mjs` (CI job "Font check" also runs `Kit-TypeSystem-Demo[-Vertical]`). Nothing paints in them unless a theme opts in.
+
+| Family | Weight / subset | File | License | Source |
+|---|---|---|---|---|
+| Inter Display | 400, 500, 600, 700; latin and latin-ext | `public/kit/fonts/inter-display-{latin,latin-ext}-{400,500,600,700}-normal.woff2` | SIL OFL 1.1 (`public/kit/fonts/LICENSE-InterDisplay.txt`) | Inter 4.0 release (https://github.com/rsms/inter, `web/InterDisplay-*.woff2`), subset with fonttools `pyftsubset` to the same unicode ranges as the Inter files, all OpenType features kept (`tnum` is in the latin files) |
+| Inter Display (width tables, data only) | 400 / 500 / 600 / 700 | `src/kit/text/fonts/inter-display-{400,500,600,700}.json` | SIL OFL 1.1 (advance widths of the OFL fonts) | `scripts/kit-font-metrics.py` on `extras/otf/InterDisplay-*.otf` of the Inter 4.0 release |
+| Nunito (rounded role: badges, timers only) | 600, 700; latin | `public/kit/fonts/nunito-latin-{600,700}-normal.woff2` | SIL OFL 1.1 (`public/kit/fonts/LICENSE-Nunito.txt`) | The Nunito Project Authors, https://github.com/googlefonts/nunito; woff2 from npm `@fontsource/nunito` 5.3.0 |
+| Nunito (width tables, data only) | 600 / 700 | `src/kit/text/fonts/nunito-{600,700}.json` | SIL OFL 1.1 | `scripts/kit-font-metrics.py` on the same woff files |
+
+Rules of use (docs/type-system.md): Inter Display from 20 pt-equivalent upward (hero, number, figure, title, headline roles), Inter text below; weights 400 to 700 only (headlines 600); Nunito never for body text. Nunito has no `tnum` feature: timers use `roundedTextWidth` for a fixed box.

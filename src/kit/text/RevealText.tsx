@@ -6,7 +6,7 @@ import {karaokeInactiveOpacity} from '../tokens/contrast';
 import {textStyle} from '../tokens/text';
 import type {Theme, TypeRole} from '../tokens/types';
 import {fitText, layoutText, layoutWords} from './layout';
-import {detectDirection, hasConnectedScript, metricsForWeight, type FontMetrics} from './metrics';
+import {detectDirection, hasConnectedScript, metricsForTheme, metricsForWeight, type FontMetrics} from './metrics';
 import {wordActivity} from './timing';
 import type {TextDirection, RevealMode, TextAlign, TimedWord} from './types';
 import {unitEnter, unitStyle, type UnitMotion} from './unitMotion';
@@ -111,7 +111,7 @@ export const RevealText: React.FC<RevealTextProps> = (props) => {
   const requestedSize = props.fontSize ?? (base.fontSize as number);
   const lineHeight = props.lineHeight ?? (base.lineHeight as number);
   const numericWeight = theme.weights[props.weight ?? theme.type[role].weight];
-  const metrics = props.metrics ?? metricsForWeight(numericWeight);
+  const metrics = props.metrics ?? metricsForTheme(theme, numericWeight, theme.type[role].family);
   const trackingEm = theme.type[role].tracking;
   const width = maxWidth ?? safeRect(theme, 'title').width;
   const fontSize = props.fit

@@ -16,6 +16,8 @@ export interface CompiledEpisode {
   /** Set only when `look` is a style pack: its name and overrides. Build the theme with `packTheme(project.look, canvas)`. */
   stylePack?: {name: string; overrides: PackOverrides};
   skin?: string;
+  /** Echo of project.typeSystem; pass to applyTypeSystem(theme, typeSystem). */
+  typeSystem?: 'ios';
   scenes: SceneDefinition[];
   /** Scene id -> its source line. */
   sourceLines: Record<string, string>;
@@ -95,7 +97,7 @@ export const compileEpisode = (project: unknown, ctx: EpisodeContext): CompiledE
   }
   const pack = resolvePackLook(p.look);
   const look = pack ? {atmosphere: pack.pack.appearance === 'light' ? ('soft-light' as const) : ('graphite' as const), finish: 'off' as const} : EPISODE_LOOK_PRESETS[p.look as keyof typeof EPISODE_LOOK_PRESETS];
-  return {name: p.name, canvas: {...EPISODE_CANVAS[p.format]}, atmosphere: look.atmosphere, finish: look.finish, ...(pack ? {stylePack: {name: pack.pack.name, overrides: pack.overrides}} : {}), ...(p.skin ? {skin: p.skin} : {}), scenes, sourceLines, lineMap, datasetIds};
+  return {name: p.name, canvas: {...EPISODE_CANVAS[p.format]}, atmosphere: look.atmosphere, finish: look.finish, ...(pack ? {stylePack: {name: pack.pack.name, overrides: pack.overrides}} : {}), ...(p.skin ? {skin: p.skin} : {}), ...(p.typeSystem === 'ios' ? {typeSystem: 'ios' as const} : {}), scenes, sourceLines, lineMap, datasetIds};
 };
 
 /** Like compileEpisode, but a project that is not ready (UNKNOWN placeholders, missing data) yields a one-scene "incomplete" draft listing the issues, so Studio still opens. */

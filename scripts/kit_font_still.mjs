@@ -4,7 +4,7 @@ import {writeFileSync} from 'node:fs';
 import path from 'node:path';
 import {DEFAULT_ENTRY, ensureDir, getBundle, launchPlaywright, openRemotionBrowser, parseArgs, pickCompositions, fail} from './kit_qa_common.mjs';
 import {collectFontState, openCompositionPage, serveDir} from './kit_qa_page.mjs';
-import {fontProblems} from './kit_font_check.mjs';
+import {fontProblems, typeSystemProblems} from './kit_font_check.mjs';
 
 const args = parseArgs({comp: 'string', entry: 'string', time: 'string', out: 'string', 'allow-family': 'string'}, 'node scripts/kit_font_still.mjs [--comp ids] [--entry file] [--time seconds] [--out dir]');
 const out = ensureDir(args.out ?? 'out/fonts');
@@ -21,7 +21,7 @@ try {
     const view = await openCompositionPage({browser, url: server.url, composition: comp});
     await view.seek(Math.min(comp.durationInFrames - 1, Math.round(Number(args.time ?? 2) * comp.fps)));
     const state = await collectFontState(view.page);
-    const problems = fontProblems(state, {allowFamilies: args['allow-family'] ? args['allow-family'].split(',') : []});
+    const problems = [...fontProblems(state, {allowFamilies: ['Inter Display', 'Nunito', ...(args['allow-family'] ? args['allow-family'].split(',') : [])]}), ...typeSystemProblems(state)];
     await view.page.screenshot({path: path.join(out, `${comp.id}.png`)});
     report.push({id: comp.id, faces: state.faces, used: state.used, roles: state.roles, problems});
     console.log(`${comp.id}: ${problems.length ? 'FALLBACK FONT' : 'ok'} (${state.faces.length} faces, ${state.used.length} font/weight pairs)`);

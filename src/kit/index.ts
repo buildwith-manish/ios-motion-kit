@@ -25,3 +25,4 @@ export * from './data/manifest';
 export * from './production';
 export * from './brand';
 export * from './styles';
+export * from './type';

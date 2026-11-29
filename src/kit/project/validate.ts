@@ -4,6 +4,7 @@ import {EPISODE_REQUIRED_FIELDS} from './sceneTypes';
 import {checkPropsDensity} from '../styles/density';
 import {resolvePackLook, validateLook} from '../styles/build';
 import {unknownNameMessage, validNames, type RegistryKind} from './registries';
+import {validateTypeSystem} from '../type/validate';
 import {EPISODE_FORMATS, EPISODE_LOOKS, type EpisodeContext, type EpisodeIssue} from './types';
 
 const UNKNOWN = /\bUNKNOWN\b/;
@@ -32,6 +33,7 @@ export const checkEpisode = (project: unknown, ctx: EpisodeContext): EpisodeIssu
   if (typeof project.name !== 'string' || !project.name.trim()) add('name', 'name must be a non-empty string');
   if (!EPISODE_FORMATS.includes(project.format as never)) add('format', `format must be one of ${EPISODE_FORMATS.join(', ')}`);
   for (const i of validateLook(project.look, EPISODE_LOOKS)) add(i.path, i.message);
+  for (const i of validateTypeSystem(project.typeSystem, ctx.file)) add(i.path, i.message);
   const packLook = resolvePackLook(project.look);
   const nameAt = (kind: RegistryKind, value: unknown, path: string): void => {
     if (typeof value !== 'string') return;

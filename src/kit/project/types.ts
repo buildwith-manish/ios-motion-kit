@@ -29,6 +29,8 @@ export interface EpisodeScene {
 }
 
 export interface EpisodeProject {
+  /** Opt-in type system: "ios" (Inter Display for display roles, iOS text styles). Absent = today's type. Apply with applyTypeSystem(theme, project.typeSystem). */
+  typeSystem?: 'ios';
   version: 1;
   name: string;
   format: EpisodeFormat;

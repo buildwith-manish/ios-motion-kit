@@ -2,6 +2,12 @@ import inter400 from './fonts/inter-400.json';
 import inter500 from './fonts/inter-500.json';
 import inter600 from './fonts/inter-600.json';
 import inter700 from './fonts/inter-700.json';
+import interDisplay400 from './fonts/inter-display-400.json';
+import interDisplay500 from './fonts/inter-display-500.json';
+import interDisplay600 from './fonts/inter-display-600.json';
+import interDisplay700 from './fonts/inter-display-700.json';
+import nunito600 from './fonts/nunito-600.json';
+import nunito700 from './fonts/nunito-700.json';
 
 /**
  * Precomputed width table for one font + weight. Advances are in em (so they scale with any font size) and are
@@ -36,6 +42,30 @@ export const INTER_700: FontMetrics = inter700 as FontMetrics;
  * @example const m = metricsForWeight(theme.weights.bold); // INTER_700
  */
 export const metricsForWeight = (weight: number): FontMetrics => (weight >= 700 ? INTER_700 : weight >= 600 ? INTER_600 : weight >= 500 ? INTER_500 : INTER_400);
+
+/** Inter Display static faces (20 px and above), widths from InterDisplay-*.otf. Used by the opt-in typeSystem "ios". */
+export const INTER_DISPLAY_400: FontMetrics = interDisplay400 as FontMetrics;
+export const INTER_DISPLAY_500: FontMetrics = interDisplay500 as FontMetrics;
+export const INTER_DISPLAY_600: FontMetrics = interDisplay600 as FontMetrics;
+export const INTER_DISPLAY_700: FontMetrics = interDisplay700 as FontMetrics;
+/** Nunito (rounded role for badges and timers). */
+export const NUNITO_600: FontMetrics = nunito600 as FontMetrics;
+export const NUNITO_700: FontMetrics = nunito700 as FontMetrics;
+
+export type MetricsFace = 'text' | 'display' | 'rounded';
+
+/** Width table for a face and numeric weight (nearest shipped table). 'text' is Inter, 'display' Inter Display, 'rounded' Nunito (600 or 700). */
+export const metricsForFace = (face: MetricsFace, weight: number): FontMetrics =>
+  face === 'rounded' ? (weight >= 700 ? NUNITO_700 : NUNITO_600)
+    : face === 'display' ? (weight >= 700 ? INTER_DISPLAY_700 : weight >= 600 ? INTER_DISPLAY_600 : weight >= 500 ? INTER_DISPLAY_500 : INTER_DISPLAY_400)
+      : metricsForWeight(weight);
+
+/**
+ * Width table that matches the font a theme paints: Inter Display for the `display` family of a theme with
+ * `typeSystem: "ios"`, Inter otherwise (identical to metricsForWeight for every existing theme).
+ */
+export const metricsForTheme = (theme: {typeSystem?: 'ios'}, weight: number, family: 'display' | 'body' = 'display'): FontMetrics =>
+  theme.typeSystem === 'ios' && family === 'display' ? metricsForFace('display', weight) : metricsForWeight(weight);
 
 const isCombining = (cp: number): boolean =>
   (cp >= 0x300 && cp <= 0x36f) || (cp >= 0x591 && cp <= 0x5c7) || (cp >= 0x64b && cp <= 0x65f) || cp === 0x200d || cp === 0x200c || (cp >= 0xfe00 && cp <= 0xfe0f);

@@ -207,6 +207,8 @@ export interface Theme {
   /** Finer scale: hero, number, figure, title, stat, label, caption, footnote. Optional so older custom themes stay valid; read it with typeScaleOf(). */
   typeScale?: Record<TypeScaleRole, TypeScaleEntry> & Partial<Record<TypeScaleExtraRole, TypeScaleEntry>>;
   fonts: Record<FontRole, string>;
+  /** Set by applyTypeSystem(theme, 'ios'); absent = today's Inter-only type. Read with theme.typeSystem === 'ios'. */
+  typeSystem?: 'ios';
   /** regular + bold always; light (400) and medium (500) are optional extras. */
   weights: Record<WeightRole, number> & Partial<Record<ExtraWeightRole, number>>;
   safeArea: {landscape: SafeAreaSet; portrait: SafeAreaSet};

@@ -6,7 +6,7 @@ import {textStyle, tabularNums, moneyFeatures} from '../tokens/text';
 import {trackingFor, weightOf} from '../tokens/typeScale';
 import {unit} from '../tokens/helpers';
 import type {Theme, TypeRole} from '../tokens/types';
-import {metricsForWeight, type FontMetrics} from './metrics';
+import {metricsForTheme, metricsForWeight, type FontMetrics} from './metrics';
 import {buildRollSegments, digitPresence, rollValueAt} from './numberRoll';
 import {formatNumber, resolveSpec, type FormatPresetName, type FormatSpec} from './format';
 
@@ -137,7 +137,7 @@ export const NumberText: React.FC<NumberTextProps> = (raw) => {
   const fps = props.fps ?? theme.canvas.fps;
   const base = textStyle(theme, role, {color: props.color, weight: props.weight, tabular: true, moneyCase: props.moneyCase});
   const fontPx = props.fontSize ?? (base.fontSize as number);
-  const metrics = props.metrics ?? metricsForWeight(weightOf(theme, props.weight ?? theme.type[role].weight));
+  const metrics = props.metrics ?? metricsForTheme(theme, weightOf(theme, props.weight ?? theme.type[role].weight), theme.type[role].family);
   const colW = metrics.digit * fontPx;
   const lineBoxPx = fontPx * LINE_BOX;
 

@@ -32,6 +32,21 @@ export const KIT_FONT_FILES: readonly KitFontFile[] = [
   {family: KIT_FONT_FAMILY, weight: 700, file: 'kit/fonts/inter-latin-ext-700-normal.woff2', unicodeRange: LATIN_EXT},
 ];
 
+/** Inter Display (static, SIL OFL, 20 px and above) and Nunito (rounded role for badges and timers). Used only by the opt-in `typeSystem: "ios"` and `roundedStyle`; docs/fonts.md. */
+export const KIT_DISPLAY_FAMILY = 'Inter Display';
+export const KIT_ROUNDED_FAMILY = 'Nunito';
+export const KIT_TYPE_FONT_FILES: readonly KitFontFile[] = [
+  ...([400, 500, 600, 700] as const).flatMap((weight) => [
+    {family: KIT_DISPLAY_FAMILY, weight, file: `kit/fonts/inter-display-latin-${weight}-normal.woff2`, unicodeRange: LATIN},
+    {family: KIT_DISPLAY_FAMILY, weight, file: `kit/fonts/inter-display-latin-ext-${weight}-normal.woff2`, unicodeRange: LATIN_EXT},
+  ]),
+  {family: KIT_ROUNDED_FAMILY, weight: 600, file: 'kit/fonts/nunito-latin-600-normal.woff2', unicodeRange: LATIN},
+  {family: KIT_ROUNDED_FAMILY, weight: 700, file: 'kit/fonts/nunito-latin-700-normal.woff2', unicodeRange: LATIN},
+];
+
+/** `document.fonts.check()` specs for the type-system faces (Inter Display 400..700, Nunito 600 and 700). */
+export const kitTypeFontCheckSpecs = (): string[] => [...new Set(KIT_TYPE_FONT_FILES.map((f) => `${f.weight} 16px \"${f.family}\"`))];
+
 /**
  * The same faces as an @font-face stylesheet string (for static HTML, or a <style> tag in your own page).
  * @example <style>{kitFontCss()}</style>
@@ -97,7 +112,7 @@ export const loadKitFonts = (): Promise<void> => {
 /** Like loadKitFonts but rejects with an error naming the font that failed or timed out. Resolves at once outside a browser. */
 export const loadKitFontsStrict = (): Promise<void> => {
   if (typeof document === 'undefined' || typeof FontFace === 'undefined') return Promise.resolve();
-  return Promise.all(KIT_FONT_FILES.map(loadFace)).then(() => document.fonts.ready).then(() => undefined);
+  return Promise.all([...KIT_FONT_FILES, ...KIT_TYPE_FONT_FILES].map(loadFace)).then(() => document.fonts.ready).then(() => undefined);
 };
 
 /**

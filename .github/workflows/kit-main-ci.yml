@@ -42,6 +42,7 @@ jobs:
           - { suite: episode, entry: src/kit/project/entry.tsx, comp: 'Kit-Episode-Demo', times: '1.5,6,9,12.5,18,23,28.5,33,38' }
           - { suite: styles, entry: src/kit/styles/entry.tsx, comp: 'Kit-Style-Demo,Kit-Style-Demo-Vertical', times: '0.8,2.8,4.8,6.8,8.8,10.8' }
           - { suite: chart-skins, entry: src/kit/charts/entry.tsx, comp: 'Kit-ChartSkins-Demo,Kit-ChartSkins-Demo-Vertical', times: '2,4.5,7,9.5,12,14.5,17' }
+          - { suite: typesystem, entry: src/kit/type/entry.tsx, comp: 'Kit-TypeSystem-Demo,Kit-TypeSystem-Demo-Vertical', times: '1.5,5.5,9.5,13.5' }
           - { suite: device, entry: src/kit/device/entry.tsx, comp: 'Kit-Device-Demo,Kit-Device-Demo-Vertical', times: '1.5,3.5,6.5,8.5' }
           - { suite: charts, entry: src/kit/demo/entry.tsx, comp: 'Kit-Charts-Demo,Kit-Charts-Demo-Vertical,Kit-Charts-Demo-30fps', times: '2.4,5.6,8.8,12,15.2,18.4,21.6,24.8,28,31.2' }
           - { suite: scenes, entry: src/kit/scenes/entry.tsx, comp: Kit-Scenes-Demo, times: '2,7,12,17,22,27' }
@@ -331,6 +332,7 @@ jobs:
             /tmp/chromium
           key: ${{ runner.os }}-kit-chromium-123.0.1-${{ hashFiles('package-lock.json') }}
       - run: node scripts/kit_font_still.mjs --out out/fonts
+      - run: node scripts/kit_font_still.mjs --entry src/kit/type/entry.tsx --comp Kit-TypeSystem-Demo,Kit-TypeSystem-Demo-Vertical --time 2.5 --out out/fonts/type
       - uses: actions/upload-artifact@v4
         if: always()
         with: { name: fonts, path: out/fonts, retention-days: 7, if-no-files-found: ignore }
