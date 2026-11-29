@@ -11,5 +11,7 @@
   "footer": {"left": 96, "top": 998, "right": 1824, "bottom": 1032},
   "overlapTolerancePx": 2,
   "minOpacity": 0.5,
-  "chipVisibleOpacity": 0.05
+  "chipVisibleOpacity": 0.05,
+  "budget": {"hero": 1, "secondary": 3, "rail": 1, "footer": 1, "effects": 2, "textBlocks": 6},
+  "strict": false
 }

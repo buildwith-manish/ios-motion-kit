@@ -38,3 +38,40 @@ describe('maxSimultaneous', () => {
   it('honours a lower configured max', async () => expect((await sim([sec(0), sec(1)], {...cfg, maxSimultaneous: 1})).findings).toHaveLength(1));
   it('no roles: skipped with no findings', async () => expect(await sim([])).toEqual({skipped: true, findings: []}));
 });
+
+type BF = {counts: Record<string, number>; findings: Array<{rule: string; level: string}>; info: Array<{rule: string}>};
+const budget = async () => (await import(/* @vite-ignore */ rulesPath)) as {budgetFrame: (f: unknown, c: unknown, o?: unknown) => BF; worstBudget: (f: unknown) => Record<string, {max: number; time: number}>};
+const R = (role: string, n: number) => Array.from({length: n}, (_, i) => ({role, path: `${role}${i}`, opacity: 1, ignored: false}));
+const T = (n: number, tagged = true) => Array.from({length: n}, (_, i) => ({block: `b${i}${tagged}`, tagged, label: `t${i}`, opacity: 1, ignored: false}));
+const FX = (kinds: string[]) => kinds.map((kind, i) => ({kind, path: `e${i}`, opacity: 1, ignored: false}));
+
+describe('scene budget', () => {
+  it('a count equal to the limit passes (tie)', async () => {
+    const r = (await budget()).budgetFrame({roles: [...R('hero', 1), ...R('secondary', 3), ...R('rail', 1), ...R('footer', 1)], effects: FX(['blur', 'glow']), texts: T(6)}, cfg);
+    expect(r.findings).toEqual([]);
+    expect(r.counts).toEqual({hero: 1, secondary: 3, rail: 1, footer: 1, effects: 2, textBlocks: 6});
+  });
+  it('over the limit warns per metric, not an error by default', async () => {
+    const r = (await budget()).budgetFrame({roles: [...R('hero', 2), ...R('secondary', 4), ...R('rail', 2), ...R('footer', 2)], effects: FX(['blur', 'glow', '3d']), texts: T(7)}, cfg);
+    expect(r.findings.map((f) => f.rule).sort()).toEqual(['budget-effects', 'budget-footer', 'budget-hero', 'budget-rail', 'budget-secondary', 'budget-textBlocks']);
+    expect(new Set(r.findings.map((f) => f.level))).toEqual(new Set(['warn']));
+  });
+  it('hidden, ignored and faint elements and unknown effects do not count; one block counts once', async () => {
+    const r = (await budget()).budgetFrame({roles: [{role: 'hero', path: 'a', opacity: 0.2, ignored: false}, {role: 'hero', path: 'b', opacity: 1, ignored: true}], effects: [...FX(['sparkle']), {kind: 'blur', path: 'x', opacity: 1, ignored: false}, {kind: 'blur', path: 'x', opacity: 1, ignored: false}], texts: [{block: 'same', tagged: true, opacity: 1, ignored: false}, {block: 'same', tagged: true, opacity: 1, ignored: false}]}, cfg);
+    expect(r.counts).toMatchObject({hero: 0, effects: 1, textBlocks: 1});
+  });
+  it('untagged text blocks are info, once each, never findings', async () => {
+    const r = (await budget()).budgetFrame({texts: [...T(2, false), ...T(1, true)]}, cfg);
+    expect(r.info.map((i) => i.rule)).toEqual(['untagged', 'untagged']);
+    expect(r.findings).toEqual([]);
+  });
+  it('strict turns warnings into errors (opts or config); limits are overridable', async () => {
+    const f = {roles: R('hero', 2)};
+    expect((await budget()).budgetFrame(f, cfg, {strict: true}).findings[0].level).toBe('error');
+    expect((await budget()).budgetFrame(f, {...cfg, strict: true}).findings[0].level).toBe('error');
+    expect((await budget()).budgetFrame(f, {...cfg, budget: {hero: 2}}).findings).toEqual([]);
+  });
+  it('worstBudget keeps the max and the earliest frame on a tie', async () => {
+    expect((await budget()).worstBudget([{time: 1, counts: {hero: 1}}, {time: 2, counts: {hero: 3}}, {time: 3, counts: {hero: 3}}])).toEqual({hero: {max: 3, time: 2}});
+  });
+});

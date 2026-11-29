@@ -6,6 +6,9 @@ Newest first. One section per tag; features that were never tagged are listed un
 ## finance-charts-v1
 - `AreaMark glow` (default false): blurred duplicate of the top edge under the outline, series colour, contrast-safe opacity. `<SparklineMark>`: thin-stroke `LineMark` + glowing `AreaMark`, for small-multiples/card scenes. `<Scrubber at tone?>`: playhead inside `<Chart>` — guide line, pulsing-halo dot, hero value label sized with `numberSize` (tabular figures). `scrubGeometry(layout, values, at)` is the pure geometry (fractional index, gaps skipped). All additive; existing line recipes unchanged by default.
 - Migrating: none (additive).
+## scene-budget-v1
+- Layout lint scene budget (hero 1, secondary 3, rail/footer 1, effects 2, text blocks 6) as warnings by default, `--strict` / `strict: true` / `layout_strict` to fail; per-scene table + `::notice`. Existing limits unchanged.
+
 ## type-polish-v1
 - `trackingFor`, opt-in `autoTracking` (scaleStyle hero/number/figure, NumberText, numberSize), `moneyFeatures` + opt-in `moneyCase` (no-op: shipped subsets lack `case`/`zero`), `Kit-Type-Demo`; font check now requires an exact loaded face per used weight and Inter 400 for `heroLight`. Nothing existing changes; no migration.
 

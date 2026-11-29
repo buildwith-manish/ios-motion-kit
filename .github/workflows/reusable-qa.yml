@@ -8,6 +8,7 @@ on:
       times: { description: 'Sample times in seconds, comma separated (empty = every 0.5 s)', required: false, type: string, default: '' }
       kit_dir: { description: 'Where the kit lives in the caller (submodule path; "." inside the kit itself)', required: false, type: string, default: 'kit' }
       layout_fail: { description: 'Layout lint violations fail the job', required: false, type: boolean, default: true }
+      layout_strict: { description: 'Scene-budget warnings fail the job', required: false, type: boolean, default: false }
       layout_config: { description: 'Optional JSON file overriding the layout-lint thresholds', required: false, type: string, default: '' }
       loudness_comp: { description: 'Composition whose mix is checked against -14 LUFS (empty = skip)', required: false, type: string, default: '' }
       artifact: { description: 'Artifact name for the reports', required: false, type: string, default: 'qa-report' }
@@ -60,6 +61,7 @@ jobs:
         run: |
           ARGS=""
           if [ "${{ inputs.layout_fail }}" != "true" ]; then ARGS="$ARGS --no-fail"; fi
+          if [ "${{ inputs.layout_strict }}" = "true" ]; then ARGS="$ARGS --strict"; fi
           if [ -n "${{ inputs.layout_config }}" ]; then ARGS="$ARGS --config ${{ inputs.layout_config }}"; fi
           node "$KIT/scripts/kit_layout_lint.mjs" --comp "${{ inputs.comps }}" --entry "${{ inputs.entry }}" ${{ steps.a.outputs.t }} --no-images --out out/qa/layout $ARGS
       - name: Loudness gate (-14 LUFS)

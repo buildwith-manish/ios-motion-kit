@@ -63,3 +63,37 @@ export const checkMaxSimultaneous = (items, cfg) => {
   const findings = sec.length > max ? [hit('max-simultaneous', {label: 'secondary', path: 'simultaneous'}, `${sec.length} secondary elements visible together (opacity > 0.5), max ${max}`, sec.length - max)] : [];
   return {skipped: false, findings};
 };
+
+/** Scene budget (an "over-polished" guard). Limits live in cfg.budget; defaults below. A count equal to its limit passes. */
+export const BUDGET_DEFAULTS = {hero: 1, secondary: 3, rail: 1, footer: 1, effects: 2, textBlocks: 6};
+export const BUDGET_LABELS = {hero: 'hero', secondary: 'secondary', rail: 'rail', footer: 'footer', effects: 'simultaneous effects', textBlocks: 'text blocks'};
+/** Effect kinds counted by the budget (blur, parallax, 3D, glow, morph). */
+export const EFFECTS = ['blur', 'parallax', '3d', 'glow', 'morph'];
+
+/**
+ * Pure: budget for one sampled frame, all by data-kit-role.
+ * roles: [{role, opacity, ignored}] (hero|secondary|rail|footer count), effects: [{kind, path, opacity, ignored}] (one per element and kind),
+ * texts: [{block, tagged, label, opacity, ignored}] (block = key of the text block, tagged = inside a data-kit-role element).
+ * Returns {counts, findings, info}: findings are warnings (level 'warn'; 'error' with strict), info lists untagged text blocks.
+ */
+export const budgetFrame = ({roles = [], effects = [], texts = []}, cfg = {}, opts = {}) => {
+  const lim = {...BUDGET_DEFAULTS, ...(cfg.budget ?? {})};
+  const strict = opts.strict ?? cfg.strict ?? false;
+  const minOp = cfg.minOpacity ?? 0.5;
+  const vis = (o) => !o.ignored && (o.opacity ?? 1) >= minOp;
+  const role = (n) => roles.filter((o) => vis(o) && o.role === n).length;
+  const fx = new Set(effects.filter((o) => vis(o) && EFFECTS.includes(o.kind)).map((o) => `${o.path}|${o.kind}`));
+  const shown = texts.filter(vis);
+  const counts = {hero: role('hero'), secondary: role('secondary'), rail: role('rail'), footer: role('footer'), effects: fx.size, textBlocks: new Set(shown.map((o) => o.block)).size};
+  const findings = Object.keys(lim).filter((k) => k in counts && counts[k] > lim[k]).map((k) => ({rule: `budget-${k}`, level: strict ? 'error' : 'warn', label: BUDGET_LABELS[k], detail: `${counts[k]} ${BUDGET_LABELS[k]}, budget ${lim[k]}`, count: counts[k], limit: lim[k]}));
+  const seen = new Set();
+  const info = shown.filter((o) => !o.tagged && !seen.has(o.block) && seen.add(o.block)).map((o) => ({rule: 'untagged', level: 'info', label: o.label ?? o.block, detail: 'text block without a data-kit-role ancestor'}));
+  return {counts, findings, info};
+};
+
+/** Pure: worst count per metric over sampled frames. frames: [{time, counts}] -> {metric: {max, time}}. Earliest frame wins a tie. */
+export const worstBudget = (frames) => {
+  const out = {};
+  for (const f of frames) for (const [k, n] of Object.entries(f.counts)) if (!out[k] || n > out[k].max) out[k] = {max: n, time: f.time};
+  return out;
+};
