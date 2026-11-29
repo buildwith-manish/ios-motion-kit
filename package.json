@@ -47,7 +47,10 @@
     "kit:episode": "node scripts/kit_episode.mjs",
     "kit:thumb": "node scripts/kit_thumb.mjs",
     "kit:token-lint": "node scripts/kit_token_lint.mjs",
-    "kit:stylepack-check": "node scripts/kit_stylepack_check.mjs"
+    "kit:stylepack-check": "node scripts/kit_stylepack_check.mjs",
+    "kit:style-check": "node scripts/kit_style_check.mjs",
+    "kit:ios-check": "node scripts/kit_ios_check.mjs",
+    "kit:gallery": "node scripts/kit_gallery.mjs"
   },
   "dependencies": {
     "@fontsource/inter": "5.3.0",

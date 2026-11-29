@@ -23,6 +23,8 @@ jobs:
       - run: node scripts/kit_figures_check.mjs --root src/kit/project/sample
       - run: node scripts/kit_token_lint.mjs
       - run: node scripts/kit_stylepack_check.mjs
+      - run: node scripts/kit_style_check.mjs --project templates/video/video.project.styled.json --project templates/video/video.project.json --project src/kit/project/sample/video.project.json
+      - run: node scripts/kit_ios_check.mjs --static-only
   heavy:
     name: QA (${{ matrix.suite }})
     if: github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[qa]')
@@ -60,6 +62,7 @@ jobs:
           - { suite: motion-blur, entry: src/kit/demo/blurEntry.tsx, comp: Kit-MotionBlur-Demo, times: '1.8,3.5' }
           - { suite: statemap, entry: src/kit/scenes/entry.tsx, comp: 'Kit-StateMap-Demo,Kit-StateMap-Demo-Vertical', times: '3.5,6' }
           - { suite: brand, entry: src/kit/brand/entry.tsx, comp: 'Kit-Thumb-Demo,Kit-Thumb-Demo-Light', times: '0' }
+          - { suite: gallery, entry: src/kit/gallery/entry.tsx, comp: 'Kit-Gallery,Kit-Gallery-Vertical,Kit-Gallery-Square', times: '1.1,2.6,4.1,5.6,7.1,8.6,10.1,11.6,13.1,14.6,16.1,17.6,19.1,20.6,22.1,23.6,25.1,26.6,28.1,29.6,31.1,32.6,34.1,35.6,37.1,38.6,40.1,41.6,43.1,44.6,46.1,47.6' }
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -439,3 +442,54 @@ jobs:
     with: { comps: '["Kit-Ui-Demo-Vertical"]', entry: src/kit/ui/entry.tsx, frames: '0-59', kit_dir: '.' }
     secrets:
       KIT_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+  ios-check:
+    name: iOS fidelity (per-scene table)
+    if: github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[qa]')
+    needs: fast
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      KIT_NO_DOWNLOAD: '1'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 20, cache: npm }
+      - run: npm ci
+      - uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cache/remotion
+            ~/.cache/ms-playwright
+            /tmp/chromium
+          key: ${{ runner.os }}-kit-chromium-123.0.1-${{ hashFiles('package-lock.json') }}
+      - run: npm run kit:ios-check -- --out out/ios-check
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: ios-check, path: out/ios-check, retention-days: 14, if-no-files-found: ignore }
+  gallery:
+    name: Kit-Gallery contact sheet
+    if: github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[qa]')
+    needs: fast
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    env:
+      KIT_NO_DOWNLOAD: '1'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 20, cache: npm }
+      - run: npm ci
+      - uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cache/remotion
+            ~/.cache/ms-playwright
+            /tmp/chromium
+          key: ${{ runner.os }}-kit-chromium-123.0.1-${{ hashFiles('package-lock.json') }}
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
+      - run: npm run kit:gallery
+      - run: npm run kit:gallery -- --portrait
+      - run: test -s dist/review/Kit-Gallery/contact-sheet.png && test -s dist/review/Kit-Gallery-Vertical/contact-sheet.png
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: gallery-contact-sheet, path: dist/review, retention-days: 14, if-no-files-found: ignore }
