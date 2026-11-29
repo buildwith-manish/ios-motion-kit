@@ -25,7 +25,7 @@ try {
     await view.page.screenshot({path: path.join(out, `${comp.id}.png`)});
     report.push({id: comp.id, faces: state.faces, used: state.used, roles: state.roles, problems});
     console.log(`${comp.id}: ${problems.length ? 'FALLBACK FONT' : 'ok'} (${state.faces.length} faces, ${state.used.length} font/weight pairs)`);
-    for (const p of problems) console.log(`  - ${p}`);
+    for (const p of problems) { console.log(`  - ${p}`); console.log(`::error title=font ${comp.id}::${p}`); }
     bad += problems.length;
     await view.close();
   }

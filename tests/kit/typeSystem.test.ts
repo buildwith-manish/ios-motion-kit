@@ -174,3 +174,14 @@ describe('validators and registry', () => {
     expect(() => textStyleByName(theme, 'comicSans')).toThrow(/unknown text style "comicSans" \(valid: /);
   });
 });
+
+describe('font gate roles', () => {
+  it('a data-kit-role element in an allowed type-system family is not a fallback', async () => {
+    const rulesPath = '../../scripts/kit_font_check.mjs';
+    const {fontProblems} = (await import(/* @vite-ignore */ rulesPath)) as {fontProblems: (s: unknown, o?: unknown) => string[]};
+    const faces = [400, 500, 600, 700].map((w) => ({family: 'Inter', weight: String(w), status: 'loaded'}));
+    const state = {faces, used: [], roles: [{role: 'hero', expect: null, family: 'Inter Display', weight: '700', loaded: true}]};
+    expect(fontProblems(state).join('|')).toContain('renders in "Inter Display"');
+    expect(fontProblems(state, {allowFamilies: ['Inter Display']})).toEqual([]);
+  });
+});

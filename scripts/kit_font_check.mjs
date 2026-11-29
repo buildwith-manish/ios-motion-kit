@@ -21,6 +21,7 @@ export const fontProblems = ({faces, used, roles = []}, {family = 'Inter', weigh
   }
   // Elements tagged data-kit-role (+ data-kit-weight) must render in the family at the expected weight; heroLight is Inter 400.
   for (const r of roles) {
+    if (allowFamilies.includes(r.family)) continue; // type-system families (Inter Display, Nunito) are checked by typeSystemProblems
     const want = r.role === 'heroLight' ? 400 : r.expect;
     if (r.family !== family) out.push(`role "${r.role}" renders in "${r.family}", not ${family}`);
     else if (want && Number(r.weight) !== want) out.push(`role "${r.role}" renders at weight ${r.weight}, expected ${want}`);
