@@ -234,6 +234,30 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with: { name: thumb, path: out/thumb, retention-days: 7, if-no-files-found: ignore }
+  thumb-lab:
+    name: Thumbnail lab (kit:thumb-lab)
+    if: github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[qa]')
+    needs: fast
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      KIT_NO_DOWNLOAD: '1'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 20, cache: npm }
+      - run: npm ci
+      - uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cache/remotion
+            ~/.cache/ms-playwright
+            /tmp/chromium
+          key: ${{ runner.os }}-kit-chromium-123.0.1-${{ hashFiles('package-lock.json') }}
+      - run: npm run kit:thumb-lab -- --project src/kit/brand/sample.thumblab.json --out out/thumb-lab --strict
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: thumb-lab, path: out/thumb-lab, retention-days: 7, if-no-files-found: ignore }
   review-pack:
     name: Review pack (kit:review on Kit-Liquid-Demo)
     if: github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[qa]')

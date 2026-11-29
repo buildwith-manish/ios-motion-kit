@@ -1,0 +1,16 @@
+{
+  "channelPack": {
+    "id": "pay-ranked", "name": "Pay Ranked", "monogram": "PR",
+    "palette": {"accent": "#3DF0A8", "accentLight": "#00734A"},
+    "look": "payRanked", "fonts": {"display": "Inter", "body": "Inter"},
+    "stings": {"intro": {"family": "brand-chime", "variant": 0, "gain": 0.8}, "outro": {"family": "chime-success", "variant": 0, "gain": 0.7}},
+    "lockup": {"layout": "tile-left", "tagline": "Ranked by the data"}
+  },
+  "thumbs": [
+    {"id": "face-number", "layout": "faceNumber", "number": "$4,820", "headline": "TOP PAY", "badge": {"value": 18, "unit": "%"}, "face": {"crop": "medium"}, "variants": {"headlines": ["PAID MOST"], "accents": ["#FFB020"]}},
+    {"id": "before-after", "layout": "beforeAfter", "before": "$1,200", "after": "$2,100", "badge": {"value": 75, "unit": "%"}, "headline": "RENT"},
+    {"id": "versus", "layout": "versus", "left": "RENT", "right": "BUY", "accent": "#7AA2FF"},
+    {"id": "question", "layout": "question", "headline": "IS RENT A TRAP?", "number": "$1,800", "face": {"crop": "tight"}, "accent": "#FFB020"},
+    {"id": "timeline", "layout": "timelineStrip", "headline": "RENT IN 20Y", "ticks": ["2005", "2015", "2025"], "accent": "#FF6B9A"}
+  ]
+}

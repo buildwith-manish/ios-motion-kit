@@ -46,6 +46,7 @@
     "kit:project-check": "node scripts/kit_project_check.mjs",
     "kit:episode": "node scripts/kit_episode.mjs",
     "kit:thumb": "node scripts/kit_thumb.mjs",
+    "kit:thumb-lab": "node scripts/kit_thumb_lab.mjs",
     "kit:token-lint": "node scripts/kit_token_lint.mjs",
     "kit:stylepack-check": "node scripts/kit_stylepack_check.mjs",
     "kit:style-check": "node scripts/kit_style_check.mjs",

@@ -1,0 +1,20 @@
+{
+  "version": 1,
+  "formulas": [
+    {"id": "n-a-month", "template": "[N] A MONTH?", "niches": ["finance", "data"]},
+    {"id": "why-costs", "template": "WHY [X] COSTS [N]", "niches": ["finance"]},
+    {"id": "stop-paying", "template": "STOP PAYING [N]", "niches": ["finance"]},
+    {"id": "x-worth-it", "template": "[X]: WORTH IT?", "niches": ["finance", "data"]},
+    {"id": "hidden-cost", "template": "THE HIDDEN [X] COST", "niches": ["finance"]},
+    {"id": "n-gone", "template": "[N] GONE NEXT YEAR", "niches": ["finance"]},
+    {"id": "ranked", "template": "[X] RANKED", "niches": ["data"]},
+    {"id": "n-states", "template": "[N] STATES COMPARED", "niches": ["data"]},
+    {"id": "x-vs-n", "template": "[X] VS [N]", "niches": ["finance", "data"]},
+    {"id": "data-says", "template": "WHAT THE DATA SAYS", "niches": ["data"]},
+    {"id": "they-lied", "template": "THEY LIED ABOUT [X]", "niches": ["finance"], "risky": true},
+    {"id": "exposed", "template": "[X] EXPOSED", "niches": ["finance", "data"], "risky": true},
+    {"id": "secret-trick", "template": "SECRET TRICK: [X]", "niches": ["finance"], "risky": true},
+    {"id": "its-over", "template": "IT'S OVER FOR [X]", "niches": ["finance", "data"], "risky": true},
+    {"id": "breaking", "template": "BREAKING: [X]", "niches": ["data"], "risky": true}
+  ]
+}

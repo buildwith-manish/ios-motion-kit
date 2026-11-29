@@ -109,3 +109,4 @@ Reusable, video-agnostic iOS-style motion kit for Remotion 4.0.250 / React 18.3.
 - Do not `npm install` inside the submodule (second copy of react/remotion); the video repo supplies them.
 - Chromium missing locally is expected; CI pins `@sparticuz/chromium`. `KIT_CHROME` overrides the QA browser lookup.
 - Scene `endCard`, `stat`, `hook` etc. durations are absolute seconds; total length = sum minus transition overlaps.
+- `npm run kit:thumb-lab -- --project <file> [--strict] [--no-render]`: thumbnail lab (layouts, lint, variants, 168 px + gray previews; docs/thumbnails.md).
