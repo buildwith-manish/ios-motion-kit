@@ -3,6 +3,8 @@ export * from './math';
 export * from './style';
 export * from './progress';
 export * from './effects';
+export * from './effectsMore';
+export * from './personality';
 export * from './MotionBlur';
 export * from './Layer';
 export * from './Matched';

@@ -1,6 +1,7 @@
 import {defaultDirection, getTransition, MAX_LAYER_BLUR, type TransitionOptionsByKind} from './effects';
 import {transitionProgress, type TimingOptions} from './progress';
-import type {Direction, LayerState, TransitionKind} from './types';
+import {effectiveTransition} from './personality';
+import type {Direction, LayerState, MotionTier, TransitionKind} from './types';
 
 /** Inputs for {@link auditTransition}. */
 export interface AuditInput {
@@ -13,6 +14,8 @@ export interface AuditInput {
   direction?: Direction;
   timing?: TimingOptions;
   options?: TransitionOptionsByKind;
+  /** Movement tier (default 'normal'); the audit checks the transition that tier actually draws. */
+  tier?: MotionTier;
 }
 
 /** Result of {@link auditTransition}. */
@@ -32,8 +35,10 @@ const moved = (a: LayerState, b: LayerState): number =>
  * @example const r = auditTransition({kind: 'push', fps: 60, width: 1920, height: 1080, duration: 0.8}); // r.ok === true
  */
 export const auditTransition = (i: AuditInput): AuditResult => {
-  const fn = getTransition(i.kind, i.options);
-  const ctx = {width: i.width, height: i.height, direction: i.direction ?? defaultDirection[i.kind]};
+  const tier = i.tier ?? 'normal';
+  const kind = effectiveTransition(i.kind, tier);
+  const fn = getTransition(kind, i.options);
+  const ctx = {width: i.width, height: i.height, direction: (kind === i.kind ? i.direction : undefined) ?? defaultDirection[kind], tier};
   const n = Math.round(i.duration * i.fps);
   const violations: string[] = [];
   let lastP = -1;
@@ -44,6 +49,8 @@ export const auditTransition = (i: AuditInput): AuditResult => {
     lastP = p;
     const cur = fn(p, ctx);
     const prev = fn(pPrev, ctx);
+    if (cur.wash !== undefined && (cur.wash < -1e-9 || cur.wash > 1 + 1e-9)) violations.push(`frame ${f}: wash ${cur.wash} out of range`);
+    if (f >= n && cur.wash) violations.push(`frame ${f}: wash ${cur.wash}, expected 0 at the end`);
     for (const [name, l] of [['outgoing', cur.outgoing], ['incoming', cur.incoming]] as const) {
       if (l.blur > MAX_LAYER_BLUR + 1e-9) violations.push(`frame ${f}: ${name} blur ${l.blur}px > ${MAX_LAYER_BLUR}`);
       if (l.opacity < -1e-9 || l.opacity > 1 + 1e-9) violations.push(`frame ${f}: ${name} opacity ${l.opacity} out of range`);

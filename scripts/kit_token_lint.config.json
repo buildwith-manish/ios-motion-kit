@@ -5,7 +5,12 @@
     "src/kit/charts/skinPaint.tsx",
     "src/kit/charts/SkinDemo.tsx",
     "src/kit/type",
-    "src/kit/layouts"
+    "src/kit/layouts",
+    "src/kit/transitions/effectsMore.ts",
+    "src/kit/transitions/personality.ts",
+    "src/kit/camera/moves.ts",
+    "src/kit/scenes/CameraMoveLayer.tsx",
+    "src/kit/transitions/MotionDemo.tsx"
   ],
   "allowHex": [
     "src/kit/styles/palettes.ts"

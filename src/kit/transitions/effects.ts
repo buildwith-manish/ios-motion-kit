@@ -1,4 +1,5 @@
 import {clamp01, lerp} from './math';
+import {cardFlip, fadeThroughColor, numberMorph, slideParallax, type CardFlipOptions, type FadeThroughColorOptions, type NumberMorphOptions, type SlideParallaxOptions} from './effectsMore';
 import type {Direction, EffectContext, LayerState, TransitionFn, TransitionKind, TransitionLayers} from './types';
 
 /** Hard cap for any full-layer Gaussian blur in the kit (px). */
@@ -152,6 +153,10 @@ export interface TransitionOptionsByKind {
   zoomThrough?: ZoomThroughOptions;
   matchedGeometry?: MatchedGeometryOptions;
   wipeMask?: WipeMaskOptions;
+  fadeThroughColor?: FadeThroughColorOptions;
+  cardFlip?: CardFlipOptions;
+  numberMorph?: NumberMorphOptions;
+  slideParallax?: SlideParallaxOptions;
 }
 
 /** Default direction for each kind when none is given. */
@@ -162,6 +167,10 @@ export const defaultDirection: Record<TransitionKind, Direction> = {
   zoomThrough: 'left',
   matchedGeometry: 'left',
   wipeMask: 'right',
+  fadeThroughColor: 'left',
+  cardFlip: 'left',
+  numberMorph: 'up',
+  slideParallax: 'left',
 };
 
 /**
@@ -176,6 +185,10 @@ export const getTransition = (kind: TransitionKind, options: TransitionOptionsBy
     case 'zoomThrough': return zoomThrough(options.zoomThrough);
     case 'matchedGeometry': return matchedGeometry(options.matchedGeometry);
     case 'wipeMask': return wipeMask(options.wipeMask);
+    case 'fadeThroughColor': return fadeThroughColor(options.fadeThroughColor);
+    case 'cardFlip': return cardFlip(options.cardFlip);
+    case 'numberMorph': return numberMorph(options.numberMorph);
+    case 'slideParallax': return slideParallax(options.slideParallax);
   }
 };
 

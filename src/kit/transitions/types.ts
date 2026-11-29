@@ -3,8 +3,19 @@ import type {ReactNode} from 'react';
 /** Direction the *content* travels (push: both scenes move this way; wipe: the mask edge travels this way). */
 export type Direction = 'left' | 'right' | 'up' | 'down';
 
-/** The six built-in transitions. */
-export type TransitionKind = 'push' | 'blurDissolve' | 'sheet' | 'zoomThrough' | 'matchedGeometry' | 'wipeMask';
+/** The built-in transitions: six classic ones and four personality transitions (fadeThroughColor, cardFlip, numberMorph, slideParallax). */
+export type TransitionKind =
+  | 'push' | 'blurDissolve' | 'sheet' | 'zoomThrough' | 'matchedGeometry' | 'wipeMask'
+  | 'fadeThroughColor' | 'cardFlip' | 'numberMorph' | 'slideParallax';
+
+/** Every transition name, in documentation order. The single source for the registry, the sequence validator and the docs. */
+export const TRANSITION_KINDS: readonly TransitionKind[] = [
+  'push', 'blurDissolve', 'sheet', 'zoomThrough', 'matchedGeometry', 'wipeMask',
+  'fadeThroughColor', 'cardFlip', 'numberMorph', 'slideParallax',
+];
+
+/** Movement tier: 'normal' is the kit default; 'calm' reduces travel, rotation, zoom and blur (see personality.ts). */
+export type MotionTier = 'normal' | 'calm';
 
 /** Everything needed to draw one scene layer at one instant. All pure numbers. */
 export interface LayerState {
@@ -25,6 +36,12 @@ export interface LayerState {
   shadow: number;
   /** CSS mask-image value, if any. */
   mask?: string;
+  /** Rotation around the x axis, degrees (cardFlip). Absent = 0. */
+  rotateX?: number;
+  /** Rotation around the y axis, degrees (cardFlip). Absent = 0. */
+  rotateY?: number;
+  /** CSS perspective distance in px for the rotations above. */
+  perspective?: number;
 }
 
 /** Both layers of a transition at progress p, plus which one is drawn on top. */
@@ -32,6 +49,8 @@ export interface TransitionLayers {
   outgoing: LayerState;
   incoming: LayerState;
   incomingOnTop: boolean;
+  /** 0..1 opacity of a flat colour wash drawn over both layers (fadeThroughColor). Absent = no wash. */
+  wash?: number;
 }
 
 /** Layer-function context: canvas size and travel direction. */
@@ -39,6 +58,8 @@ export interface EffectContext {
   width: number;
   height: number;
   direction: Direction;
+  /** Movement tier. Absent = 'normal'. */
+  tier?: MotionTier;
 }
 
 /** A transition is a pure function of progress. */
@@ -61,4 +82,6 @@ export interface Rect {
 export interface MatchedEntry {
   rect: Rect;
   children: ReactNode;
+  /** Set by `<MatchedElement number>`: during a numberMorph the overlay counts the value instead of cross-fading. */
+  number?: {value: number; render: (value: number) => ReactNode};
 }

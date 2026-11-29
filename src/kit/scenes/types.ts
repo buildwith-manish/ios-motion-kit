@@ -2,7 +2,8 @@ import type {FormatPresetName, FormatSpec} from '../text/format';
 import type {AtmospherePreset} from '../background';
 import type {ShortfallBarsData, TickerStep} from '../dataviz';
 import type {FinishLevel} from '../finish';
-import type {TransitionKind, MotionBlurOption, Rect} from '../transitions';
+import type {TransitionKind, MotionBlurOption, MotionTier, Rect} from '../transitions';
+import type {CameraMoveName} from '../camera/moves';
 import type {LayoutName} from '../layouts/types';
 import type {ChoroplethOrder} from '../map/choroplethTiming';
 import type {DataManifest} from '../data/manifest';
@@ -20,7 +21,12 @@ export interface SceneTransition {
 interface SceneBase {
   id: string;
   duration: number;
-  transition?: SceneTransition | false;
+  /** Outgoing transition: a kind name (JSON `"transition": "cardFlip"`), an options object, or false for a cut. Default: the sequence's `transitionKind`, else the style pack's personality default, else blurDissolve. */
+  transition?: SceneTransition | TransitionKind | false;
+  /** Named camera move on top of the camera rig: slowPush, parallaxDrift, rackFocus (JSON `camera`). Default none. See src/kit/camera README. */
+  cameraMove?: CameraMoveName;
+  /** 'calm' reduces transition and camera movement for this scene. Default: the sequence's `motionTier`, else 'calm' for calm style packs, else 'normal'. */
+  motionTier?: MotionTier;
   atmosphere?: AtmospherePreset | false;
   /** Layout variant (hook, takeaway, stat, comparison, ranking, neededVsEarned); default = the template's own. See src/kit/layouts. */
   layout?: LayoutName;
@@ -452,6 +458,8 @@ export interface SceneTransitionWindow extends SceneTransition {
   kind: TransitionKind;
   duration: number;
   start: number;
+  /** Movement tier of this transition (from the scene, the sequence, or the style pack). */
+  tier?: MotionTier;
 }
 
 export interface ScenePlacement {
@@ -469,6 +477,8 @@ export interface SceneSequenceLayout {
 export interface SceneSequenceOptions {
   transitionDuration?: number;
   transitionKind?: TransitionKind;
+  /** Default movement tier for every scene that does not set `motionTier`. */
+  motionTier?: MotionTier;
 }
 
 /** How much camera/parallax depth to add around each scene's content. Default 'off' keeps old videos unchanged. */

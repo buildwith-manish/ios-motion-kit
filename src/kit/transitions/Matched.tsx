@@ -45,6 +45,8 @@ export interface MatchedElementProps {
   /** Where this element sits in its scene, in canvas px (corner radius optional). */
   rect: Rect;
   children?: React.ReactNode;
+  /** Optional numeric content: `render(value)` draws the figure. During a numberMorph the shared value counts from the outgoing to the incoming number instead of cross-fading. */
+  number?: {value: number; render: (value: number) => React.ReactNode};
 }
 
 /**
@@ -54,11 +56,11 @@ export interface MatchedElementProps {
  * fitted uniformly into the morphing box, so matched elements with similar aspect ratios look best.
  * @example <MatchedElement id="card" rect={{x: 80, y: 80, width: 400, height: 240, radius: 24}}><Card /></MatchedElement>
  */
-export const MatchedElement: React.FC<MatchedElementProps> = ({id, rect, children}) => {
+export const MatchedElement: React.FC<MatchedElementProps> = ({id, rect, children, number}) => {
   const ctx = useContext(MatchedContext);
   if (ctx && ctx.morphing) {
     // Idempotent write of this render's rect/content; the overlay (rendered after both scenes) reads it.
-    ctx.registry[ctx.role].set(id, {rect, children});
+    ctx.registry[ctx.role].set(id, {rect, children, number});
     return null;
   }
   return <div style={boxStyle(rect)}>{children}</div>;
@@ -92,6 +94,8 @@ export interface MatchedOverlayProps {
   p: number;
   pPrev: number;
   motionBlur?: MotionBlurOption;
+  /** True for numberMorph: shared ids that both carry `number` count their value instead of cross-fading. */
+  counting?: boolean;
 }
 
 /**
@@ -99,7 +103,7 @@ export interface MatchedOverlayProps {
  * An id found in only one scene fades with its scene instead of morphing.
  * @example <MatchedOverlay registry={registry} p={0.5} pPrev={0.48} />
  */
-export const MatchedOverlay: React.FC<MatchedOverlayProps> = ({registry, p, pPrev, motionBlur}) => {
+export const MatchedOverlay: React.FC<MatchedOverlayProps> = ({registry, p, pPrev, motionBlur, counting}) => {
   const ids = Array.from(new Set([...registry.outgoing.keys(), ...registry.incoming.keys()]));
   const sh = typeof motionBlur === 'object' ? motionBlur.shutter ?? 0.5 : 0.5;
   const cap = typeof motionBlur === 'object' ? Math.min(20, motionBlur.cap ?? 20) : 20;
@@ -111,6 +115,15 @@ export const MatchedOverlay: React.FC<MatchedOverlayProps> = ({registry, p, pPre
         if (a && b) {
           const box = lerpRect(a.rect, b.rect, p);
           const prev = lerpRect(a.rect, b.rect, pPrev);
+          if (counting && a.number && b.number) {
+            const value = lerp(a.number.value, b.number.value, p);
+            const live: MatchedEntry = {rect: b.rect, children: b.number.render(value)};
+            return (
+              <MotionBlur key={id} dx={motionBlur ? box.x - prev.x : 0} dy={motionBlur ? box.y - prev.y : 0} shutter={sh} cap={cap} style={{position: 'absolute', inset: 0, zIndex: 50}}>
+                <div style={boxStyle(box)}><Fit entry={live} box={box} opacity={1} /></div>
+              </MotionBlur>
+            );
+          }
           const bIn = clamp01((p - 0.15) / 0.5);
           const aOut = 1 - clamp01((p - 0.7) / 0.3);
           return (

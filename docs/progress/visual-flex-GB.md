@@ -1,7 +1,7 @@
 # visual-flex GB (P4 layouts, P5 motion)
 
 - [x] P4 layouts (tag visual-flex-layouts-v1; commit c0f9536)
-- [ ] P5 motion
+- [ ] P5 motion (in progress: code, tests, demo, docs written; CI pending)
 
 ## State / open items
 - Gate passed: tag visual-flex-styles-v1 present.

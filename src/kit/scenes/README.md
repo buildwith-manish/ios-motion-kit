@@ -78,3 +78,8 @@ Topic-agnostic: every label, value, unit and format comes from the scene data. D
 | `recap` | `rows` (rank order), `top?`, `startRank?`, `format?` | top-N glass list for endings (8 portrait, 6 landscape) |
 | `method` | `title`, `bullets`, `source?`, `asOf?` | methodology / source card |
 | `waterfall` | `startValue`, `steps [{id,label,delta}]`, `end?`, `format?`, `highlight?`, `choreo?` | gains positive, drops negative, end bar accent |
+
+## Motion options on any scene (visual-flex P5)
+
+`transition` (a transition name, an options object, or `false`), `cameraMove` (`slowPush | parallaxDrift | rackFocus`, JSON `camera`) and `motionTier` (`normal | calm`) work on every scene type.
+Names are validated by `kit:project-check`. Details and the calm-tier rules: `src/kit/transitions/README.md`, `src/kit/camera/README.md`.

@@ -4,6 +4,7 @@ import {EPISODE_REQUIRED_FIELDS} from './sceneTypes';
 import {checkPropsDensity} from '../styles/density';
 import {resolvePackLook, validateLook} from '../styles/build';
 import {unknownNameMessage, validNames, type RegistryKind} from './registries';
+import {validateMotionOptions} from '../transitions/personality';
 import {validateTypeSystem} from '../type/validate';
 import {EPISODE_FORMATS, EPISODE_LOOKS, type EpisodeContext, type EpisodeIssue} from './types';
 
@@ -96,6 +97,8 @@ export const checkEpisode = (project: unknown, ctx: EpisodeContext): EpisodeIssu
       nameAt(kind, raw[kind], `${p}.${kind}`);
       if (isObj(raw.props)) nameAt(kind, raw.props[kind], `${p}.props.${kind}`);
     }
+    for (const m of validateMotionOptions(raw, p)) add(m.path, m.message);
+    nameAt('camera', raw.cameraMove, `${p}.cameraMove`);
     if (packLook && isObj(raw.props)) for (const m of checkPropsDensity(raw.props, packLook.pack.density)) add(`${p}.props`, m);
     if (raw.bind !== undefined) {
       if (!isObj(raw.bind)) add(`${p}.bind`, 'bind must be an object of field -> "datasetId.path"');

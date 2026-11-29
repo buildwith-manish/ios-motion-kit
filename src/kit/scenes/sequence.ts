@@ -1,9 +1,7 @@
 import type {SceneDefinition, ScenePlacement, SceneSequenceLayout, SceneSequenceOptions, SceneTransitionWindow} from './types';
-import type {TransitionKind} from '../transitions';
+import {TRANSITION_KINDS} from '../transitions/types';
 import {validateMapScene} from './mapSceneValidation';
 import {validateChartScene} from './chartSceneValidation';
-
-const TRANSITION_KINDS: readonly TransitionKind[] = ['push', 'blurDissolve', 'sheet', 'zoomThrough', 'matchedGeometry', 'wipeMask'];
 
 const finitePositive = (value: number, label: string): void => {
   if (!Number.isFinite(value) || value <= 0) throw new RangeError(`${label} must be finite and positive`);
@@ -36,14 +34,14 @@ export const layoutSceneSequence = (
       return undefined;
     }
     if (scene.transition === false) return undefined;
-    const config = scene.transition ?? {};
+    const config = typeof scene.transition === 'string' ? {kind: scene.transition} : scene.transition ?? {};
     const duration = config.duration ?? defaultDuration;
     if (duration === 0) return undefined;
     finitePositive(duration, `Scene "${scene.id}" transition duration`);
     const kind = config.kind ?? defaultKind;
     if (!TRANSITION_KINDS.includes(kind)) throw new RangeError(`Unknown transition kind: ${kind}`);
     if (config.response !== undefined) finitePositive(config.response, `Scene "${scene.id}" transition response`);
-    return {kind, duration, start: 0, response: config.response, curve: config.curve, motionBlur: config.motionBlur};
+    return {kind, duration, start: 0, response: config.response, curve: config.curve, motionBlur: config.motionBlur, tier: scene.motionTier ?? options.motionTier};
   });
 
   for (let index = 1; index < scenes.length; index++) {

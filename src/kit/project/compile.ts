@@ -74,6 +74,10 @@ export const compileEpisode = (project: unknown, ctx: EpisodeContext): CompiledE
     }
     const scene = {id: s.id, type: s.type, duration: s.duration, ...clone(s.props ?? {}), ...bound} as Record<string, unknown>;
     if (typeof s.layout === 'string' && scene.layout === undefined) scene.layout = s.layout;
+    const raw = s as unknown as Record<string, unknown>;
+    if ((typeof raw.transition === 'string' || raw.transition === false) && scene.transition === undefined) scene.transition = raw.transition;
+    if (typeof raw.camera === 'string' && scene.cameraMove === undefined) scene.cameraMove = raw.camera;
+    if (typeof raw.motionTier === 'string' && scene.motionTier === undefined) scene.motionTier = raw.motionTier;
     for (const f of EPISODE_REQUIRED_FIELDS[String(s.type)] ?? []) if (scene[f] === undefined) fail(`${path}.props.${f}`, `scene "${s.id}" (${String(s.type)}) is missing "${f}"`);
     const sceneSkin = (s as {skin?: string}).skin ?? p.skin;
     if (sceneSkin && scene.skin === undefined && String(s.type) === 'chartHeadline') scene.skin = sceneSkin;

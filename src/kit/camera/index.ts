@@ -10,3 +10,4 @@ export * from './Tilt3D';
 export * from './DepthLayers';
 export * from './RackFocus';
 export * from './hooks';
+export * from './moves';

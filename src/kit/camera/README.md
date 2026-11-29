@@ -90,3 +90,17 @@ The demo composition `Kit-Camera-Depth-Compare` shows the single-scene push besi
 `src/kit/demo/CameraDemo.tsx`: `Kit-Camera-Demo` (16:9 @ 60), `-Vertical` (9:16 @ 60), `-30fps` (16:9 @ 30), 10 s each: pan (0.6-3.0 s),
 push-in (3.4-6.0 s), rack focus between two glass cards (6.6 s), then a slow roll. Stills in `docs/previews/kit/camera-*.jpg`
 (`node scripts/kit-camera-stills.mjs`; set `KIT_CHROME`). Numeric checks: `npx tsx scripts/kit-camera-audit.ts`.
+
+## Named camera moves (visual-flex P5)
+
+Three moves on top of `CameraRig`, selected per scene with `cameraMove` in code or `"camera": "<name>"` in `video.project.json`
+(unknown names fail `kit:project-check` with the valid list). The scene's content sits on the near plane and the atmosphere on the far plane (`DepthLayers`); default is no move.
+
+| Name | What it does | Calm tier |
+| --- | --- | --- |
+| `slowPush` | zoom 1 -> 1.06 over the scene (iOS ease) | 1.03 |
+| `parallaxDrift` | sideways drift of +-1.2% of the width at a constant 1.04 zoom (edges never show); atmosphere and content separate in depth | half drift, 1.02 |
+| `rackFocus` | content starts 6 px soft, a spring pulls focus onto it while the atmosphere softens to 60%, over a 1.02 push | 3 px |
+
+Pure API: `cameraMovePlan(move, start, end, width, tier)` -> `{keyframes, parallax, maxBlur, response}`, `rackFocusBlur(seconds, maxBlur)` -> `{near, far}`, `CAMERA_MOVES`, `isCameraMove`. Component: `scenes/CameraMoveLayer`.
+A scene with `cameraMove` ignores the sequence-wide `depth` level (the move already provides the layering). Rack focus is soft for the first ~1.2 s of a scene: keep the key number readable after that (QA samples are taken after it settles).

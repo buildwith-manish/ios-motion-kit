@@ -2,7 +2,9 @@ import React from 'react';
 import {Atmosphere} from '../background';
 import {CameraRig, DepthLayer, DepthLayers, depthTransform, type DepthIdle, type DepthTransform} from '../camera';
 import {Finish} from '../finish';
-import {TransitionScene} from '../transitions';
+import {TransitionScene, defaultTierFor, defaultTransitionFor, type MotionTier} from '../transitions';
+import {styleOf} from '../styles';
+import {CameraMoveLayer} from './CameraMoveLayer';
 import {ThemeProvider} from '../tokens/ThemeProvider';
 import {elevationFilter, lookedElevation, unit} from '../tokens';
 import type {ElevationKey, Theme} from '../tokens';
@@ -56,6 +58,10 @@ export interface SceneSequenceProps extends SceneSequenceOptions, SceneSequenceR
   /** Content for linked `morph` ids (opt-in, default none): drawn as one element over the sequence, morphing across linked transitions. */
   morphs?: (id: string) => React.ReactNode;
 }
+
+/** Tier of a scene: its own `motionTier`, else the sequence's, else the style pack's personality default (calm packs start calm). */
+export const sceneTierOf = (theme: Theme, scene: {motionTier?: MotionTier}, sequenceTier?: MotionTier): MotionTier =>
+  scene.motionTier ?? sequenceTier ?? defaultTierFor(styleOf(theme).motion);
 
 const SceneTemplate: React.FC<{frame: number; theme: Theme; placement: ScenePlacement}> = ({frame, theme, placement}) => {
   const {scene, start} = placement;
@@ -126,9 +132,18 @@ const SceneLayer: React.FC<{
   placement: ScenePlacement;
   defaultAtmosphere?: SceneSequenceProps['atmosphere'];
   depth?: SceneDepthLevel;
-}> = ({frame, theme, placement, defaultAtmosphere, depth = 'off'}) => {
+  motionTier?: MotionTier;
+}> = ({frame, theme, placement, defaultAtmosphere, depth = 'off', motionTier}) => {
   const preset = placement.scene.atmosphere === undefined ? defaultAtmosphere : placement.scene.atmosphere;
   const content = <SceneTemplate frame={frame} theme={theme} placement={placement} />;
+
+  if (placement.scene.cameraMove) {
+    return (
+      <CameraMoveLayer frame={frame} theme={theme} move={placement.scene.cameraMove} tier={sceneTierOf(theme, placement.scene, motionTier)} start={placement.start} end={placement.end} atmosphere={preset}>
+        {content}
+      </CameraMoveLayer>
+    );
+  }
 
   if (depth === 'off') {
     return (
@@ -164,13 +179,15 @@ export const SceneSequence: React.FC<SceneSequenceProps> = ({
   scenes,
   transitionDuration,
   transitionKind,
+  motionTier,
   atmosphere,
   finish,
   kitRender,
   depth = 'off',
   morphs,
 }) => {
-  const {placements} = layoutSceneSequence(scenes, {transitionDuration, transitionKind});
+  const personality = styleOf(theme).motion;
+  const {placements} = layoutSceneSequence(scenes, {transitionDuration, transitionKind: transitionKind ?? defaultTransitionFor(personality), motionTier: motionTier ?? defaultTierFor(personality)});
   const time = frame / theme.canvas.fps;
   const transitionPlacement = placements.find(({transition}) => transition && time >= transition.start && time < transition.start + transition.duration);
   let content: React.ReactNode;
@@ -189,14 +206,15 @@ export const SceneSequence: React.FC<SceneSequenceProps> = ({
         duration={transition.duration}
         response={transition.response}
         curve={transition.curve}
+        tier={transition.tier}
         motionBlur={transition.motionBlur}
-        outgoing={<SceneLayer frame={frame} theme={theme} placement={transitionPlacement} defaultAtmosphere={atmosphere} depth={depth} />}
-        incoming={<SceneLayer frame={frame} theme={theme} placement={incoming} defaultAtmosphere={atmosphere} depth={depth} />}
+        outgoing={<SceneLayer frame={frame} theme={theme} placement={transitionPlacement} defaultAtmosphere={atmosphere} depth={depth} motionTier={motionTier} />}
+        incoming={<SceneLayer frame={frame} theme={theme} placement={incoming} defaultAtmosphere={atmosphere} depth={depth} motionTier={motionTier} />}
       />
     );
   } else {
     const placement = placements.find(({start, end}) => time >= start && time < end) ?? (time < placements[0].start ? placements[0] : placements[placements.length - 1]);
-    content = <SceneLayer frame={frame} theme={theme} placement={placement} defaultAtmosphere={atmosphere} depth={depth} />;
+    content = <SceneLayer frame={frame} theme={theme} placement={placement} defaultAtmosphere={atmosphere} depth={depth} motionTier={motionTier} />;
   }
 
   const morph = morphs ? morphAt(placements, frame, theme.canvas.fps) : undefined;

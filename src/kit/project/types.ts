@@ -18,6 +18,12 @@ export interface EpisodeScene {
   duration?: number;
   /** Layout variant name (registry `layout`); same as `props.layout`. */
   layout?: string;
+  /** Transition out of this scene: a name from the registry (push, blurDissolve, ..., cardFlip) or false for a cut. */
+  transition?: string | false;
+  /** Named camera move: slowPush, parallaxDrift or rackFocus. */
+  camera?: string;
+  /** 'calm' reduces movement for this scene. */
+  motionTier?: 'normal' | 'calm';
   /** Literal scene fields (title, label, format, ...), passed through as given. */
   props?: Record<string, unknown>;
   /** Scene field -> `datasetId.path` into the dataset file (`rows.0.value`, `rows.5:10` for a slice). */

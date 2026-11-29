@@ -29,11 +29,13 @@ export interface TransitionLayerProps {
 export const TransitionLayer: React.FC<TransitionLayerProps> = ({state, vx = 0, vy = 0, motionBlur, zIndex = 0, children}) => {
   const mb = parseBlur(motionBlur);
   const s = state;
+  const rotated = s.rotateX !== undefined || s.rotateY !== undefined;
+  const flip = rotated ? `perspective(${s.perspective ?? 2000}px) rotateX(${s.rotateX ?? 0}deg) rotateY(${s.rotateY ?? 0}deg) ` : '';
   const style: React.CSSProperties = {
     position: 'absolute',
     inset: 0,
     opacity: s.opacity,
-    transform: `translate3d(${s.tx}px, ${s.ty}px, 0) scale(${s.scale})`,
+    transform: `${flip}translate3d(${s.tx}px, ${s.ty}px, 0) scale(${s.scale})`,
     transformOrigin: '50% 50%',
     filter: s.blur > 0.1 ? `blur(${Math.min(20, s.blur)}px)` : undefined,
     borderRadius: s.radius > 0 ? s.radius : undefined,
@@ -44,7 +46,7 @@ export const TransitionLayer: React.FC<TransitionLayerProps> = ({state, vx = 0, 
   };
   return (
     <MotionBlur dx={mb.on ? vx : 0} dy={mb.on ? vy : 0} shutter={mb.shutter} cap={mb.cap} style={{position: 'absolute', inset: 0, zIndex}}>
-      <div style={style}>
+      <div style={style} {...(rotated ? {'data-kit-effect': '3d'} : {})}>
         {children}
         {s.dim > 0.001 && <div style={{position: 'absolute', inset: 0, background: SCRIM_COLOR, opacity: s.dim, pointerEvents: 'none'}} />}
       </div>

@@ -2,9 +2,11 @@ import React from 'react';
 import {radius, type Theme} from '../tokens';
 import {TransitionLayer} from './Layer';
 import {MatchedContext, MatchedOverlay, type MatchedRegistry} from './Matched';
+import type {WashColor} from './effectsMore';
 import {defaultDirection, getTransition, type TransitionOptionsByKind} from './effects';
+import {effectiveTransition} from './personality';
 import {transitionProgress} from './progress';
-import type {Direction, LayerState, MotionBlurOption, TransitionKind} from './types';
+import type {Direction, LayerState, MotionBlurOption, MotionTier, TransitionKind} from './types';
 
 /** Props for {@link TransitionScene}. */
 export interface TransitionSceneProps {
@@ -31,7 +33,13 @@ export interface TransitionSceneProps {
   motionBlur?: MotionBlurOption;
   /** Per-kind tuning (parallax, maxBlur, softness, ...). */
   options?: TransitionOptionsByKind;
+  /** Movement tier. 'calm' swaps large-travel kinds for a gentler one (see CALM_SUBSTITUTE). Default 'normal' (no change). */
+  tier?: MotionTier;
 }
+
+/** Theme token behind the fadeThroughColor wash. */
+const washBackground = (theme: Theme, color: WashColor | undefined): string =>
+  color === 'accent' ? theme.colors.accent : color === 'lift' ? theme.colors.background.lift : color === 'base' ? theme.colors.background.base : theme.colors.background.deep;
 
 const REST: LayerState = {opacity: 1, tx: 0, ty: 0, scale: 1, blur: 0, dim: 0, radius: 0, shadow: 0};
 
@@ -42,21 +50,22 @@ const REST: LayerState = {opacity: 1, tx: 0, ty: 0, scale: 1, blur: 0, dim: 0, r
  * @example
  * <TransitionScene frame={frame} theme={theme} kind="push" start={1} duration={0.8} outgoing={<A />} incoming={<B />} motionBlur />
  */
-export const TransitionScene: React.FC<TransitionSceneProps> = ({frame, theme, kind, start, duration, outgoing, incoming, direction, response, curve, motionBlur, options}) => {
+export const TransitionScene: React.FC<TransitionSceneProps> = ({frame, theme, kind: requested, start, duration, outgoing, incoming, direction, response, curve, motionBlur, options, tier = 'normal'}) => {
   const {fps, width, height} = theme.canvas;
-  const dir = direction ?? defaultDirection[kind];
+  const kind = effectiveTransition(requested, tier);
+  const dir = direction && kind === requested ? direction : defaultDirection[kind];
   const timing = {curve, response};
   const t = frame / fps - start;
   const p = transitionProgress(frame, start, duration, fps, timing);
   const pPrev = transitionProgress(frame - 1, start, duration, fps, timing);
   const fn = getTransition(kind, {...options, sheet: {radius: radius(theme, 'xxl'), ...options?.sheet}});
-  const ctx = {width, height, direction: dir};
+  const ctx = {width, height, direction: dir, tier};
   const cur = fn(p, ctx);
   const prev = fn(pPrev, ctx);
 
   const before = t <= 0;
   const after = t >= duration;
-  const morphing = kind === 'matchedGeometry' && !before && !after;
+  const morphing = (kind === 'matchedGeometry' || kind === 'numberMorph') && !before && !after;
   const registry: MatchedRegistry = {outgoing: new Map(), incoming: new Map()};
 
   const outState = before ? REST : cur.outgoing;
@@ -92,7 +101,10 @@ export const TransitionScene: React.FC<TransitionSceneProps> = ({frame, theme, k
           </TransitionLayer>
         </MatchedContext.Provider>
       )}
-      {morphing && <MatchedOverlay registry={registry} p={p} pPrev={pPrev} motionBlur={motionBlur} />}
+      {cur.wash !== undefined && cur.wash > 0.001 && !before && !after && (
+        <div style={{position: 'absolute', inset: 0, zIndex: 40, pointerEvents: 'none', opacity: cur.wash, background: washBackground(theme, options?.fadeThroughColor?.color)}} />
+      )}
+      {morphing && <MatchedOverlay registry={registry} p={p} pPrev={pPrev} motionBlur={motionBlur} counting={kind === 'numberMorph'} />}
     </div>
   );
 };
