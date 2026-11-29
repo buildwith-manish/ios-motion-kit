@@ -1,11 +1,13 @@
 import {readFileSync} from 'node:fs';
-import {PNG} from 'pngjs';
 import {describe, expect, it} from 'vitest';
 import {BADGE_ZONE, FACE_CROPS, THUMB_LAYOUTS, THUMB_LINT, cropStyle, fillFormula, fitThumbText, formulasFor, gainLoss, isRiskyTemplate, layoutSlots, lintThumb, makeVariants, outlineFilter, RISKY_PHRASES, seriesGuard, similarity, thumbColors, variantProblems, withAccent, wordCount, type FormulaLibrary, type Slot, type ThumbSpec} from '../../src/kit/brand/thumbLab';
 import {channelTheme, SAMPLE_PACK} from '../../src/kit/brand/channelPack';
 
 const lab = JSON.parse(readFileSync('src/kit/brand/sample.thumblab.json', 'utf8')) as {thumbs: ThumbSpec[]};
 const lib = JSON.parse(readFileSync('src/kit/brand/formulas.json', 'utf8')) as FormulaLibrary;
+const previewPath = '../../scripts/kit_thumb_preview.mjs';
+const pngPath = 'pngjs';
+type Img = {width: number; height: number; data: Uint8Array};
 const dark = channelTheme(SAMPLE_PACK, 'dark'), light = channelTheme(SAMPLE_PACK, 'light');
 const colors = thumbColors(dark);
 const rules = (slots: Slot[], strict = false, c = colors) => lintThumb(slots, c, {strict}).map((f) => f.rule).sort();
@@ -140,7 +142,8 @@ describe('face cutout helpers and previews', () => {
     expect(t.colors.accent).toBe('#FFB020'); expect(t.colors.accentText).not.toBe('#FFB020'); expect(withAccent(light)).toBe(light);
   });
   it('downscale to 168 wide and grayscale', async () => {
-    const {downscale, grayscale} = (await import(/* @vite-ignore */ '../../scripts/kit_thumb_preview.mjs')) as {downscale: (p: PNG, w?: number) => PNG; grayscale: (p: PNG) => PNG};
+    const {downscale, grayscale} = (await import(/* @vite-ignore */ previewPath)) as {downscale: (p: Img, w?: number) => Img; grayscale: (p: Img) => Img};
+    const {PNG} = (await import(/* @vite-ignore */ pngPath)) as {PNG: new (o: {width: number; height: number}) => Img};
     const src = new PNG({width: 1280, height: 720});
     for (let y = 0; y < 720; y++) for (let x = 0; x < 1280; x++) { const i = (y * 1280 + x) * 4; const on = x < 640; src.data[i] = on ? 255 : 0; src.data[i + 1] = 0; src.data[i + 2] = 0; src.data[i + 3] = 255; }
     const small = downscale(src, 168);
