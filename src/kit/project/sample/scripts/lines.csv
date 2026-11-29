@@ -1,6 +1,6 @@
 id,text
 s01,Sample episode opening line.
 s02,Sample countdown line.
-s03,Sample change line.
+s03,The sample value moved from 100 to 125.
 s04,Sample recap line.
 s05,Sample closing line.

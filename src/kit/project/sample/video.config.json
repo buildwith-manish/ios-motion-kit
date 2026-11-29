@@ -1,0 +1,5 @@
+{
+  "script": "scripts/lines.csv",
+  "cuesFile": "scripts/cues.json",
+  "dataFile": "data/sample-change.json"
+}

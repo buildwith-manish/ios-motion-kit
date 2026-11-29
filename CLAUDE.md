@@ -22,6 +22,7 @@ Reusable, video-agnostic iOS-style motion kit for Remotion 4.0.250 / React 18.3.
 | `npm run kit:new-video -- <dir> --name <n>` | scaffold a video repo from templates/video | local ok (no network) |
 | `node scripts/kit_render.mjs --preset <preview\|final-1080\|final-4k>` | render with render-presets.json (also workflow input `preset`; `kit_preset_env.mjs` feeds it) | CI only (Chromium) |
 | `npm run kit:cues-check` / `kit:cues-import` | validate Whisper `cuesFile` (cues.json) / write wordsFile + `<wordsFile>.timed.json` (docs/cues.md) | any |
+| `npm run kit:release-check -- --project <file> [--master <file>]` | is the video ready to publish: cues, data, figures, scene budget, layout, contrast, safe area, loudness (-14 LUFS / -1 dBTP), banding in one table, exit 1 on any fail; needs `release.config.json` beside the project; CI job `release-check`, `[qa]` | CI only (Chromium + ffmpeg) |
 | `npm run kit:review -- --comp <id> [--times 1,3,5] [--portrait] [--loudness]` | one-command scene review: stills, contact sheet, review.md merging contrast / safe-area / motion / layout lint (+ loudness) into dist/review/<comp>/; reusable-preview input `review`; CI job `Review pack`, `[qa]` | CI only (Chromium) |
 | `node scripts/kit_glass_perf.mjs` | ms/frame for no glass, card, liquid (Kit-Liquid-Perf-*); CI job `Glass perf`, `[qa]` | CI only (Chromium) |
 | `node scripts/kit_blur_perf.mjs` | ms/frame with motion blur off vs on (Kit-MotionBlur-Perf-*); CI job `Motion blur perf`, `[qa]` | CI only (Chromium) |

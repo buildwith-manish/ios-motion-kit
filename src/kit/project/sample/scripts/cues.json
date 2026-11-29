@@ -1,0 +1,199 @@
+{
+ "version": 2,
+ "source": "synthetic sample timings (no real voiceover)",
+ "audio": {
+  "duration": 9.9
+ },
+ "events": [
+  {
+   "id": "es01",
+   "t": 0.2,
+   "kind": "scene",
+   "ref": "s01"
+  },
+  {
+   "id": "es02",
+   "t": 2.0,
+   "kind": "scene",
+   "ref": "s02"
+  },
+  {
+   "id": "es03",
+   "t": 3.4,
+   "kind": "scene",
+   "ref": "s03"
+  },
+  {
+   "id": "es04",
+   "t": 6.8,
+   "kind": "scene",
+   "ref": "s04"
+  },
+  {
+   "id": "es05",
+   "t": 8.2,
+   "kind": "scene",
+   "ref": "s05"
+  }
+ ],
+ "lines": [
+  {
+   "id": "s01",
+   "start": 0.2,
+   "end": 1.8,
+   "status": "OK"
+  },
+  {
+   "id": "s02",
+   "start": 2.0,
+   "end": 3.2,
+   "status": "OK"
+  },
+  {
+   "id": "s03",
+   "start": 3.4,
+   "end": 6.6,
+   "status": "OK"
+  },
+  {
+   "id": "s04",
+   "start": 6.8,
+   "end": 8.0,
+   "status": "OK"
+  },
+  {
+   "id": "s05",
+   "start": 8.2,
+   "end": 9.4,
+   "status": "OK"
+  }
+ ],
+ "words": [
+  {
+   "w": "Sample",
+   "start": 0.2,
+   "end": 0.55,
+   "line": "s01"
+  },
+  {
+   "w": "episode",
+   "start": 0.6,
+   "end": 0.95,
+   "line": "s01"
+  },
+  {
+   "w": "opening",
+   "start": 1.0,
+   "end": 1.35,
+   "line": "s01"
+  },
+  {
+   "w": "line.",
+   "start": 1.4,
+   "end": 1.75,
+   "line": "s01"
+  },
+  {
+   "w": "Sample",
+   "start": 2.0,
+   "end": 2.35,
+   "line": "s02"
+  },
+  {
+   "w": "countdown",
+   "start": 2.4,
+   "end": 2.75,
+   "line": "s02"
+  },
+  {
+   "w": "line.",
+   "start": 2.8,
+   "end": 3.15,
+   "line": "s02"
+  },
+  {
+   "w": "The",
+   "start": 3.4,
+   "end": 3.75,
+   "line": "s03"
+  },
+  {
+   "w": "sample",
+   "start": 3.8,
+   "end": 4.15,
+   "line": "s03"
+  },
+  {
+   "w": "value",
+   "start": 4.2,
+   "end": 4.55,
+   "line": "s03"
+  },
+  {
+   "w": "moved",
+   "start": 4.6,
+   "end": 4.95,
+   "line": "s03"
+  },
+  {
+   "w": "from",
+   "start": 5.0,
+   "end": 5.35,
+   "line": "s03"
+  },
+  {
+   "w": "100",
+   "start": 5.4,
+   "end": 5.75,
+   "line": "s03"
+  },
+  {
+   "w": "to",
+   "start": 5.8,
+   "end": 6.15,
+   "line": "s03"
+  },
+  {
+   "w": "125.",
+   "start": 6.2,
+   "end": 6.55,
+   "line": "s03"
+  },
+  {
+   "w": "Sample",
+   "start": 6.8,
+   "end": 7.15,
+   "line": "s04"
+  },
+  {
+   "w": "recap",
+   "start": 7.2,
+   "end": 7.55,
+   "line": "s04"
+  },
+  {
+   "w": "line.",
+   "start": 7.6,
+   "end": 7.95,
+   "line": "s04"
+  },
+  {
+   "w": "Sample",
+   "start": 8.2,
+   "end": 8.55,
+   "line": "s05"
+  },
+  {
+   "w": "closing",
+   "start": 8.6,
+   "end": 8.95,
+   "line": "s05"
+  },
+  {
+   "w": "line.",
+   "start": 9.0,
+   "end": 9.35,
+   "line": "s05"
+  }
+ ]
+}

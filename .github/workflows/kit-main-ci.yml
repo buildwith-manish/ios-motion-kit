@@ -251,6 +251,34 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with: { name: review-pack, path: dist/review, retention-days: 7, if-no-files-found: ignore }
+  release-check:
+    name: Release check (sample project)
+    if: github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[qa]')
+    needs: fast
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      KIT_NO_DOWNLOAD: '1'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 20, cache: npm }
+      - run: npm ci
+      - uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cache/remotion
+            ~/.cache/ms-playwright
+            /tmp/chromium
+          key: ${{ runner.os }}-kit-chromium-123.0.1-${{ hashFiles('package-lock.json') }}
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
+      - name: Synthetic sample master (a tone normalised to the delivery target; the sample has no real audio)
+        run: mkdir -p out/release && ffmpeg -v error -y -f lavfi -i "sine=frequency=440:duration=20" -af "loudnorm=I=-14:TP=-1.5:LRA=11" -ar 48000 -ac 2 out/release/sample-master.wav
+      - run: npm run kit:release-check -- --project src/kit/project/sample/video.project.json --master out/release/sample-master.wav --out out/release
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: release-check, path: out/release, retention-days: 14, if-no-files-found: error }
+
   banding:
     name: Banding check (dither x presets)
     if: github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[qa]')

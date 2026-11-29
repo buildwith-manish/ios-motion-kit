@@ -12,6 +12,7 @@
     "kit:sizeguard": "node scripts/kit_size_guard.mjs",
     "kit:init": "node scripts/kit_init.mjs",
     "kit:new-video": "node scripts/new-video.mjs",
+    "kit:release-check": "node scripts/kit_release_check.mjs",
     "kit:data-check": "node scripts/kit_data_check.mjs",
     "kit:data-diff": "node scripts/kit_data_diff.mjs",
     "kit:figures-check": "node scripts/kit_figures_check.mjs",
