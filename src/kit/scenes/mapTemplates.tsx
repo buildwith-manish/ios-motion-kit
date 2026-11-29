@@ -372,7 +372,7 @@ export const StateMapScene: React.FC<StateMapSceneProps> = ({frame, start, theme
       <div data-kit-role="rail" style={{...legendStyle, ...choreoStyle(c[1], time)}}>
         <MapLegend scale={scale} title={scene.legendTitle} format={fmt} />
       </div>
-      {scene.source ? <div data-kit-role="footer" style={{position: 'absolute', left: safe.left, bottom: bottomInset - 8 * u, ...choreoStyle(c[2], time)}}><MapSourceLine text={scene.source} /></div> : null}
+      {scene.source ? <div data-kit-role="footer" style={{position: 'absolute', left: safe.left, bottom: bottomInset, ...choreoStyle(c[2], time)}}><MapSourceLine text={scene.source} /></div> : null}
     </div>
   );
 };
