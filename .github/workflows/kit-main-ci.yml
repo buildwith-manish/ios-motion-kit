@@ -21,6 +21,8 @@ jobs:
       - run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
       - run: npm run test:unit
       - run: node scripts/kit_figures_check.mjs --root src/kit/project/sample
+      - run: node scripts/kit_token_lint.mjs
+      - run: node scripts/kit_stylepack_check.mjs
   heavy:
     name: QA (${{ matrix.suite }})
     if: github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[qa]')
@@ -38,6 +40,7 @@ jobs:
           - { suite: ui, entry: src/kit/ui/entry.tsx, comp: 'Kit-Ui-Demo,Kit-Ui-Demo-Vertical,Kit-Ui-Demo-30fps', times: '2,4.5,7.5,8.5' }
           - { suite: tiles, entry: src/kit/ui/tilesEntry.tsx, comp: 'Kit-Tiles-Demo,Kit-Tiles-Demo-Vertical', times: '1,3,5' }
           - { suite: episode, entry: src/kit/project/entry.tsx, comp: 'Kit-Episode-Demo', times: '1.5,6,9,12.5,18,23,28.5,33,38' }
+          - { suite: styles, entry: src/kit/styles/entry.tsx, comp: 'Kit-Style-Demo,Kit-Style-Demo-Vertical', times: '0.8,2.8,4.8,6.8,8.8,10.8' }
           - { suite: device, entry: src/kit/device/entry.tsx, comp: 'Kit-Device-Demo,Kit-Device-Demo-Vertical', times: '1.5,3.5,6.5,8.5' }
           - { suite: charts, entry: src/kit/demo/entry.tsx, comp: 'Kit-Charts-Demo,Kit-Charts-Demo-Vertical,Kit-Charts-Demo-30fps', times: '2.4,5.6,8.8,12,15.2,18.4,21.6,24.8,28,31.2' }
           - { suite: scenes, entry: src/kit/scenes/entry.tsx, comp: Kit-Scenes-Demo, times: '2,7,12,17,22,27' }

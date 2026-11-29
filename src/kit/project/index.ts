@@ -7,3 +7,4 @@ export * from './compile';
 export * from '../data/derive';
 export * from '../data/figures';
 export * from '../data/diff';
+export * from './registries';

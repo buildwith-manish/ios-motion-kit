@@ -1,6 +1,8 @@
 import {sourceLine} from '../data/manifest';
 import type {SceneDefinition} from '../scenes/types';
 import {bindDatasetIds, resolveBind} from './bind';
+import {resolvePackLook} from '../styles/build';
+import type {PackOverrides} from '../styles/types';
 import {EPISODE_CANVAS, EPISODE_LOOK_PRESETS, EPISODE_PRESETS, EpisodePresetError} from './presets';
 import {EPISODE_NUMERIC_FIELDS, EPISODE_REQUIRED_FIELDS, EPISODE_SOURCE_SLOT_TYPES} from './sceneTypes';
 import {checkEpisode} from './validate';
@@ -11,6 +13,9 @@ export interface CompiledEpisode {
   canvas: {fps: number; width: number; height: number};
   atmosphere: 'deep-ocean' | 'midnight-aurora' | 'graphite' | 'soft-light';
   finish: 'off' | 'light' | 'full';
+  /** Set only when `look` is a style pack: its name and overrides. Build the theme with `packTheme(project.look, canvas)`. */
+  stylePack?: {name: string; overrides: PackOverrides};
+  skin?: string;
   scenes: SceneDefinition[];
   /** Scene id -> its source line. */
   sourceLines: Record<string, string>;
@@ -86,8 +91,9 @@ export const compileEpisode = (project: unknown, ctx: EpisodeContext): CompiledE
     if (last && last.type === 'endCard') scenes.splice(scenes.length - 1, 0, sourcesScene);
     else scenes.push(sourcesScene);
   }
-  const look = EPISODE_LOOK_PRESETS[p.look];
-  return {name: p.name, canvas: {...EPISODE_CANVAS[p.format]}, atmosphere: look.atmosphere, finish: look.finish, scenes, sourceLines, lineMap, datasetIds};
+  const pack = resolvePackLook(p.look);
+  const look = pack ? {atmosphere: pack.pack.appearance === 'light' ? ('soft-light' as const) : ('graphite' as const), finish: 'off' as const} : EPISODE_LOOK_PRESETS[p.look as keyof typeof EPISODE_LOOK_PRESETS];
+  return {name: p.name, canvas: {...EPISODE_CANVAS[p.format]}, atmosphere: look.atmosphere, finish: look.finish, ...(pack ? {stylePack: {name: pack.pack.name, overrides: pack.overrides}} : {}), ...(p.skin ? {skin: p.skin} : {}), scenes, sourceLines, lineMap, datasetIds};
 };
 
 /** Like compileEpisode, but a project that is not ready (UNKNOWN placeholders, missing data) yields a one-scene "incomplete" draft listing the issues, so Studio still opens. */
@@ -98,7 +104,7 @@ export const compileEpisodeOrDraft = (project: unknown, ctx: EpisodeContext): Co
     if (!(e instanceof EpisodeError)) throw e;
     const pr = (project ?? {}) as Partial<EpisodeProject>;
     const format = pr.format && pr.format in EPISODE_CANVAS ? pr.format : 'long';
-    const look = EPISODE_LOOK_PRESETS[pr.look && pr.look in EPISODE_LOOK_PRESETS ? pr.look : 'ocean'];
+    const look = EPISODE_LOOK_PRESETS[typeof pr.look === 'string' && pr.look in EPISODE_LOOK_PRESETS ? (pr.look as keyof typeof EPISODE_LOOK_PRESETS) : 'ocean'];
     const bullets = e.issues.slice(0, 6).map((i) => `${i.path}: ${i.message}`);
     const scene = {id: 'incomplete', type: 'method', title: 'Project incomplete', bullets, duration: 6} as unknown as SceneDefinition;
     return {name: String(pr.name ?? ''), canvas: {...EPISODE_CANVAS[format]}, atmosphere: look.atmosphere, finish: look.finish, scenes: [scene], sourceLines: {}, lineMap: {}, datasetIds: [], draft: true, issues: [...e.issues]};

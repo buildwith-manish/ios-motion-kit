@@ -32,7 +32,10 @@ export interface EpisodeProject {
   version: 1;
   name: string;
   format: EpisodeFormat;
-  look: EpisodeLook;
+  /** A look (`ocean`, `aurora`, `graphite`, `paper`), a style pack name (`systemDark`, `money`, ...) or `{extends, overrides}` (docs/style-pack-api.md). */
+  look: EpisodeLook | string | {extends: string; overrides?: {accent?: string; motion?: 'calm' | 'normal' | 'punchy'}};
+  /** Optional skin name (registry `skin`). */
+  skin?: string;
   /** Script file (`id,text` CSV or a JSON array of `{id, text}`), relative to the project. */
   script?: string;
   /** Dataset ids used by the project; must exist in data.manifest.json. Bound ids need not be repeated. */

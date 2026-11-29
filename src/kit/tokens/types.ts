@@ -167,6 +167,28 @@ export interface MotionTokens {
   easing: Record<EasingName, Bezier>;
 }
 
+/** Motion personality of a style pack: scales spring response, stagger and duration tokens (docs/style-pack-api.md). */
+export type MotionPersonality = 'calm' | 'normal' | 'punchy';
+/** How much text a screen carries (limits in styles/density.ts). */
+export type DensityName = 'airy' | 'balanced' | 'dense';
+
+/** Semantic style of a theme built from a style pack. Read it with `styleOf(theme)` (always defined, also for old themes). */
+export interface ThemeStyle {
+  pack: string;
+  appearance: 'dark' | 'light';
+  /** Text-safe gain and loss colours (pass contrast on canvas and every glass tier). Never the only cue: pair with an arrow or sign. */
+  gain: string;
+  loss: string;
+  /** Graphic fills for bars, rings and lines (>= 3:1 on the base background). */
+  gainFill: string;
+  lossFill: string;
+  neutral: string;
+  /** Glass tier that suits hero panels in this pack. */
+  glassTier: GlassTierName;
+  motion: MotionPersonality;
+  density: DensityName;
+}
+
 /** The complete theme. Every kit component reads only from this. */
 export interface Theme {
   name: string;
@@ -189,6 +211,8 @@ export interface Theme {
   weights: Record<WeightRole, number> & Partial<Record<ExtraWeightRole, number>>;
   safeArea: {landscape: SafeAreaSet; portrait: SafeAreaSet};
   motion: MotionTokens;
+  /** Set by themes built from a style pack; absent on older themes. Read with styleOf(). */
+  style?: ThemeStyle;
 }
 
 /** Recursive partial for theme overrides. Tuples (beziers) are replaced whole, not merged. */

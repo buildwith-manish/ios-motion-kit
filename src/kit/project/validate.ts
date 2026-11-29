@@ -1,6 +1,9 @@
 import {bindDatasetId, bindDatasetIds, resolveBind} from './bind';
 import {EPISODE_PRESETS} from './presets';
-import {EPISODE_REQUIRED_FIELDS, EPISODE_SCENE_TYPES} from './sceneTypes';
+import {EPISODE_REQUIRED_FIELDS} from './sceneTypes';
+import {checkPropsDensity} from '../styles/density';
+import {resolvePackLook, validateLook} from '../styles/build';
+import {unknownNameMessage, validNames, type RegistryKind} from './registries';
 import {EPISODE_FORMATS, EPISODE_LOOKS, type EpisodeContext, type EpisodeIssue} from './types';
 
 const UNKNOWN = /\bUNKNOWN\b/;
@@ -28,7 +31,14 @@ export const checkEpisode = (project: unknown, ctx: EpisodeContext): EpisodeIssu
   if (project.version !== 1) add('version', 'version must be 1');
   if (typeof project.name !== 'string' || !project.name.trim()) add('name', 'name must be a non-empty string');
   if (!EPISODE_FORMATS.includes(project.format as never)) add('format', `format must be one of ${EPISODE_FORMATS.join(', ')}`);
-  if (!EPISODE_LOOKS.includes(project.look as never)) add('look', `look must be one of ${EPISODE_LOOKS.join(', ')}`);
+  for (const i of validateLook(project.look, EPISODE_LOOKS)) add(i.path, i.message);
+  const packLook = resolvePackLook(project.look);
+  const nameAt = (kind: RegistryKind, value: unknown, path: string): void => {
+    if (typeof value !== 'string') return;
+    const m = unknownNameMessage(kind, value);
+    if (m) add(path, m);
+  };
+  nameAt('skin', project.skin, 'skin');
   if (project.script !== undefined && typeof project.script !== 'string') add('script', 'script must be a file path string');
   if (project.autoSources !== undefined && typeof project.autoSources !== 'boolean') add('autoSources', 'autoSources must be true or false');
   if (project.datasets !== undefined) {
@@ -51,7 +61,8 @@ export const checkEpisode = (project: unknown, ctx: EpisodeContext): EpisodeIssu
     const hasPreset = raw.preset !== undefined;
     if (hasType === hasPreset) add(p, 'a scene needs exactly one of "type" and "preset"');
     if (hasType) {
-      if (typeof raw.type !== 'string' || !(EPISODE_SCENE_TYPES as readonly string[]).includes(raw.type)) add(`${p}.type`, `unknown scene type "${String(raw.type)}" (known: ${EPISODE_SCENE_TYPES.join(', ')})`);
+      if (typeof raw.type !== 'string') add(`${p}.type`, `unknown scene type "${String(raw.type)}" (known: ${validNames('sceneType').join(', ')})`);
+      else if (unknownNameMessage('sceneType', raw.type)) add(`${p}.type`, `unknown scene type "${raw.type}" (known: ${validNames('sceneType').join(', ')})`);
       if (typeof raw.duration !== 'number' || !Number.isFinite(raw.duration) || raw.duration <= 0) add(`${p}.duration`, 'duration must be a positive number of seconds');
     }
     if (hasType && typeof raw.type === 'string' && EPISODE_REQUIRED_FIELDS[raw.type]) {
@@ -78,6 +89,12 @@ export const checkEpisode = (project: unknown, ctx: EpisodeContext): EpisodeIssu
       }
     }
     if (raw.props !== undefined && !isObj(raw.props)) add(`${p}.props`, 'props must be an object');
+    // Named selections (a string value); object/boolean values such as the existing `transition` are not names.
+    for (const kind of ['layout', 'transition', 'camera', 'textStyle', 'skin'] as const) {
+      nameAt(kind, raw[kind], `${p}.${kind}`);
+      if (isObj(raw.props)) nameAt(kind, raw.props[kind], `${p}.props.${kind}`);
+    }
+    if (packLook && isObj(raw.props)) for (const m of checkPropsDensity(raw.props, packLook.pack.density)) add(`${p}.props`, m);
     if (raw.bind !== undefined) {
       if (!isObj(raw.bind)) add(`${p}.bind`, 'bind must be an object of field -> "datasetId.path"');
       else for (const [field, path] of Object.entries(raw.bind)) {

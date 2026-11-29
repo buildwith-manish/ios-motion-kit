@@ -1,0 +1,9 @@
+{
+  "include": [
+    "src/kit/styles"
+  ],
+  "allowHex": [
+    "src/kit/styles/palettes.ts"
+  ],
+  "allowPx": []
+}

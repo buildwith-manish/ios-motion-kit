@@ -45,7 +45,9 @@
     "kit:dump-cues": "node scripts/pipeline/dump_cues.mjs",
     "kit:project-check": "node scripts/kit_project_check.mjs",
     "kit:episode": "node scripts/kit_episode.mjs",
-    "kit:thumb": "node scripts/kit_thumb.mjs"
+    "kit:thumb": "node scripts/kit_thumb.mjs",
+    "kit:token-lint": "node scripts/kit_token_lint.mjs",
+    "kit:stylepack-check": "node scripts/kit_stylepack_check.mjs"
   },
   "dependencies": {
     "@fontsource/inter": "5.3.0",

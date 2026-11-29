@@ -35,3 +35,7 @@ One `video.project.json` describes a whole episode. `compileEpisode` (pure, dete
 - `npm run kit:episode -- build` writes `data/datasets.bundle.json` (the manifest's JSON datasets) for the Remotion Root; the video template's Root compiles the project with `compileEpisodeOrDraft`, which shows a "Project incomplete" card instead of failing while placeholders remain.
 
 Dataset files must be JSON to be bound; dataset ids must not contain dots. Demo: `Kit-Episode-Demo` (`src/kit/project/sample/`, synthetic data).
+
+## Style packs (look)
+
+`look` also accepts an iOS style pack (`systemDark`, `systemLightPink`, `money`, ...) or `{extends, overrides}` with `accent` / `motion`. Unknown names fail `kit:project-check` and list the valid values. See [style-pack-api.md](style-pack-api.md).

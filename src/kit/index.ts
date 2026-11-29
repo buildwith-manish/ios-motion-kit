@@ -24,3 +24,4 @@ export * from './charts';
 export * from './data/manifest';
 export * from './production';
 export * from './brand';
+export * from './styles';
