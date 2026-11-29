@@ -525,7 +525,13 @@ export const LabeledScatter: React.FC<LabeledScatterProps> = (props) => {
     <Frame W={W} H={H} style={props.style}>
       <g opacity={clamp01(head * 3)}>
         {yt.map((t, k) => <g key={`y${k}`}><line x1={area.x} x2={area.x + area.w} y1={sy(t)} y2={sy(t)} stroke={rgba(b.col.text.primary, t === 0 ? 0.18 : 0.08)} strokeWidth={b.hair} /><text x={area.x - 8 * u} y={sy(t)} textAnchor="end" dominantBaseline="central" style={b.txt(b.col.text.tertiary, false)}>{formatNumber(t, yFmt)}</text></g>)}
-        {xt.map((t, k) => <text key={`x${k}`} x={sx(t)} y={area.y + area.h + font * 1.5} textAnchor="middle" style={b.txt(b.col.text.tertiary, false)}>{formatNumber(t, xFmt)}</text>)}
+        {xt.map((t, k) => {
+          const txtX = formatNumber(t, xFmt);
+          const half = b.meas(txtX, false) / 2;
+          const x = sx(t);
+          const anchor = x + half > W ? 'end' : x - half < 0 ? 'start' : 'middle';
+          return <text key={`x${k}`} x={anchor === 'end' ? Math.min(x, W) : anchor === 'start' ? Math.max(x, 0) : x} y={area.y + area.h + font * 1.5} textAnchor={anchor} style={b.txt(b.col.text.tertiary, false)}>{txtX}</text>;
+        })}
         {props.xLabel ? <text x={area.x + area.w / 2} y={H - font * 0.3} textAnchor="middle" style={b.txt(b.col.text.secondary, false)}>{props.xLabel}</text> : null}
         {props.yLabel ? <text x={area.x} y={font * 0.6} style={b.txt(b.col.text.secondary, false)}>{props.yLabel}</text> : null}
       </g>
