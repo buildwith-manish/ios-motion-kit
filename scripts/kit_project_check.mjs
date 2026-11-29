@@ -16,6 +16,9 @@ const issues = kit.checkEpisode(ep.project, ctx);
 const errors = issues.filter((i) => i.level === 'error');
 const todos = issues.filter((i) => i.level === 'todo');
 for (const i of issues) console.log(`${i.level === 'error' ? 'FAIL' : 'TODO'} ${i.file}: ${i.path}: ${i.message}`);
+const layoutIssues = kit.checkLayouts ? kit.checkLayouts(ep.project, ep.file) : [];
+for (const i of layoutIssues) console.log(`${i.level === 'error' ? 'FAIL' : 'WARN'} ${i.file}: ${i.path}: ${i.message}`);
+errors.push(...layoutIssues.filter((i) => i.level === 'error'));
 let compiled;
 if (!issues.length) {
   try {

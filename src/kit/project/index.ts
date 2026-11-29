@@ -8,3 +8,4 @@ export * from '../data/derive';
 export * from '../data/figures';
 export * from '../data/diff';
 export * from './registries';
+export {checkLayouts, resolveLayout, type LayoutCheckIssue} from '../layouts/support';

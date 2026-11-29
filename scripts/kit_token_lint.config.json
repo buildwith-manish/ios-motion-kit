@@ -4,7 +4,8 @@
     "src/kit/charts/skins.ts",
     "src/kit/charts/skinPaint.tsx",
     "src/kit/charts/SkinDemo.tsx",
-    "src/kit/type"
+    "src/kit/type",
+    "src/kit/layouts"
   ],
   "allowHex": [
     "src/kit/styles/palettes.ts"

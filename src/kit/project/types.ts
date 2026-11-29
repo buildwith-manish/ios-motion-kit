@@ -16,6 +16,8 @@ export interface EpisodeScene {
   preset?: string;
   /** Seconds. Required for `type`; presets use their own defaults. */
   duration?: number;
+  /** Layout variant name (registry `layout`); same as `props.layout`. */
+  layout?: string;
   /** Literal scene fields (title, label, format, ...), passed through as given. */
   props?: Record<string, unknown>;
   /** Scene field -> `datasetId.path` into the dataset file (`rows.0.value`, `rows.5:10` for a slice). */

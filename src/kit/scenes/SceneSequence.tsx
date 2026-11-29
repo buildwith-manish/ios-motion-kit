@@ -24,6 +24,7 @@ import {ChapterCard} from '../production/ChapterCard';
 import {DisclaimerCard} from '../production/DisclaimerCard';
 import {layoutSceneSequence} from './sequence';
 import {MorphScene} from '../morph/MorphScene';
+import {renderLaidOutScene, sceneLayoutOf} from '../layouts';
 import {morphAt} from '../morph/link';
 import type {SceneDefinition, SceneDepthLevel, ScenePlacement, SceneSequenceOptions, SceneSequenceRenderOptions} from './types';
 
@@ -58,6 +59,11 @@ export interface SceneSequenceProps extends SceneSequenceOptions, SceneSequenceR
 
 const SceneTemplate: React.FC<{frame: number; theme: Theme; placement: ScenePlacement}> = ({frame, theme, placement}) => {
   const {scene, start} = placement;
+  const layout = sceneLayoutOf(scene, theme);
+  if (layout !== 'default') {
+    const laidOut = renderLaidOutScene(theme, frame, start, scene, layout);
+    if (laidOut) return <>{laidOut}</>;
+  }
   switch (scene.type) {
     case 'hook':
       return <Hook frame={frame} start={start} theme={theme} title={scene.title} eyebrow={scene.eyebrow} body={scene.body} />;

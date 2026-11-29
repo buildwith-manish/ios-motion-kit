@@ -3,6 +3,7 @@ import type {AtmospherePreset} from '../background';
 import type {ShortfallBarsData, TickerStep} from '../dataviz';
 import type {FinishLevel} from '../finish';
 import type {TransitionKind, MotionBlurOption, Rect} from '../transitions';
+import type {LayoutName} from '../layouts/types';
 import type {ChoroplethOrder} from '../map/choroplethTiming';
 import type {DataManifest} from '../data/manifest';
 import type {EmphasisFocus} from '../charts/emphasis';
@@ -21,6 +22,8 @@ interface SceneBase {
   duration: number;
   transition?: SceneTransition | false;
   atmosphere?: AtmospherePreset | false;
+  /** Layout variant (hook, takeaway, stat, comparison, ranking, neededVsEarned); default = the template's own. See src/kit/layouts. */
+  layout?: LayoutName;
   /** Links this scene to an adjacent one with the same morph id (shared-element morph); see kit/morph. */
   morph?: {id: string; fromRect: Rect; toRect: Rect};
 }

@@ -26,3 +26,4 @@ export * from './production';
 export * from './brand';
 export * from './styles';
 export * from './type';
+export * from './layouts';
