@@ -77,4 +77,10 @@ const width = Math.max(...summary.rows.map((r) => r.check.length));
 console.log(`\n${'check'.padEnd(width)}  result  detail\n${summary.rows.map((r) => `${r.check.padEnd(width)}  ${r.ok ? 'PASS  ' : 'FAIL  '}  ${String(r.detail).slice(0, 160)}`).join('\n')}\n\n${summary.ready ? 'READY to publish' : 'NOT READY to publish'}`);
 if (process.env.GITHUB_STEP_SUMMARY) writeFileSync(process.env.GITHUB_STEP_SUMMARY, md, {flag: 'a'});
 if (process.env.GITHUB_ACTIONS) for (const r of summary.rows) console.log(`::${r.ok ? 'notice' : 'error'} title=release-check ${r.check}::${String(r.detail).replace(/\n/g, ' ').slice(0, 400)}`);
+// CI artifacts are not always downloadable: echo the logs behind every failure.
+for (const r of summary.rows.filter((x) => !x.ok)) {
+  const name = r.check === 'scene-budget' ? 'layout-lint' : r.check;
+  const log = path.join(out, 'logs', `${name}.log`);
+  if (existsSync(log)) console.log(`\n--- ${r.check} log ---\n${readFileSync(log, 'utf8').split('\n').slice(-40).join('\n')}`);
+}
 process.exit(summary.ready ? 0 : 1);
