@@ -81,6 +81,25 @@ export interface WaterfallSceneData extends SceneBase {
   choreo?: boolean;
 }
 
+export interface LongRankingSceneData extends SceneBase {
+  type: 'longRanking';
+  title: string;
+  rows: readonly {id: string; label: string; value: number}[];
+  highlight?: string;
+  format?: FormatPresetName | FormatSpec;
+  choreo?: boolean;
+}
+
+export interface BreakdownSceneData extends SceneBase {
+  type: 'breakdown';
+  title: string;
+  parts: readonly {id: string; label: string; value: number}[];
+  labelMode?: 'percent' | 'value';
+  format?: FormatPresetName | FormatSpec;
+  highlight?: string;
+  choreo?: boolean;
+}
+
 export interface NeededVsEarnedSceneData extends SceneBase {
   type: 'neededVsEarned';
   title: string;
@@ -307,6 +326,8 @@ export type SceneDefinition =
   | RankingSceneData
   | ComparisonSceneData
   | WaterfallSceneData
+  | LongRankingSceneData
+  | BreakdownSceneData
   | NeededVsEarnedSceneData
   | TakeawaySceneData
   | EndCardSceneData

@@ -60,3 +60,4 @@ Give `<Chart emphasis={...}>` (or `SectorMark`, `SlopeChart`, or one mark's own 
 
 Series-level marks (a line) have no index, so index and range focus do not dim lines; focus a line by series name. Marks without `emphasis` draw exactly as before.
 | `<StartEndWaterfall startValue steps end>` | Glass waterfall with labels >= 36 px and one shared number style; pure layout `flowLayout` (waterfallLayout.ts). |
+| `<StackedBar parts labelMode>` | One glass bar split into parts, chip legend; percents sum to 100 (`stackedShares`). |

@@ -61,3 +61,5 @@ whichever side has the most room and still never cover a neighbour or a dot it d
 
 `src/kit/demo/DatavizDemo.tsx`: `Kit-Dataviz-Demo` (1920x1080@60), `-Vertical` (1080x1920@60), `-30fps`. One scene,
 six panels, every primitive on sample data (`npx remotion studio src/kit/demo/entry.tsx`).
+
+`<LongRanking rows highlight>`: 20-60 rows in a window of at most 8 that eases the highlight to the centre (`rankWindow`, pure).

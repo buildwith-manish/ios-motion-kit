@@ -1,6 +1,8 @@
 import {describe, expect, it} from 'vitest';
 import {flowLayout, flowY} from '../../src/kit/charts/waterfallLayout';
 import {consistentFormat} from '../../src/kit/text/consistentFormat';
+import {rankWindow} from '../../src/kit/dataviz/rankWindow';
+import {stackedShares} from '../../src/kit/charts/stackedParts';
 import {formatNumber} from '../../src/kit/text/format';
 
 const first = {id: 's', label: 'Start', value: 100};
@@ -40,5 +42,38 @@ describe('consistentFormat', () => {
   });
   it('passes non-compact presets through', () => {
     expect(formatNumber(0.125, consistentFormat([0.125], 'pct'))).toBe('12.5%');
+  });
+});
+
+describe('rankWindow', () => {
+  it('keeps the highlight inside the window at every time and centres it at the end', () => {
+    for (const count of [1, 8, 20, 60]) {
+      for (let h = 0; h < count; h++) {
+        for (let t = 0; t <= 2; t += 0.1) {
+          const w = rankWindow(count, h, t);
+          expect(w.visible).toBeLessThanOrEqual(8);
+          expect(h).toBeGreaterThanOrEqual(w.offset - 1e-6);
+          expect(h).toBeLessThanOrEqual(w.offset + w.visible - 1 + 1e-6);
+        }
+      }
+    }
+    expect(rankWindow(40, 20, 9).offset).toBeCloseTo(17);
+  });
+  it('is deterministic and stays at the top without a highlight', () => {
+    expect(rankWindow(40, 20, 0.7)).toEqual(rankWindow(40, 20, 0.7));
+    expect(rankWindow(40, -1, 5)).toEqual({offset: 0, visible: 8});
+  });
+});
+
+describe('stackedShares', () => {
+  const p = (value: number, i: number) => ({id: String(i), label: String(i), value});
+  it('rounds percents to exactly 100', () => {
+    const s = stackedShares([1, 1, 1].map(p));
+    expect(s.map((x) => x.percent)).toEqual([34, 33, 33]);
+    expect(s[2].x).toBeCloseTo(2 / 3);
+  });
+  it('handles a zero total and rejects negatives', () => {
+    expect(stackedShares([p(0, 0)])[0].share).toBe(0);
+    expect(() => stackedShares([p(-1, 0)])).toThrow(RangeError);
   });
 });

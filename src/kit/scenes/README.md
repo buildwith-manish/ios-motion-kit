@@ -67,4 +67,6 @@ Topic-agnostic: every label, value, unit and format comes from the scene data. D
 
 | type | data | notes |
 |---|---|---|
+| `longRanking` | `rows [{id,label,value}]` (20-60, in rank order), `highlight?`, `format?` | scrolls to the highlight; 8 rows max (6 landscape) |
+| `breakdown` | `parts [{id,label,value}]`, `labelMode? percent|value`, `highlight?` | stacked bar + chip legend |
 | `waterfall` | `startValue`, `steps [{id,label,delta}]`, `end?`, `format?`, `highlight?`, `choreo?` | gains positive, drops negative, end bar accent |

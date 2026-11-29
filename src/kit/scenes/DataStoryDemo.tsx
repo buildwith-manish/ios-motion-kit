@@ -14,6 +14,14 @@ export const DATA_STORY_DEMO_SCENES: readonly SceneDefinition[] = [
     steps: [{id: 'a', label: 'Item A', delta: -220}, {id: 'b', label: 'Item B', delta: 140}, {id: 'c', label: 'Item C', delta: -310}],
     end: {label: 'Left'},
   },
+  {
+    id: 'ds-ranking', type: 'longRanking', duration: 5, title: 'Where each entry lands', highlight: 'r17', format: 'int',
+    rows: Array.from({length: 30}, (_, i) => ({id: `r${i}`, label: `Entry ${i + 1}`, value: 3000 - i * 70})),
+  },
+  {
+    id: 'ds-breakdown', type: 'breakdown', duration: 5, title: 'What makes up the total', highlight: 'a',
+    parts: [{id: 'a', label: 'Part A', value: 520}, {id: 'b', label: 'Part B', value: 260}, {id: 'c', label: 'Part C', value: 140}, {id: 'd', label: 'Other', value: 80}],
+  },
 ];
 
 const DataStoryDemo: React.FC<{canvas: Canvas}> = ({canvas}) => {
