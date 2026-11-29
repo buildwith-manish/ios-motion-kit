@@ -4,4 +4,5 @@
 - [x] scripts/kit_thumb.mjs + npm kit:thumb (renders dark+light, contrast + layout lint)
 - [x] tests/kit/channelPack.test.ts (11 pass)
 - [x] CI: suite `brand` (main + pr), job `thumb`; CLAUDE.md + CHANGELOG lines
-- [ ] fix round 3: badge text colour was overridden by textStyle (now onAccent); re-run CI, then tag
+- [x] 3 fix rounds used (tsc Props type; badge colour via annotations). thumb job green.
+- [ ] BLOCKED: QA (brand) step kit_motion_audit.mjs exits 2 on 1-frame comps (needs >=2 frames). Next: give Kit-Thumb-Demo 2+ frames or skip motion audit for suite brand, push [qa], then tag channelpack-v1.
