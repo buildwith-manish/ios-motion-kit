@@ -19,7 +19,7 @@ import {
 import {ChoroplethScene, FlyToCityScene, RegionHighlightScene, TileGridScene} from './mapTemplates';
 import {ChartHeadlineScene} from './chartTemplates';
 import {DeviceScene} from './deviceTemplate';
-import {BreakdownScene, LongRankingScene, WaterfallScene} from './dataStoryTemplates';
+import {BreakdownScene, LongRankingScene, ValueChangeScene, VersusScene, WaterfallScene} from './dataStoryTemplates';
 import {ChapterCard} from '../production/ChapterCard';
 import {DisclaimerCard} from '../production/DisclaimerCard';
 import {layoutSceneSequence} from './sequence';
@@ -73,6 +73,10 @@ const SceneTemplate: React.FC<{frame: number; theme: Theme; placement: ScenePlac
       return <LongRankingScene frame={frame} start={start} theme={theme} scene={scene} />;
     case 'breakdown':
       return <BreakdownScene frame={frame} start={start} theme={theme} scene={scene} />;
+    case 'valueChange':
+      return <ValueChangeScene frame={frame} start={start} theme={theme} scene={scene} />;
+    case 'versus':
+      return <VersusScene frame={frame} start={start} theme={theme} scene={scene} />;
     case 'neededVsEarned':
       return <NeededVsEarned frame={frame} start={start} theme={theme} title={scene.title} data={scene.data} />;
     case 'takeaway':

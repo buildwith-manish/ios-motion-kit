@@ -15,3 +15,4 @@ export {Callout, type CalloutProps} from './Callout';
 export {useSpringProgress} from './hooks';
 export {rankWindow, MAX_VISIBLE_ROWS, type RankWindow} from './rankWindow';
 export {LongRanking, type LongRankingProps, type LongRankingRow} from './LongRanking';
+export {resolveVerdict, type Verdict} from './verdict';

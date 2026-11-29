@@ -15,6 +15,13 @@ export const DATA_STORY_DEMO_SCENES: readonly SceneDefinition[] = [
     end: {label: 'Left'},
   },
   {
+    id: 'ds-change', type: 'valueChange', duration: 5, title: 'What changed', label: 'Monthly amount', from: 4200, to: 3150, format: 'usd',
+  },
+  {
+    id: 'ds-versus', type: 'versus', duration: 5, title: 'Which costs less?', better: 'lower', format: 'usd',
+    a: {label: 'Option A', value: 1840, lines: ['Paid monthly']}, b: {label: 'Option B', value: 2210, lines: ['Paid yearly']},
+  },
+  {
     id: 'ds-ranking', type: 'longRanking', duration: 5, title: 'Where each entry lands', highlight: 'r17', format: 'int',
     rows: Array.from({length: 30}, (_, i) => ({id: `r${i}`, label: `Entry ${i + 1}`, value: 3000 - i * 70})),
   },

@@ -3,6 +3,7 @@ import {flowLayout, flowY} from '../../src/kit/charts/waterfallLayout';
 import {consistentFormat} from '../../src/kit/text/consistentFormat';
 import {rankWindow} from '../../src/kit/dataviz/rankWindow';
 import {stackedShares} from '../../src/kit/charts/stackedParts';
+import {resolveVerdict} from '../../src/kit/dataviz/verdict';
 import {formatNumber} from '../../src/kit/text/format';
 
 const first = {id: 's', label: 'Start', value: 100};
@@ -75,5 +76,18 @@ describe('stackedShares', () => {
   it('handles a zero total and rejects negatives', () => {
     expect(stackedShares([p(0, 0)])[0].share).toBe(0);
     expect(() => stackedShares([p(-1, 0)])).toThrow(RangeError);
+  });
+});
+
+describe('resolveVerdict', () => {
+  it('picks the winner by direction', () => {
+    expect(resolveVerdict(5, 3)).toEqual({winner: 'a', margin: 2});
+    expect(resolveVerdict(5, 3, 'lower')).toEqual({winner: 'b', margin: 2});
+  });
+  it('handles ties and negative values', () => {
+    expect(resolveVerdict(7, 7)).toEqual({winner: 'tie', margin: 0});
+    expect(resolveVerdict(-10, -4)).toEqual({winner: 'b', margin: 6});
+    expect(resolveVerdict(-10, -4, 'lower')).toEqual({winner: 'a', margin: 6});
+    expect(() => resolveVerdict(NaN, 1)).toThrow(RangeError);
   });
 });

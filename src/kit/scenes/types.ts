@@ -100,6 +100,36 @@ export interface BreakdownSceneData extends SceneBase {
   choreo?: boolean;
 }
 
+export interface ValueChangeSceneData extends SceneBase {
+  type: 'valueChange';
+  title: string;
+  label: string;
+  from: number;
+  to: number;
+  format?: FormatPresetName | FormatSpec;
+  /** Delta chip: 'percent' (default; 'absolute' is used when `from` is 0) or 'absolute'. */
+  deltaMode?: 'percent' | 'absolute';
+  /** Lower is better: a drop takes the positive colour. */
+  invert?: boolean;
+  choreo?: boolean;
+}
+
+export interface VersusSide {label: string; value: number; lines?: readonly string[]}
+
+export interface VersusSceneData extends SceneBase {
+  type: 'versus';
+  title: string;
+  a: VersusSide;
+  b: VersusSide;
+  /** Which side wins. Default 'higher'. */
+  better?: 'higher' | 'lower';
+  format?: FormatPresetName | FormatSpec;
+  /** Text before the margin. Default 'wins by'; the winner's label is put first. */
+  winsBy?: string;
+  tieText?: string;
+  choreo?: boolean;
+}
+
 export interface NeededVsEarnedSceneData extends SceneBase {
   type: 'neededVsEarned';
   title: string;
@@ -328,6 +358,8 @@ export type SceneDefinition =
   | WaterfallSceneData
   | LongRankingSceneData
   | BreakdownSceneData
+  | ValueChangeSceneData
+  | VersusSceneData
   | NeededVsEarnedSceneData
   | TakeawaySceneData
   | EndCardSceneData

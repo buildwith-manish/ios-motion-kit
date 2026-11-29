@@ -69,4 +69,6 @@ Topic-agnostic: every label, value, unit and format comes from the scene data. D
 |---|---|---|
 | `longRanking` | `rows [{id,label,value}]` (20-60, in rank order), `highlight?`, `format?` | scrolls to the highlight; 8 rows max (6 landscape) |
 | `breakdown` | `parts [{id,label,value}]`, `labelMode? percent|value`, `highlight?` | stacked bar + chip legend |
+| `valueChange` | `label`, `from`, `to`, `format?`, `deltaMode?`, `invert?` | one rolling hero number, delta chip, pulse on landing |
+| `versus` | `a`/`b` `{label,value,lines?}`, `better?`, `winsBy?`, `tieText?` | winner ringed, verdict pill; ties handled (`resolveVerdict`) |
 | `waterfall` | `startValue`, `steps [{id,label,delta}]`, `end?`, `format?`, `highlight?`, `choreo?` | gains positive, drops negative, end bar accent |
