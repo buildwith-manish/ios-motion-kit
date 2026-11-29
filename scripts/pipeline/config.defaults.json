@@ -3,6 +3,7 @@
   "clipsDir": "public/voiceover/clips_wav",
   "clipNamePattern": "{n:03d}_{id}.wav",
   "wordsFile": "scripts/vo-words.json",
+  "cuesFile": "scripts/cues.json",
   "dataFile": "src/data.json",
   "fps": 30,
   "canvas": {"width": 1920, "height": 1080, "fps": 60},

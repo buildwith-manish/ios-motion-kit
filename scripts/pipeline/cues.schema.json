@@ -1,0 +1,63 @@
+{
+  "$comment": "voiceover_sync_v2 cues.json. Validated with the same JSON-Schema subset as video.config.schema.json; extra keys are allowed (forward compatible). Semantic rules live in cues_lib.mjs.",
+  "type": "object",
+  "required": ["version", "events", "lines", "words"],
+  "properties": {
+    "version": {"type": ["integer", "string", "number"]},
+    "source": {"type": ["string", "object", "null"]},
+    "audio": {"type": ["string", "object", "null"]},
+    "loudness": {"type": ["object", "null", "number"]},
+    "events": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "t", "kind"],
+        "properties": {
+          "id": {"type": ["string", "integer"]},
+          "t": {"type": "number"},
+          "kind": {"type": "string", "enum": ["scene", "land"]},
+          "ref": {"type": ["string", "integer", "null"]}
+        }
+      }
+    },
+    "lines": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "start", "end"],
+        "properties": {
+          "id": {"type": ["string", "integer"]},
+          "scene": {"type": ["string", "integer", "null"]},
+          "start": {"type": "number"},
+          "end": {"type": "number"},
+          "clip_start": {"type": ["number", "null"]},
+          "clip_end": {"type": ["number", "null"]},
+          "score": {"type": ["number", "null"]},
+          "status": {"type": "string"},
+          "land": {"type": ["object", "null"], "properties": {"t": {"type": "number"}}}
+        }
+      }
+    },
+    "words": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["w", "start", "end"],
+        "properties": {
+          "w": {"type": "string"},
+          "start": {"type": "number"},
+          "end": {"type": "number"},
+          "line": {"type": ["string", "integer", "null"]}
+        }
+      }
+    },
+    "beats": {
+      "type": ["object", "null"],
+      "properties": {
+        "bpm": {"type": "number"},
+        "beats": {"type": "array", "items": {"type": "number"}},
+        "downbeats": {"type": "array", "items": {"type": "number"}}
+      }
+    }
+  }
+}

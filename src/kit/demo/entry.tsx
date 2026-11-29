@@ -21,6 +21,7 @@ import {KitMetroCompositions} from './MetroDemo';
 import {KitFlyCompositions} from './FlyDemo';
 import {KitFormatCompositions} from './FormatDemo';
 import {KitChartsCompositions} from './ChartsDemo';
+import {KitAudioSyncCompositions} from './AudioSyncDemo';
 import {KitLiquidCompositions} from './LiquidDemo';
 import {KitTypeCompositions} from './TypeDemo';
 
@@ -43,6 +44,7 @@ registerRoot(withKitFonts(() => (
     <KitFormatCompositions />
     <KitChartsCompositions />
     <KitLiquidCompositions />
+    <KitAudioSyncCompositions />
     <KitMapSceneRoot />
   </>
 )));

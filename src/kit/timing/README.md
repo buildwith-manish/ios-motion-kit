@@ -56,3 +56,7 @@ Run the parser and builder checks with:
 ```sh
 npx tsx scripts/kit-timing-audit.ts
 ```
+
+## Beats and Whisper cues
+
+`snapToBeat(t, grid, {strength, maxShift})` and `eventFrame(t, fps)` (beats.ts) are pure helpers; `wordsFromCues` / `beatGridFromCues` (cuesJson.ts) adapt a voiceover_sync_v2 `cues.json` for `TimingTimeline` and the beat grid. See docs/cues.md.

@@ -13,6 +13,7 @@ schema: `scripts/pipeline/video.config.schema.json`; unknown keys are errors). P
   "clipsDir": "public/voiceover/clips_wav",
   "clipNamePattern": "{n:03d}_{id}.wav",
   "wordsFile": "scripts/vo-words.json",
+  "cuesFile": "scripts/cues.json",
   "dataFile": "src/data.json",
   "fps": 30,
   "canvas": {"width": 1920, "height": 1080, "fps": 60},
@@ -48,7 +49,7 @@ before their section (`"card": false` for none); the cards are layout sections `
 |---|------|---------|--------|
 | 1 | Script | write `script`; `npm run kit:tts-prep` spells numbers/dollars/months out for a TTS voice (needs `num2words`) | `output.ttsDir` |
 | 2 | VO | record or generate clips into `clipsDir`; `npm run kit:vo-normalize` levels each to `normalize.vo.lufs` (ffmpeg) | clips |
-| 3 | Words | `npm run kit:vo-words` (needs `pocketsphinx`, ffmpeg) | `wordsFile` (optional, for word-cued beats) |
+| 3 | Words | `npm run kit:cues-check` + `npm run kit:cues-import` for Whisper `cuesFile` (docs/cues.md), else fallback `npm run kit:vo-words` (needs `pocketsphinx`, ffmpeg) | `wordsFile` (optional, for word-cued beats) |
 | 4 | Layout | `npm run kit:vo-layout` (`-- --check` reports only) | `output.manifest`, `output.layout` |
 | 5 | Envelope | `npm run kit:vo-envelope` (ducking curve 0..100 per frame) | `output.envelope` |
 | 6 | Scenes | build scenes from `vo-layout.json` (shot starts, `speechStart`, word times); `kit:pace-audit`, `kit:scene-stills`, `kit:contact-sheet` for review | stills, sheets |

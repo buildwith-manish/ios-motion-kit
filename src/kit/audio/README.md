@@ -117,3 +117,7 @@ dedupe applies per family + note (two different notes may start together), and p
 ## Determinism
 
 The generator is seeded; CI runs it twice into temp dirs and compares file hashes (`sfx-build` workflow, "Determinism" step).
+
+## SFX on events
+
+`eventCues(events, {fps, leadFrames = 2, rules, minSpacing = 0.12, snap})` (eventSfx.ts) maps cues.json event kinds `scene`/`land` to `whoosh-soft`/`impact-soft` with per-kind gain, starts each sound `leadFrames` before the hit (optionally beat-snapped), and drops sounds closer than `minSpacing` so they never stack. Pure and deterministic. Feed the result to `<CueTrack>`. See docs/cues.md.

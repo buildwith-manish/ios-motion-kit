@@ -6,3 +6,4 @@ export * from './mix';
 export * from './prng';
 export * from './CueTrack';
 export * from './MusicBed';
+export * from './eventSfx';
