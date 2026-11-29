@@ -49,7 +49,7 @@ Reusable, video-agnostic iOS-style motion kit for Remotion 4.0.250 / React 18.3.
 - `CHANGELOG.md`: per-tag summary and "Migrating a video repo" notes (add one section per new tag).
 - `docs/`: ci-reuse.md, pipeline.md, how-to-build-a-video.md, repo-rules.md, progress/ (task checklists), previews/ (small JPGs).
 - `tests/kit` unit tests, `tests/visual` baselines (480 px, in git).
-- `.github/workflows/`: `kit-main-ci.yml` (push gate), `kit-pr.yml`, `kit-qa.yml`, `reusable-{preview,render,shorts,qa}.yml` (called by video repos), `map-*.yml`, `sfx-*.yml`, `kit-data-release.yml`, `typecheck.yml`.
+- `.github/workflows/`: `kit-main-ci.yml` (push gate), `kit-pr.yml`, `kit-qa.yml`, `datastory-lint.yml` (report-only QA on Kit-DataStory-Demo), `reusable-{preview,render,shorts,qa}.yml` (called by video repos), `map-*.yml`, `sfx-*.yml`, `kit-data-release.yml`, `typecheck.yml`.
 
 ## Rules
 - Time is in seconds in every public API; frames only where a prop is explicitly `frame`.

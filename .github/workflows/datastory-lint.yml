@@ -1,0 +1,16 @@
+# Layout lint and QA reports for the data-story demos (report only). Runs on manual dispatch or when this file or the demo changes.
+name: datastory-lint
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/datastory-lint.yml', 'src/kit/scenes/dataStoryTemplates.tsx', 'src/kit/scenes/DataStoryDemo.tsx']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  qa:
+    uses: ./.github/workflows/reusable-qa.yml
+    with: { comps: 'Kit-DataStory-Demo,Kit-DataStory-Demo-Vertical', entry: src/kit/scenes/entry.tsx, kit_dir: '.', layout_fail: false, artifact: datastory-qa }
+    secrets:
+      KIT_TOKEN: ${{ secrets.GITHUB_TOKEN }}
