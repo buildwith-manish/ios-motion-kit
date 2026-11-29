@@ -10,7 +10,11 @@
     "src/kit/transitions/personality.ts",
     "src/kit/camera/moves.ts",
     "src/kit/scenes/CameraMoveLayer.tsx",
-    "src/kit/transitions/MotionDemo.tsx"
+    "src/kit/transitions/MotionDemo.tsx",
+    "src/kit/charts/more",
+    "src/kit/scenes/moreChartNode.tsx",
+    "src/kit/scenes/ChartMoreDemo.tsx",
+    "src/kit/charts/moreEntry.tsx"
   ],
   "allowHex": [
     "src/kit/styles/palettes.ts"

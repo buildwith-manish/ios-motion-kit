@@ -88,3 +88,32 @@ JSON (project, scene, or `props`; the project skin applies to every `chartHeadli
 Unknown names fail `kit:project-check`: `file: path: unknown skin "neon" (valid: glass, flat, outline, gradient, minimal)`.
 
 Semantic colours and redundant encoding: with a skin, `WaterfallMark` takes gain / loss fills from the style pack (`styleOf(theme).gainFill / lossFill`) and labels carry `▲` / `▼`. `patterns` gives each series a hatch (bars, sectors) or dash (lines, areas) and draws losses hatched, so a greyscale print still separates them. Demo: `Kit-ChartSkins-Demo[-Vertical]` (`src/kit/charts/entry.tsx`) shows line, area, bar, stacked, sector and waterfall in every skin.
+
+## More chart kinds (visual-flex P3)
+
+Ten extra kinds, all plain JSON inside a `chartHeadline` scene (`chart.kind`), so they get the scene's title, emphasis steps, labels, source line, `skin` and validation. Code: `src/kit/charts/more/` (pure geometry `moreGeometry.ts`, validators `validate.ts`, components `MoreCharts.tsx`). Demo: `Kit-ChartMore-Demo[-Vertical]` (`src/kit/scenes/ChartMoreDemo.tsx`, entry `src/kit/charts/moreEntry.tsx`).
+
+| kind | draws | emphasis id | notes |
+|---|---|---|---|
+| `lollipop` | stem + dot per item (existing `LollipopChart`) | label | `null` value leaves a gap; negatives hang below zero |
+| `dumbbell` | from -> to dots per row | label | change written as `▲ +450` / `▼ −60`; dashed line for losses with `patterns` |
+| `bump` | rank over time (rank 1 on top, recomputed per period from `values`) | series name | `null` breaks the line; 10+ series shrink the row pitch |
+| `treemap` | squarified area = value | label | cells <= 0 are dropped; labels sit on a scrim and are truncated to fit |
+| `calendar` | weeks as columns, Monday first | `YYYY-MM-DD` (index ranges follow `days` order) | one hue in `levels` steps (1-6); magnitude only; `null` = empty cell |
+| `gauge` | dial / ring / half dial | label | clamps and says `above max` / `below min`; optional `target` tick with `▲`/`▼` gap |
+| `flow` | one source split into parts (paycheck) | item label | value and share per part; parts <= 0 dropped |
+| `histogram` | equal-width bins of raw `values` | bin label `from–to` in `format` | `bins` or `range`; nulls ignored; edge labels thinned |
+| `bullet` | value bar, target tick, range bands | label | negative values hang left of zero; gap to target with arrow and sign |
+| `scatter` | named points, size optional | label | labels avoid each other and the dots; beyond `maxLabels` (24) only emphasised points are named |
+
+```json
+{"id": "flow", "type": "chartHeadline", "duration": 6, "skin": "flat",
+ "title": "Where a $4,200 paycheck goes",
+ "chart": {"kind": "flow", "source": "Paycheck", "format": "usd",
+   "items": [{"label": "Rent", "value": 1500}, {"label": "Tax", "value": 900}, {"label": "Savings", "value": 700}]},
+ "emphasis": {"steps": [{"at": 1.8, "focus": "Savings", "label": "1 in 6 dollars saved"}]}}
+```
+
+Rules shared by every kind: `format` is any `formatNumber` preset or spec; labels longer than their slot are cut with one rule (`truncateLabel`: keep n-1 characters, add an ellipsis) after measuring with the theme font; empty data, a single item, nulls and negatives never produce NaN; skins `glass` (default), `flat`, `outline`, `gradient`, `minimal` and `patterns` work on every kind; gain / loss always carry an arrow or sign; colours come from the theme and style pack only. Bad data fails with `Scene "id": chart.items[2].value: must be a finite number ...`; an unknown kind lists the valid kinds.
+
+Used as components: `<DumbbellChart>`, `<BumpChart>`, `<TreemapChart>`, `<CalendarHeatmap>`, `<GaugeChart>`, `<FlowChart>`, `<HistogramChart>`, `<BulletChart>`, `<LabeledScatter>` take `width`, `height`, `frame`, `start`, `emphasis`, `skin`, `patterns`. They draw their own axes and scales (they are not children of `<Chart>`).

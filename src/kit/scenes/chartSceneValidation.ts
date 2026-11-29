@@ -1,12 +1,15 @@
 /** Pure validation and id helpers for the chartHeadline scene. Called from layoutSceneSequence, so a bad scene fails before any frame renders. */
 import {sourceLine} from '../data/manifest';
 import type {EmphasisFocus} from '../charts/emphasis';
+import {isMoreChart} from '../charts/more/moreTypes';
+import {moreItemIds, validateMoreChart} from '../charts/more/validate';
 import type {ChartHeadlineChart, ChartHeadlineSceneData, SceneDefinition} from './types';
 
 const finite = (n: unknown): n is number => typeof n === 'number' && Number.isFinite(n);
 
 /** Ids of the chart's items, in order (bar / sector label, slope name, waterfall label, line x). */
 export const chartItemIds = (c: ChartHeadlineChart): string[] => {
+  if (isMoreChart(c)) return moreItemIds(c);
   switch (c.kind) {
     case 'bar':
     case 'sector': return c.data.map((d) => d.label);
@@ -60,6 +63,11 @@ const checkFocus = (scene: ChartHeadlineSceneData, what: string, f: EmphasisFocu
 const checkValues = (scene: ChartHeadlineSceneData): void => {
   const c = scene.chart;
   const id = scene.id;
+  if (isMoreChart(c)) {
+    const errs = validateMoreChart(`Scene "${id}"`, 'chart', c);
+    if (errs.length) throw new RangeError(errs.join('\n'));
+    return;
+  }
   const nums = (vals: readonly unknown[], what: string): void => {
     vals.forEach((v, i) => { if (!finite(v)) throw new RangeError(`Scene "${id}": ${what} ${i + 1} must be a finite number`); });
   };
@@ -103,7 +111,7 @@ const checkValues = (scene: ChartHeadlineSceneData): void => {
       return;
     }
     default:
-      throw new RangeError(`Scene "${id}": unknown chart kind "${String((c as {kind?: unknown}).kind)}" (use bar, line, slope, waterfall or sector)`);
+      throw new RangeError(`Scene "${id}": unknown chart kind "${String((c as {kind?: unknown}).kind)}" (valid: bar, line, slope, waterfall, sector, lollipop, dumbbell, bump, treemap, calendar, gauge, flow, histogram, bullet, scatter)`);
   }
 };
 
@@ -131,7 +139,7 @@ export const validateChartScene = (scene: SceneDefinition): void => {
       (Array.isArray(s.focus) ? (s.focus as readonly EmphasisFocus[]) : [s.focus as EmphasisFocus]).forEach((f) => checkFocus(scene, `emphasis step ${i + 1}`, f));
     });
   }
-  const pointwise = c.kind === 'bar' || c.kind === 'line';
+  const pointwise = c.kind === 'bar' || c.kind === 'line' || c.kind === 'lollipop';
   if ((scene.labels?.length || scene.compare?.length) && !pointwise) {
     throw new RangeError(`Scene "${id}": labels and compare markers are supported on bar and line charts, not "${c.kind}" (slope charts label both ends themselves; use emphasis steps with a label instead)`);
   }

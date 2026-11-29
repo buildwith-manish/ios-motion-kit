@@ -1,0 +1,4 @@
+### visual-flex-charts-v1: more chart kinds
+- `chartHeadline` scenes accept ten more `chart.kind` values: `lollipop`, `dumbbell`, `bump` (rank over time), `treemap`, `calendar` (heatmap), `gauge` (dial / ring / half), `flow` (one-level paycheck sankey), `histogram`, `bullet`, `scatter` (labeled, collision-free). Emphasis steps, labels, source line, `skin` (all five) and `patterns` work on each; gain / loss carry an arrow or sign.
+- New: `src/kit/charts/more/` (pure geometry + validators + components `DumbbellChart`, `BumpChart`, `TreemapChart`, `CalendarHeatmap`, `GaugeChart`, `FlowChart`, `HistogramChart`, `BulletChart`, `LabeledScatter`), `scenes/moreChartNode.tsx`, demo `Kit-ChartMore-Demo[-Vertical]`, tests `tests/kit/moreCharts.test.ts`. Validators report `Scene "id": chart.path: message`; an unknown kind lists the valid ones.
+- Migrating: none. Existing kinds (`bar`, `line`, `slope`, `waterfall`, `sector`) are unchanged.

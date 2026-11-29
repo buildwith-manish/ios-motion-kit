@@ -86,6 +86,10 @@ jobs:
             entry: src/kit/transitions/motionEntry.tsx
             comp: Kit-Motion-Number,Kit-Motion-Number-Vertical
             times: 0.3,2.4
+          - suite: chart-more
+            entry: src/kit/charts/moreEntry.tsx
+            comp: Kit-ChartMore-Demo,Kit-ChartMore-Demo-Vertical
+            times: 2.5,6.5,10.5,14.5,18.5,22.5,26.5,30.5,34.5,38.5
           - suite: chart-skins
             entry: src/kit/charts/entry.tsx
             comp: Kit-ChartSkins-Demo,Kit-ChartSkins-Demo-Vertical

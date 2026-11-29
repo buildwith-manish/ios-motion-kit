@@ -1,4 +1,5 @@
 import type {FormatPresetName, FormatSpec} from '../text/format';
+import type {MoreChart} from '../charts/more/moreTypes';
 import type {AtmospherePreset} from '../background';
 import type {ShortfallBarsData, TickerStep} from '../dataviz';
 import type {FinishLevel} from '../finish';
@@ -352,6 +353,7 @@ export interface FlyToCitySceneData extends SceneBase {
 
 /** What a chartHeadline scene draws. Ids for focus, labels and markers are the bar/sector `label`, slope `name`, waterfall `label`, or line x value (and series `name`). */
 export type ChartHeadlineChart =
+  | MoreChart
   | {kind: 'bar'; data: readonly {label: string; value: number}[]; format?: FormatPresetName | FormatSpec; orientation?: 'vertical' | 'horizontal'}
   | {kind: 'line'; x: readonly (string | number)[]; series: readonly {name: string; values: readonly (number | null)[]}[]; format?: FormatPresetName | FormatSpec}
   | {kind: 'slope'; items: readonly {name: string; from: number; to: number}[]; leftLabel: string; rightLabel: string; format?: FormatPresetName | FormatSpec}

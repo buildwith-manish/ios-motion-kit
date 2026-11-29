@@ -8,6 +8,8 @@ import {
   isChartSkin, validateChartSkin, type ChartEmphasis, type ChartSkin,
 } from '../charts';
 import {MapSourceLine} from '../map';
+import {isMoreChart} from '../charts/more/moreTypes';
+import {moreChartNode} from './moreChartNode';
 import {chartHeadlineLayout} from './chartHeadlineLayout';
 import {chartSceneSource, resolveChartItem} from './chartSceneValidation';
 import type {ChartHeadlineSceneData} from './types';
@@ -59,6 +61,8 @@ export const ChartHeadlineScene: React.FC<ChartHeadlineSceneProps> = ({frame, st
     );
   } else if (c.kind === 'slope') {
     chart = <SlopeChart items={c.items} leftLabel={c.leftLabel} rightLabel={c.rightLabel} format={c.format} {...common} />;
+  } else if (isMoreChart(c)) {
+    chart = moreChartNode(c, common);
   } else if (c.kind === 'waterfall') {
     chart = <Waterfall items={c.items} opening={c.opening} yFormat={c.format ?? 'int'} {...common} />;
   } else {

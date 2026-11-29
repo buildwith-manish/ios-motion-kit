@@ -83,3 +83,6 @@ Topic-agnostic: every label, value, unit and format comes from the scene data. D
 
 `transition` (a transition name, an options object, or `false`), `cameraMove` (`slowPush | parallaxDrift | rackFocus`, JSON `camera`) and `motionTier` (`normal | calm`) work on every scene type.
 Names are validated by `kit:project-check`. Details and the calm-tier rules: `src/kit/transitions/README.md`, `src/kit/camera/README.md`.
+
+### chartHeadline: more chart kinds
+`chart.kind` also accepts `lollipop`, `dumbbell`, `bump`, `treemap`, `calendar`, `gauge`, `flow`, `histogram`, `bullet` and `scatter` (details, JSON example and emphasis ids in `src/kit/charts/README.md`, section "More chart kinds"). Demo: `Kit-ChartMore-Demo[-Vertical]`.

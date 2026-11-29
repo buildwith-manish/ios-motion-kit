@@ -44,6 +44,7 @@ jobs:
           - { suite: layouts, entry: src/kit/layouts/entry.tsx, comp: 'Kit-Layout-Demo,Kit-Layout-Demo-Vertical,Kit-Layout-Demo-Square', times: '1.8,4.2,6.6,9,11.4,13.8,16.2,18.6,21,23.4,25.8' }
           - { suite: motion, entry: src/kit/transitions/motionEntry.tsx, comp: 'Kit-Motion-Demo,Kit-Motion-Demo-Vertical', times: '1.9,4.3,6.7,9.1,11.5,13.9' }
           - { suite: motion-number, entry: src/kit/transitions/motionEntry.tsx, comp: 'Kit-Motion-Number,Kit-Motion-Number-Vertical', times: '0.3,2.4' }
+          - { suite: chart-more, entry: src/kit/charts/moreEntry.tsx, comp: 'Kit-ChartMore-Demo,Kit-ChartMore-Demo-Vertical', times: '2.5,6.5,10.5,14.5,18.5,22.5,26.5,30.5,34.5,38.5' }
           - { suite: chart-skins, entry: src/kit/charts/entry.tsx, comp: 'Kit-ChartSkins-Demo,Kit-ChartSkins-Demo-Vertical', times: '2,4.5,7,9.5,12,14.5,17' }
           - { suite: typesystem, entry: src/kit/type/entry.tsx, comp: 'Kit-TypeSystem-Demo,Kit-TypeSystem-Demo-Vertical', times: '1.5,3.5,5.5,7.5,9.5' }
           - { suite: device, entry: src/kit/device/entry.tsx, comp: 'Kit-Device-Demo,Kit-Device-Demo-Vertical', times: '1.5,3.5,6.5,8.5' }
