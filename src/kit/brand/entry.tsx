@@ -7,7 +7,7 @@ import {assertChannelPack, channelTheme, type ChannelMode, type ChannelPack} fro
 import {Thumbnail, THUMB_CANVAS} from './Thumbnail';
 import sample from './sample.thumb.json';
 
-interface Props {channelPack: ChannelPack; thumbnail: {number: string; label: string; rank: number; mode?: ChannelMode}; mode?: ChannelMode}
+type Props = {channelPack: ChannelPack; thumbnail: {number: string; label: string; rank: number; mode?: ChannelMode}; mode?: ChannelMode};
 
 const Thumb: React.FC<Props> = ({channelPack, thumbnail, mode}) => {
   const pack = assertChannelPack(channelPack);
