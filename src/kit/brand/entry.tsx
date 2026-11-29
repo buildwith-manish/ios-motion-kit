@@ -21,7 +21,7 @@ const Thumb: React.FC<Props> = ({channelPack, thumbnail, mode}) => {
 
 registerRoot(withKitFonts(() => (
   <>
-    <Composition id="Kit-Thumb-Demo" component={Thumb} durationInFrames={1} {...THUMB_CANVAS} defaultProps={{...(sample as unknown as Props), mode: 'dark' as ChannelMode}} />
-    <Composition id="Kit-Thumb-Demo-Light" component={Thumb} durationInFrames={1} {...THUMB_CANVAS} defaultProps={{...(sample as unknown as Props), mode: 'light' as ChannelMode}} />
+    <Composition id="Kit-Thumb-Demo" component={Thumb} durationInFrames={30} {...THUMB_CANVAS} defaultProps={{...(sample as unknown as Props), mode: 'dark' as ChannelMode}} />
+    <Composition id="Kit-Thumb-Demo-Light" component={Thumb} durationInFrames={30} {...THUMB_CANVAS} defaultProps={{...(sample as unknown as Props), mode: 'light' as ChannelMode}} />
   </>
 )));
