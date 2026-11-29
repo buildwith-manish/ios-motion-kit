@@ -16,6 +16,12 @@ Newest first. One section per tag; features that were never tagged are listed un
 
 Adds `src/kit/device/` (DeviceFrame, LockScreen, WalletCard, NotificationBanner), scene type `device`, Kit-Device-Demo[-Vertical]. Additive; no migration needed. Video repos with an exhaustive `switch` over `scene.type` must handle `'device'`.
 
+## audio-sync-v1
+- `cues.json` (voiceover_sync_v2 / Whisper) support: `kit:cues-check` (sorted times, no negatives, unique ids, lines inside audio, status OK, land inside its line), `kit:cues-import` (writes `wordsFile` + `<wordsFile>.timed.json`), config key `cuesFile`; `vo_words.py` stays the fallback.
+- `snapToBeat`, `eventFrame`, `wordsFromCues`, `beatGridFromCues` (timing); `eventCues` maps `scene`/`land` events to SFX with a 2-frame lead, per-kind gain and minimum spacing (audio).
+- Kit-AudioSync-Demo (+Vertical) with a synthetic sample, QA suite `audiosync`.
+- Migrating: none (additive). Optional: add `cuesFile` to video.config.json, export cues.json, run `npm run kit:cues-check && npm run kit:cues-import && npm run kit:vo-layout`. See docs/cues.md.
+
 ## v0.2.0 (release)
 Everything below since v0.1.0, plus the one-command scene review. **Migrating:** checkout `v0.2.0`; read the notes of the sections below that you use. Breaking: see `kit-production-port-v1` and `export-quality-v1`; otherwise none.
 - New: `npm run kit:review -- --comp <id> [--times 1,3,5] [--portrait] [--loudness]` writes `dist/review/<comp>/` with stills, a contact sheet and `review.md` merging contrast, safe-area, motion audit, layout lint (and loudness). `reusable-preview.yml` gets an opt-in `review` input (default false) that uploads that folder. Contact sheet needs ffmpeg.
