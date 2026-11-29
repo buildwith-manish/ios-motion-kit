@@ -18,12 +18,12 @@ export const DATA_STORY_DEMO_SCENES: readonly SceneDefinition[] = [
 
 const DataStoryDemo: React.FC<{canvas: Canvas}> = ({canvas}) => {
   const frame = useCurrentFrame();
-  return <SceneSequence frame={frame} theme={createTheme('midnight', {canvas})} scenes={DATA_STORY_DEMO_SCENES} atmosphere="deep-ocean" finish="light" />;
+  return <SceneSequence frame={frame} theme={createTheme({canvas})} scenes={DATA_STORY_DEMO_SCENES} atmosphere="deep-ocean" finish="light" />;
 };
 
 export const KitDataStoryCompositions: React.FC = () => (
   <>
-    {([['Kit-DataStory-Demo', CANVAS.landscape30], ['Kit-DataStory-Demo-Vertical', CANVAS.portrait30]] as const).map(([id, canvas]) => (
+    {([['Kit-DataStory-Demo', CANVAS.landscape30], ['Kit-DataStory-Demo-Vertical', CANVAS.vertical30]] as const).map(([id, canvas]) => (
       <Composition key={id} id={id} component={DataStoryDemo} defaultProps={{canvas}} durationInFrames={sceneSequenceFrames(DATA_STORY_DEMO_SCENES, canvas.fps)} width={canvas.width} height={canvas.height} fps={canvas.fps} />
     ))}
   </>
