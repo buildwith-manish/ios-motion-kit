@@ -68,7 +68,7 @@ export const SectionTitleContent: React.FC<SectionTitleContentProps> = ({theme, 
   const fontSize = fitSceneTitle(title, safe.width, theme.type.title.size * u * 1.15, 34 * u);
   return (
     <>
-      {eyebrow && <div style={{...textStyle(theme, 'caption', {color: 'accent', weight: 'bold'}), letterSpacing: '0.12em', textTransform: 'uppercase'}}>{eyebrow}</div>}
+      {eyebrow && <div style={{...textStyle(theme, 'caption', {color: 'accent', weight: 'bold'}), fontSize: Math.max(Number(textStyle(theme, 'caption').fontSize), 28 * unit(theme)), letterSpacing: '0.12em', textTransform: 'uppercase'}}>{eyebrow}</div>}
       <div style={{...textStyle(theme, 'title', {weight: 'bold'}), fontSize, maxWidth: '100%', textAlign: align, lineHeight: 1.06}}>{title}</div>
       {body && <div style={{...textStyle(theme, 'body', {color: 'secondary'}), maxWidth: 1050 * u, textAlign: align, lineHeight: 1.45}}>{body}</div>}
     </>
