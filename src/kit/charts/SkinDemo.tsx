@@ -28,8 +28,7 @@ const Panel: React.FC<{name: string; w: number; h: number; theme: ReturnType<typ
   </div>
 );
 
-const BeatScene: React.FC<{beat: SkinBeat; canvas: Canvas}> = ({beat, canvas}) => {
-  const frame = useCurrentFrame();
+const BeatScene: React.FC<{beat: SkinBeat; canvas: Canvas; frame: number}> = ({beat, canvas, frame}) => {
   const theme = React.useMemo(() => themeFromPack(STYLE_PACKS.systemDark, 'dark', {}, canvas), [canvas]);
   const u = unit(theme);
   const portrait = canvas.height > canvas.width;
@@ -82,5 +81,5 @@ const BeatScene: React.FC<{beat: SkinBeat; canvas: Canvas}> = ({beat, canvas}) =
 export const SkinDemoScene: React.FC<{canvas: Canvas}> = ({canvas}) => {
   const frame = useCurrentFrame();
   const i = Math.min(SKIN_DEMO_BEATS.length - 1, Math.floor(frame / SKIN_DEMO_BEAT));
-  return <BeatScene key={i} beat={SKIN_DEMO_BEATS[i]} canvas={canvas} />;
+  return <BeatScene key={i} beat={SKIN_DEMO_BEATS[i]} canvas={canvas} frame={frame - i * SKIN_DEMO_BEAT} />;
 };
