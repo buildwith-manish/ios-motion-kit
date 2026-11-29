@@ -1,5 +1,7 @@
 /** Topic-agnostic data-story scenes. Everything shown comes from the scene data. */
 import React from 'react';
+import {RankChange} from '../charts/RankChange';
+import {StepChart} from '../charts/StepChart';
 import {StackedBar} from '../charts/StackedBar';
 import {StartEndWaterfall} from '../charts/Waterfall';
 import {Delta} from '../dataviz/Delta';
@@ -12,10 +14,10 @@ import {Glass} from '../glass';
 import {emphasize, enterStack, handoff, type ChoreoItem} from '../motion';
 import {radius, safeRect, space, textStyle, unit} from '../tokens';
 import {rgba} from '../tokens/color';
-import {Pill} from '../ui';
+import {ListGroup, Pill} from '../ui';
 import type {Theme} from '../tokens';
 import {choreoStyle, SceneLayout, SectionTitleContent, type SceneTemplateProps} from './templates';
-import type {BreakdownSceneData, LongRankingSceneData, ValueChangeSceneData, VersusSceneData, VersusSide, WaterfallSceneData} from './types';
+import type {BreakdownSceneData, LongRankingSceneData, MethodSceneData, RankChangeSceneData, RecapSceneData, StepChartSceneData, ValueChangeSceneData, VersusSceneData, VersusSide, WaterfallSceneData} from './types';
 
 type SceneProps<T> = SceneTemplateProps & {scene: T};
 
@@ -122,6 +124,66 @@ export const VersusScene: React.FC<SceneProps<VersusSceneData>> = ({frame, start
           <Pill frame={frame} start={incoming.start} theme={theme} compactWidth={portrait ? 800 : 440} label={<span style={{display: 'block', fontSize: font, whiteSpace: 'normal', textAlign: 'center'}}>{text}</span>} />
         </div>
         {card(scene.b, 'b', c[2])}
+      </div>
+    </SceneLayout>
+  );
+};
+
+const plotHeight = (theme: Theme): number => Math.min(560 * unit(theme), safeRect(theme, 'title').height * 0.55);
+
+export const RankChangeScene: React.FC<SceneProps<RankChangeSceneData>> = ({frame, start, theme, scene}) => (
+  <StoryFrame frame={frame} start={start} theme={theme} title={scene.title} choreo={scene.choreo}>
+    <RankChange frame={frame} start={start + 0.5} theme={theme} items={scene.items} stages={scene.stages} highlight={scene.highlight} width={innerWidth(theme)} height={plotHeight(theme)} />
+  </StoryFrame>
+);
+
+export const StepChartScene: React.FC<SceneProps<StepChartSceneData>> = ({frame, start, theme, scene}) => (
+  <StoryFrame frame={frame} start={start} theme={theme} title={scene.title} choreo={scene.choreo}>
+    <StepChart frame={frame} start={start + 0.5} theme={theme} tiers={scene.tiers} xMax={scene.xMax} xFormat={scene.xFormat} format={scene.format} width={innerWidth(theme)} height={plotHeight(theme)} />
+  </StoryFrame>
+);
+
+/** Top-N table as one glass list: the hero of a Shorts ending. */
+export const RecapScene: React.FC<SceneProps<RecapSceneData>> = ({frame, start, theme, scene}) => {
+  const time = frame / theme.canvas.fps;
+  const portrait = theme.canvas.height > theme.canvas.width;
+  const rows = scene.rows.slice(0, Math.max(1, Math.min(portrait ? 8 : 6, scene.top ?? 8)));
+  const spec = consistentFormat(rows.map((r) => r.value), scene.format ?? 'int');
+  const c: ChoreoItem[] = scene.choreo ? enterStack(1, {start: start + 0.05}) : [];
+  return (
+    <SceneLayout frame={frame} start={start} theme={theme} align="start">
+      <div data-kit-role="secondary" style={choreoStyle(c[0], time)}>
+        <SectionTitleContent theme={theme} title={scene.title} align="start" />
+      </div>
+      <div data-kit-role="hero">
+        <ListGroup frame={frame} start={start + 0.3} theme={theme} rowStagger={0.1} fontSize={Math.max(36, 36 * unit(theme))} rows={rows.map((r, i) => ({id: r.id, label: `${i + 1}.  ${r.label}`, value: formatNumber(r.value, spec)}))} />
+      </div>
+    </SceneLayout>
+  );
+};
+
+/** Methodology / source card, styled like DisclaimerCard. */
+export const MethodScene: React.FC<SceneProps<MethodSceneData>> = ({frame, start, theme, scene}) => {
+  const u = unit(theme);
+  const time = frame / theme.canvas.fps;
+  const [card] = enterStack(1, {start: start + 0.1});
+  const font = Math.max(36, 36 * u);
+  const small = {...textStyle(theme, 'caption', {color: 'secondary'}), fontSize: Math.max(28, 28 * u)};
+  return (
+    <SceneLayout frame={frame} start={start} theme={theme}>
+      <div style={{width: '100%', display: 'flex', justifyContent: 'center', ...choreoStyle(card, time)}}>
+        <Glass tier="card" theme={theme} kitRole="hero" style={{maxWidth: '100%', width: 1200 * u, boxSizing: 'border-box', padding: space(theme, 8), borderRadius: radius(theme, 'xl')}}>
+          <div style={{...small, fontWeight: theme.weights.bold, letterSpacing: 4 * u, textTransform: 'uppercase', marginBottom: space(theme, 4)}}>{scene.title}</div>
+          {scene.bullets.map((b) => (
+            <div key={b} style={{...textStyle(theme, 'body', {weight: 'bold'}), fontSize: font, lineHeight: 1.25, display: 'flex', gap: space(theme, 3), marginBottom: space(theme, 3)}}>
+              <span style={{color: theme.colors.accent}}>•</span>
+              <span>{b}</span>
+            </div>
+          ))}
+          {(scene.source || scene.asOf) && (
+            <div data-kit-role="footer" style={{...small, marginTop: space(theme, 5)}}>{[scene.source && `Source: ${scene.source}`, scene.asOf].filter(Boolean).join(' · ')}</div>
+          )}
+        </Glass>
       </div>
     </SceneLayout>
   );

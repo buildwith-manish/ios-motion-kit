@@ -22,6 +22,21 @@ export const DATA_STORY_DEMO_SCENES: readonly SceneDefinition[] = [
     a: {label: 'Option A', value: 1840, lines: ['Paid monthly']}, b: {label: 'Option B', value: 2210, lines: ['Paid yearly']},
   },
   {
+    id: 'ds-bump', type: 'rankChange', duration: 5, title: 'Who moved', highlight: 'b', stages: ['Before', 'Midway', 'Now'],
+    items: [{id: 'a', label: 'Alpha', ranks: [1, 2, 3]}, {id: 'b', label: 'Beta', ranks: [4, 3, 1]}, {id: 'c', label: 'Gamma', ranks: [2, 1, 2]}, {id: 'd', label: 'Delta', ranks: [3, 4, 4]}],
+  },
+  {
+    id: 'ds-steps', type: 'stepChart', duration: 5, title: 'Price by usage tier', xMax: 800, format: 'usd',
+    tiers: [{from: 0, value: 20}, {from: 200, value: 35}, {from: 400, value: 55}, {from: 600, value: 90}],
+  },
+  {
+    id: 'ds-recap', type: 'recap', duration: 5, title: 'Top five', format: 'usd',
+    rows: [1, 2, 3, 4, 5].map((n) => ({id: `t${n}`, label: `Entry ${n}`, value: 3000 - n * 210})),
+  },
+  {
+    id: 'ds-method', type: 'method', duration: 5, title: 'How we got these numbers', bullets: ['Sample figures for this demo', 'Rounded to whole units'], source: 'Demo data', asOf: 'As of 2026',
+  },
+  {
     id: 'ds-ranking', type: 'longRanking', duration: 5, title: 'Where each entry lands', highlight: 'r17', format: 'int',
     rows: Array.from({length: 30}, (_, i) => ({id: `r${i}`, label: `Entry ${i + 1}`, value: 3000 - i * 70})),
   },

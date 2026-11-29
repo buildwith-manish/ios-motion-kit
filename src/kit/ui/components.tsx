@@ -163,6 +163,8 @@ export interface ListRowData {
 
 export interface ListRowProps extends UIMotionProps {
   row: ListRowData;
+  /** Label and value size in px. Default: the theme's body size. */
+  fontSize?: number;
   divider?: boolean;
 }
 
@@ -172,8 +174,8 @@ export const ListRow: React.FC<ListRowProps> = ({row, divider = false, ...props}
   return (
     <div className={props.className} style={{...uiMotionStyle(motion), position: 'relative', display: 'flex', alignItems: 'center', gap: space(theme, 3), minHeight: 64 * u, padding: `${space(theme, 2)}px ${space(theme, 4)}px`, ...props.style}}>
       {row.icon && <IconTile name={row.icon} size={40 * u} iconSize={21 * u} fill="tinted" theme={theme} />}
-      <span style={{...textStyle(theme, 'body'), flex: 1, minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap'}}>{row.label}</span>
-      {row.value !== undefined && <span style={{...textStyle(theme, 'body', {color: 'secondary', weight: 'bold'}), whiteSpace: 'nowrap'}}>{row.value}</span>}
+      <span style={{...textStyle(theme, 'body'), ...(props.fontSize ? {fontSize: props.fontSize} : {}), flex: 1, minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap'}}>{row.label}</span>
+      {row.value !== undefined && <span style={{...textStyle(theme, 'body', {color: 'secondary', weight: 'bold'}), ...(props.fontSize ? {fontSize: props.fontSize} : {}), whiteSpace: 'nowrap'}}>{row.value}</span>}
       {divider && <span aria-hidden style={{position: 'absolute', left: 16 * u, right: 16 * u, bottom: 0, height: Math.max(1, u), background: rgba(theme.colors.text.primary, 0.12)}} />}
     </div>
   );
@@ -182,6 +184,8 @@ export const ListRow: React.FC<ListRowProps> = ({row, divider = false, ...props}
 export interface ListGroupProps extends UIMotionProps {
   rows: readonly ListRowData[];
   rowStagger?: number;
+  /** Row text size in px. Default: the theme's body size. */
+  fontSize?: number;
 }
 
 export const ListGroup: React.FC<ListGroupProps> = ({rows, rowStagger, ...props}) => {
@@ -192,7 +196,7 @@ export const ListGroup: React.FC<ListGroupProps> = ({rows, rowStagger, ...props}
       {rows.map((row, index) => {
         const start = props.start + index * stagger;
         if (props.end !== undefined && start >= props.end) return null;
-        return <ListRow key={row.id} row={row} frame={props.frame} start={start} end={props.end} response={props.response} theme={theme} divider={index < rows.length - 1} />;
+        return <ListRow key={row.id} row={row} frame={props.frame} start={start} end={props.end} response={props.response} theme={theme} divider={index < rows.length - 1} fontSize={props.fontSize} />;
       })}
     </Glass>
   );

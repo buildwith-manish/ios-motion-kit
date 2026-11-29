@@ -130,6 +130,45 @@ export interface VersusSceneData extends SceneBase {
   choreo?: boolean;
 }
 
+export interface RankChangeSceneData extends SceneBase {
+  type: 'rankChange';
+  title: string;
+  stages: readonly string[];
+  items: readonly {id: string; label: string; ranks: readonly number[]}[];
+  highlight?: string;
+  choreo?: boolean;
+}
+
+export interface StepChartSceneData extends SceneBase {
+  type: 'stepChart';
+  title: string;
+  tiers: readonly {from: number; value: number}[];
+  xMax: number;
+  xFormat?: FormatPresetName | FormatSpec;
+  format?: FormatPresetName | FormatSpec;
+  choreo?: boolean;
+}
+
+export interface RecapSceneData extends SceneBase {
+  type: 'recap';
+  title: string;
+  /** In rank order. */
+  rows: readonly {id: string; label: string; value: number}[];
+  /** Rows shown. Default and maximum 8. */
+  top?: number;
+  format?: FormatPresetName | FormatSpec;
+  choreo?: boolean;
+}
+
+export interface MethodSceneData extends SceneBase {
+  type: 'method';
+  title: string;
+  bullets: readonly string[];
+  source?: string;
+  /** Printed as given, e.g. "As of March 2026". */
+  asOf?: string;
+}
+
 export interface NeededVsEarnedSceneData extends SceneBase {
   type: 'neededVsEarned';
   title: string;
@@ -360,6 +399,10 @@ export type SceneDefinition =
   | BreakdownSceneData
   | ValueChangeSceneData
   | VersusSceneData
+  | RankChangeSceneData
+  | StepChartSceneData
+  | RecapSceneData
+  | MethodSceneData
   | NeededVsEarnedSceneData
   | TakeawaySceneData
   | EndCardSceneData

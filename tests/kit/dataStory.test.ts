@@ -4,6 +4,8 @@ import {consistentFormat} from '../../src/kit/text/consistentFormat';
 import {rankWindow} from '../../src/kit/dataviz/rankWindow';
 import {stackedShares} from '../../src/kit/charts/stackedParts';
 import {resolveVerdict} from '../../src/kit/dataviz/verdict';
+import {rankLineUpTo, rankPoints} from '../../src/kit/charts/rankPath';
+import {stepPath} from '../../src/kit/charts/stepPath';
 import {formatNumber} from '../../src/kit/text/format';
 
 const first = {id: 's', label: 'Start', value: 100};
@@ -89,5 +91,21 @@ describe('resolveVerdict', () => {
     expect(resolveVerdict(-10, -4)).toEqual({winner: 'b', margin: 6});
     expect(resolveVerdict(-10, -4, 'lower')).toEqual({winner: 'a', margin: 6});
     expect(() => resolveVerdict(NaN, 1)).toThrow(RangeError);
+  });
+});
+
+describe('rank and step paths', () => {
+  it('interpolates rank lines to the moving tip', () => {
+    const pts = rankPoints([1, 3], 3, 100, 200);
+    expect(rankLineUpTo(pts, 0)).toEqual([{x: 0, y: 0}]);
+    expect(rankLineUpTo(pts, 0.5).pop()).toEqual({x: 50, y: 100});
+    expect(rankLineUpTo(pts, 2).pop()).toEqual({x: 100, y: 200});
+    expect(rankLineUpTo([], 1)).toEqual([]);
+  });
+  it('builds flat tiers with vertical risers', () => {
+    const g = stepPath([{from: 0, value: 10}, {from: 50, value: 20}], 100, 200, 100);
+    expect(g.points).toEqual([{x: 0, y: 50}, {x: 100, y: 50}, {x: 100, y: 0}, {x: 200, y: 0}]);
+    expect(stepPath([], 1, 1, 1).d).toBe('');
+    expect(() => stepPath([{from: 5, value: 1}, {from: 5, value: 2}], 10, 1, 1)).toThrow(RangeError);
   });
 });

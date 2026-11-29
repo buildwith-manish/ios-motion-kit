@@ -19,7 +19,7 @@ import {
 import {ChoroplethScene, FlyToCityScene, RegionHighlightScene, TileGridScene} from './mapTemplates';
 import {ChartHeadlineScene} from './chartTemplates';
 import {DeviceScene} from './deviceTemplate';
-import {BreakdownScene, LongRankingScene, ValueChangeScene, VersusScene, WaterfallScene} from './dataStoryTemplates';
+import {BreakdownScene, LongRankingScene, MethodScene, RankChangeScene, RecapScene, StepChartScene, ValueChangeScene, VersusScene, WaterfallScene} from './dataStoryTemplates';
 import {ChapterCard} from '../production/ChapterCard';
 import {DisclaimerCard} from '../production/DisclaimerCard';
 import {layoutSceneSequence} from './sequence';
@@ -77,6 +77,14 @@ const SceneTemplate: React.FC<{frame: number; theme: Theme; placement: ScenePlac
       return <ValueChangeScene frame={frame} start={start} theme={theme} scene={scene} />;
     case 'versus':
       return <VersusScene frame={frame} start={start} theme={theme} scene={scene} />;
+    case 'rankChange':
+      return <RankChangeScene frame={frame} start={start} theme={theme} scene={scene} />;
+    case 'stepChart':
+      return <StepChartScene frame={frame} start={start} theme={theme} scene={scene} />;
+    case 'recap':
+      return <RecapScene frame={frame} start={start} theme={theme} scene={scene} />;
+    case 'method':
+      return <MethodScene frame={frame} start={start} theme={theme} scene={scene} />;
     case 'neededVsEarned':
       return <NeededVsEarned frame={frame} start={start} theme={theme} title={scene.title} data={scene.data} />;
     case 'takeaway':

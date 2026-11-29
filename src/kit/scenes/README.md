@@ -71,4 +71,8 @@ Topic-agnostic: every label, value, unit and format comes from the scene data. D
 | `breakdown` | `parts [{id,label,value}]`, `labelMode? percent|value`, `highlight?` | stacked bar + chip legend |
 | `valueChange` | `label`, `from`, `to`, `format?`, `deltaMode?`, `invert?` | one rolling hero number, delta chip, pulse on landing |
 | `versus` | `a`/`b` `{label,value,lines?}`, `better?`, `winsBy?`, `tieText?` | winner ringed, verdict pill; ties handled (`resolveVerdict`) |
+| `rankChange` | `stages`, `items [{id,label,ranks}]`, `highlight?` | bump chart |
+| `stepChart` | `tiers [{from,value}]`, `xMax`, `xFormat?`, `format?` | tiered / threshold values |
+| `recap` | `rows` (rank order), `top?`, `format?` | top-N glass list for endings (8 portrait, 6 landscape) |
+| `method` | `title`, `bullets`, `source?`, `asOf?` | methodology / source card |
 | `waterfall` | `startValue`, `steps [{id,label,delta}]`, `end?`, `format?`, `highlight?`, `choreo?` | gains positive, drops negative, end bar accent |

@@ -16,3 +16,7 @@ export {flowLayout, flowY, type WaterfallStepInput, type WaterfallPoint, type Fl
 export {StartEndWaterfall, type StartEndWaterfallProps} from './Waterfall';
 export {stackedShares, type StackedPart, type StackedShare} from './stackedParts';
 export {StackedBar, type StackedBarProps} from './StackedBar';
+export {rankPoints, rankLineUpTo, type RankItem, type XY} from './rankPath';
+export {stepPath, type Tier, type StepGeometry} from './stepPath';
+export {RankChange, type RankChangeProps} from './RankChange';
+export {StepChart, type StepChartProps} from './StepChart';
