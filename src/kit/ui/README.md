@@ -26,6 +26,11 @@ import {Button, ListGroup, Pill, Widget} from '../kit';
 | `<Widget>` | Label, number, optional sparkline and delta slot. | `frame`, `start`, `end` |
 | `<Sheet>` / `<Tooltip>` | Bottom-rising summary surface and anchored hint. | `frame`, `start`, `end` |
 | `uiMotionAt`, `uiSpringProgress` | Pure presence and spring progress helpers. | seconds, fps and frame |
+| `<MonogramTile>` | Glass tile, 1-3 letters, fill tone by stable hash of `id`, optional corner rank badge. No frame prop (static). | — |
+| `<StateBadge>` | `MonogramTile` pinned to a 2-letter US state abbreviation, optional value line. | — |
+
+`src/kit/ui/TilesDemo.tsx` / `tilesEntry.tsx` register `Kit-Tiles-Demo` (landscape) and `Kit-Tiles-Demo-Vertical`
+(1080x1920): cities, states and companies, same two components. Asset policy for any non-monogram graphic: `docs/assets.md`.
 
 `src/kit/ui/UiDemo.tsx` registers landscape, vertical and 30 fps dashboard compositions. Use
 `src/kit/ui/entry.tsx` with the QA scripts' `--entry` option to inspect them independently.

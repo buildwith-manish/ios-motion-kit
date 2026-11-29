@@ -41,7 +41,7 @@ Reusable, video-agnostic iOS-style motion kit for Remotion 4.0.250 / React 18.3.
 - `device`: DeviceFrame, LockScreen, WalletCard, NotificationBanner + pure geometry (`device/geometry.ts`); demo `src/kit/device/entry.tsx` (Kit-Device-Demo[-Vertical]); scene type `device`.
 - `morph`: shared-element morph (`sharedElement`, `MorphScene`, scene prop `morph {id,fromRect,toRect}` + `SceneSequence morphs`); demo `src/kit/morph/entry.tsx` (Kit-Morph-Demo).
 - `map/StateHeat` + `stateMap` scene: topic-agnostic US state tile heat map (extends `TILE_GRID_CELLS`); demo Kit-StateMap-Demo[-Vertical] in `scenes/SceneDemo.tsx`.
-- `ui`: Pill, Chip, Button, Toggle, ListGroup, Sheet, etc. `scenes`: JSON scene templates + SceneSequence (map scenes in `mapTemplates.tsx`; opt-in `depth` prop 'off'|'subtle'|'full' wraps layers in camera/DepthLayers, default 'off').
+- `ui`: Pill, Chip, Button, Toggle, ListGroup, Sheet, etc.; also `BrandTiles.tsx` (MonogramTile, StateBadge: trademark-free city/state/company markers, see docs/assets.md). `scenes`: JSON scene templates + SceneSequence (map scenes in `mapTemplates.tsx`; opt-in `depth` prop 'off'|'subtle'|'full' wraps layers in camera/DepthLayers, default 'off').
 - `tokens`: also has `elevation.ts` (`buildElevation`, theme.elevation e0..e4 shadow layers + glass tier; `elevationCss`/`elevationFilter` in `helpers.ts`).
 - `map`: map components (docs/kit-map-progress.md). `data`: data manifest helpers. `qa`: safe-area, contrast, motion, loudness checks.
 - `background`, `finish`, `icons`, `production`: exported from index.ts; see each folder. `demo`: demo compositions and entry.tsx.

@@ -49,6 +49,10 @@ jobs:
             entry: src/kit/ui/entry.tsx
             comp: Kit-Ui-Demo,Kit-Ui-Demo-Vertical,Kit-Ui-Demo-30fps
             times: 2,4.5,7.5,8.5
+          - suite: tiles
+            entry: src/kit/ui/tilesEntry.tsx
+            comp: Kit-Tiles-Demo,Kit-Tiles-Demo-Vertical
+            times: 1,3,5
           - suite: morph
             entry: src/kit/morph/entry.tsx
             comp: Kit-Morph-Demo
