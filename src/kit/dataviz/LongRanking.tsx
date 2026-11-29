@@ -41,10 +41,10 @@ export const LongRanking: React.FC<LongRankingProps> = ({frame, start = 0, theme
         const on = row.id === highlight;
         const p = Math.max(0, Math.min(1, enter[Math.max(0, Math.min(w.visible, i - initial))].progress(time)));
         return (
-          <div key={row.id} style={{position: 'absolute', left: 0, right: 0, top: (i - w.offset) * pitch, height: pitch, paddingBottom: space(theme, 2), boxSizing: 'border-box', opacity: p * (highlight && !on ? 0.5 : 1), transform: `translateY(${(1 - p) * 18}px)`}}>
+          <div key={row.id} style={{position: 'absolute', left: 0, right: 0, top: (i - w.offset) * pitch, height: pitch, paddingBottom: space(theme, 2), boxSizing: 'border-box', opacity: p, transform: `translateY(${(1 - p) * 18}px)`}}>
             <Glass tier="pill" theme={theme} radius={radius(theme, 'pill')} style={{width: '100%', height: '100%'}}>
-              <div style={{...textStyle(theme, 'body', {weight: 'bold', tabular: true}), fontSize: font, lineHeight: 1.1, height: '100%', display: 'flex', alignItems: 'center', gap: space(theme, 4), padding: `0 ${space(theme, 5)}px`, boxSizing: 'border-box', background: on ? rgba(theme.colors.accent, 0.28) : undefined}}>
-                <span style={{minWidth: font * 1.8, color: on ? theme.colors.text.primary : theme.colors.text.secondary}}>{i + 1}</span>
+              <div style={{...textStyle(theme, 'body', {weight: 'bold', tabular: true}), fontSize: font, color: highlight && !on ? theme.colors.text.secondary : theme.colors.text.primary, lineHeight: 1.1, height: '100%', display: 'flex', alignItems: 'center', gap: space(theme, 4), padding: `0 ${space(theme, 5)}px`, boxSizing: 'border-box', background: on ? rgba(theme.colors.accent, 0.28) : undefined}}>
+                <span style={{minWidth: font * 1.8}}>{i + 1}</span>
                 <span style={{flex: 1, minWidth: 0, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis'}}>{row.label}</span>
                 <span>{formatNumber(row.value, spec)}</span>
               </div>
