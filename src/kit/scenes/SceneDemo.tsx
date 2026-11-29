@@ -6,6 +6,7 @@ import {SceneSequence} from './SceneSequence';
 import {sceneSequenceFrames} from './sequence';
 import type {SceneDefinition} from './types';
 import {KitChartHeadlineCompositions} from './ChartHeadlineDemo';
+import {KitDataStoryCompositions} from './DataStoryDemo';
 
 export const SCENE_DEMO_SCENES: readonly SceneDefinition[] = [
   {
@@ -171,5 +172,6 @@ export const KitSceneCompositions: React.FC = () => (
     fps={CANVAS.landscape30.fps}
   />
   <KitChartHeadlineCompositions />
+  <KitDataStoryCompositions />
   </>
 );

@@ -19,6 +19,7 @@ import {
 import {ChoroplethScene, FlyToCityScene, RegionHighlightScene, TileGridScene} from './mapTemplates';
 import {ChartHeadlineScene} from './chartTemplates';
 import {DeviceScene} from './deviceTemplate';
+import {WaterfallScene} from './dataStoryTemplates';
 import {ChapterCard} from '../production/ChapterCard';
 import {DisclaimerCard} from '../production/DisclaimerCard';
 import {layoutSceneSequence} from './sequence';
@@ -66,6 +67,8 @@ const SceneTemplate: React.FC<{frame: number; theme: Theme; placement: ScenePlac
       return <Ranking frame={frame} start={start} theme={theme} title={scene.title} data={scene.data} highlight={scene.highlight} choreo={scene.choreo} />;
     case 'comparison':
       return <Comparison frame={frame} start={start} theme={theme} title={scene.title} left={scene.left} right={scene.right} format={scene.format} prefix={scene.prefix} suffix={scene.suffix} decimals={scene.decimals} />;
+    case 'waterfall':
+      return <WaterfallScene frame={frame} start={start} theme={theme} scene={scene} />;
     case 'neededVsEarned':
       return <NeededVsEarned frame={frame} start={start} theme={theme} title={scene.title} data={scene.data} />;
     case 'takeaway':

@@ -69,6 +69,18 @@ export interface ComparisonSceneData extends SceneBase {
   decimals?: number;
 }
 
+export interface WaterfallSceneData extends SceneBase {
+  type: 'waterfall';
+  title: string;
+  startValue: {id: string; label: string; value: number};
+  steps: readonly {id: string; label: string; delta: number}[];
+  end?: {id?: string; label: string};
+  format?: FormatPresetName | FormatSpec;
+  highlight?: string;
+  /** Opt-in choreography (title then chart). Default off. */
+  choreo?: boolean;
+}
+
 export interface NeededVsEarnedSceneData extends SceneBase {
   type: 'neededVsEarned';
   title: string;
@@ -294,6 +306,7 @@ export type SceneDefinition =
   | StatSceneData
   | RankingSceneData
   | ComparisonSceneData
+  | WaterfallSceneData
   | NeededVsEarnedSceneData
   | TakeawaySceneData
   | EndCardSceneData

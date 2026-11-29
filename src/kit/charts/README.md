@@ -59,3 +59,4 @@ Give `<Chart emphasis={...}>` (or `SectorMark`, `SlopeChart`, or one mark's own 
 | `<CompareMarker from to mode>` | Bracket or arrow between two items: `ratio` ("2.1x") or `diff` ("+$2,300", in the chart format). `compareText`, `bracketGeometry` are the pure parts. |
 
 Series-level marks (a line) have no index, so index and range focus do not dim lines; focus a line by series name. Marks without `emphasis` draw exactly as before.
+| `<StartEndWaterfall startValue steps end>` | Glass waterfall with labels >= 36 px and one shared number style; pure layout `flowLayout` (waterfallLayout.ts). |

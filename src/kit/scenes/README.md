@@ -61,3 +61,10 @@ Timings (`reveal`, `at`, `hold`) are seconds from the scene start.
 ```
 
 `chart.kind` is `bar`, `line`, `slope`, `waterfall` or `sector`; focus, labels and markers use the item ids (bar/sector `label`, slope `name`, waterfall `label`, line x value or series name). All times are seconds from the scene start; `reveal.start` (default 0.6) is when the chart begins. `labels` and `compare` work on bar and line charts. The title is the claim and is required; it shrinks to fit 2 lines (landscape) or 4 (portrait) inside the title-safe area. Validation runs in `layoutSceneSequence` with errors that name the scene and list the known ids. Demo: `Kit-ChartHeadline-Demo` (and `-Vertical`): a bar with a 2x marker, then a slope chart that hands focus city by city.
+
+## Data-story scenes
+Topic-agnostic: every label, value, unit and format comes from the scene data. Demo: `Kit-DataStory-Demo[-Vertical]` (`DataStoryDemo.tsx`).
+
+| type | data | notes |
+|---|---|---|
+| `waterfall` | `startValue`, `steps [{id,label,delta}]`, `end?`, `format?`, `highlight?`, `choreo?` | gains positive, drops negative, end bar accent |

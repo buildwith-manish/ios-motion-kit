@@ -12,3 +12,5 @@ export {Waterfall, WaterfallMark, Candlestick, CandleMark, LollipopChart, SlopeC
 export {focusMatches, emphasisFloor, emphasisTime, emphasisStepProgress, emphasisDimAt, emphasisFocusAt, emphasisOpacity, dimmedOpacity, activeStepAt, stepTargets, EMPHASIS_DIM_TO, type EmphasisFocus, type EmphasisStep, type EmphasisItem, type ChartEmphasis} from './emphasis';
 export {DirectLabel, directLabelLayout, type DirectLabelProps, type DirectLabelItem, type LabelBox, type PlacedLabel, type LabelSide} from './DirectLabel';
 export {CompareMarker, compareText, bracketGeometry, type CompareMarkerProps, type CompareEnd, type CompareMode, type BracketGeometry} from './CompareMarker';
+export {flowLayout, flowY, type WaterfallStepInput, type WaterfallPoint, type FlowBar, type FlowLayout} from './waterfallLayout';
+export {StartEndWaterfall, type StartEndWaterfallProps} from './Waterfall';

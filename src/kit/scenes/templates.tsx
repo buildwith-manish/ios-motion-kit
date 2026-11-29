@@ -12,7 +12,7 @@ import {PlatformTapDemo} from '../production/PlatformEndCard';
 import type {EndCardPlatform} from '../production/logic';
 
 /** Opt-in choreography: fade and rise 18px as the item's progress goes 0 -> 1. */
-const choreoStyle = (item: ChoreoItem | undefined, time: number): React.CSSProperties => {
+export const choreoStyle = (item: ChoreoItem | undefined, time: number): React.CSSProperties => {
   if (!item) return {};
   const p = Math.max(0, Math.min(1, item.progress(time)));
   return {opacity: p, transform: `translateY(${(1 - p) * 18}px)`};
@@ -30,7 +30,7 @@ interface SceneLayoutProps extends SceneTemplateProps {
   style?: React.CSSProperties;
 }
 
-const SceneLayout: React.FC<SceneLayoutProps> = ({frame: _frame, start: _start, theme, children, align = 'center', style}) => {
+export const SceneLayout: React.FC<SceneLayoutProps> = ({frame: _frame, start: _start, theme, children, align = 'center', style}) => {
   const safe = safeRect(theme, 'title');
   return (
     <div style={{position: 'absolute', left: safe.left, top: safe.top, width: safe.width, height: safe.height, boxSizing: 'border-box', display: 'flex', flexDirection: 'column', justifyContent: 'center', alignItems: align === 'center' ? 'center' : 'stretch', gap: space(theme, 6), color: theme.colors.text.primary, ...style}}>
@@ -62,7 +62,7 @@ interface SectionTitleContentProps {
   align?: 'center' | 'start';
 }
 
-const SectionTitleContent: React.FC<SectionTitleContentProps> = ({theme, title, eyebrow, body, align = 'center'}) => {
+export const SectionTitleContent: React.FC<SectionTitleContentProps> = ({theme, title, eyebrow, body, align = 'center'}) => {
   const safe = safeRect(theme, 'title');
   const u = unit(theme);
   const fontSize = fitSceneTitle(title, safe.width, theme.type.title.size * u * 1.15, 34 * u);

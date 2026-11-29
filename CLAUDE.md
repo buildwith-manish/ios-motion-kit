@@ -43,6 +43,7 @@ Reusable, video-agnostic iOS-style motion kit for Remotion 4.0.250 / React 18.3.
 - `tokens`: also has `elevation.ts` (`buildElevation`, theme.elevation e0..e4 shadow layers + glass tier; `elevationCss`/`elevationFilter` in `helpers.ts`).
 - `map`: map components (docs/kit-map-progress.md). `data`: data manifest helpers. `qa`: safe-area, contrast, motion, loudness checks.
 - `background`, `finish`, `icons`, `production`: exported from index.ts; see each folder. `demo`: demo compositions and entry.tsx.
+- Data-story blocks: `charts` + `scenes/dataStoryTemplates.tsx`; demo `scenes/DataStoryDemo.tsx` (Kit-DataStory-Demo[-Vertical]).
 - `scripts/`: `kit-*.mjs` / `kit_*.mjs` stills, audits, QA, data; `map_*` map bake/verify; `sfx_*`; `new-video.mjs`. `scripts/pipeline/`: 8-step pipeline tools + `video.config.schema.json`, `config.defaults.json`.
 - `templates/video/`: scaffold copied by new-video.mjs (all files; placeholders __NAME__ __SLUG__ __COMP__ __KIT_TAG__ __KIT_URL__).
 - `CHANGELOG.md`: per-tag summary and "Migrating a video repo" notes (add one section per new tag).
