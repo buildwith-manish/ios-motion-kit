@@ -1,7 +1,7 @@
 /** Kit-ChartSkins-Demo[-Vertical]: the same six charts (line, area, bar, stacked, sector, waterfall) in every skin; only the mark drawing changes. 75 frames per beat at 30 fps. */
 import React from 'react';
 import {AbsoluteFill, useCurrentFrame} from 'remotion';
-import {textStyle, ThemeProvider, unit, type Canvas} from '../tokens';
+import {safeRect, textStyle, ThemeProvider, unit, type Canvas} from '../tokens';
 import {themeFromPack, STYLE_PACKS} from '../styles';
 import {Chart} from './Chart';
 import {AreaMark, BarMark, LineMark} from './marks';
@@ -36,8 +36,10 @@ const BeatScene: React.FC<{beat: SkinBeat; canvas: Canvas}> = ({beat, canvas}) =
   const cols = portrait ? 2 : 3;
   const rows = portrait ? 3 : 2;
   const gap = 40 * u;
-  const areaW = canvas.width * 0.88;
-  const areaH = canvas.height * (portrait ? 0.7 : 0.66);
+  const safe = safeRect(theme, 'title');
+  const titleH = 96 * u;
+  const areaW = safe.width * 0.98;
+  const areaH = safe.height - titleH - 36 * u;
   const w = (areaW - gap * (cols - 1)) / cols;
   const h = (areaH - gap * (rows - 1)) / rows;
   const cw = Math.floor(w);
@@ -46,8 +48,9 @@ const BeatScene: React.FC<{beat: SkinBeat; canvas: Canvas}> = ({beat, canvas}) =
   const sector = Math.min(cw, ch);
   return (
     <ThemeProvider theme={theme}>
-      <AbsoluteFill style={{background: `linear-gradient(180deg, ${theme.colors.background.base}, ${theme.colors.background.deep})`, alignItems: 'center', justifyContent: 'center', gap: 36 * u, flexDirection: 'column'}}>
-        <div style={textStyle(theme, 'title', {color: 'primary'})}>{beat.title}</div>
+      <AbsoluteFill style={{background: `linear-gradient(180deg, ${theme.colors.background.base}, ${theme.colors.background.deep})`}}>
+        <div style={{position: 'absolute', left: safe.left, top: safe.top, width: safe.width, height: safe.height, display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 36 * u}}>
+        <div style={{...textStyle(theme, 'title', {color: 'primary'}), height: titleH, whiteSpace: 'nowrap', overflow: 'hidden', fontSize: Math.min(textStyle(theme, 'title').fontSize as number, titleH * 0.8)}}>{beat.title}</div>
         <div style={{width: areaW, display: 'grid', gridTemplateColumns: `repeat(${cols}, ${w}px)`, gridAutoRows: `${h}px`, gap}}>
           <Panel name="Line" w={w} h={h} theme={theme}>
             <Chart x={QUARTERS} series={[{name: 'A', values: [4, 6, 5, 8]}, {name: 'B', values: [3, 4, 6, 5]}]} {...common}><LineMark /></Chart>
@@ -69,6 +72,7 @@ const BeatScene: React.FC<{beat: SkinBeat; canvas: Canvas}> = ({beat, canvas}) =
           <Panel name="Waterfall" w={w} h={h} theme={theme}>
             <Waterfall items={STEPS} {...common} />
           </Panel>
+        </div>
         </div>
       </AbsoluteFill>
     </ThemeProvider>
