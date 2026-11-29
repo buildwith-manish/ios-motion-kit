@@ -1,4 +1,4 @@
-import {bindDatasetId, resolveBind} from './bind';
+import {bindDatasetId, bindDatasetIds, resolveBind} from './bind';
 import {EPISODE_PRESETS} from './presets';
 import {EPISODE_REQUIRED_FIELDS, EPISODE_SCENE_TYPES} from './sceneTypes';
 import {EPISODE_FORMATS, EPISODE_LOOKS, type EpisodeContext, type EpisodeIssue} from './types';
@@ -84,7 +84,7 @@ export const checkEpisode = (project: unknown, ctx: EpisodeContext): EpisodeIssu
         const bp = `${p}.bind.${field}`;
         if (typeof path !== 'string' || !path) { add(bp, 'bind path must be a string like "rent.rows.0.value"'); continue; }
         if (UNKNOWN.test(path)) continue;
-        if (!knownId(bindDatasetId(path), bp)) continue;
+        if (!bindDatasetIds(path).every((id) => knownId(id, bp))) continue;
         if (ctx.datasets) { const r = resolveBind(path, ctx.datasets); if (!r.ok) add(bp, r.error); }
       }
     }

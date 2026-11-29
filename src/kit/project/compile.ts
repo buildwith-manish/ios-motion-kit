@@ -1,6 +1,6 @@
 import {sourceLine} from '../data/manifest';
 import type {SceneDefinition} from '../scenes/types';
-import {bindDatasetId, resolveBind} from './bind';
+import {bindDatasetIds, resolveBind} from './bind';
 import {EPISODE_CANVAS, EPISODE_LOOK_PRESETS, EPISODE_PRESETS, EpisodePresetError} from './presets';
 import {EPISODE_NUMERIC_FIELDS, EPISODE_REQUIRED_FIELDS, EPISODE_SOURCE_SLOT_TYPES} from './sceneTypes';
 import {checkEpisode} from './validate';
@@ -63,7 +63,7 @@ export const compileEpisode = (project: unknown, ctx: EpisodeContext): CompiledE
       if (!r.ok) { fail(`${path}.bind.${field}`, r.error); continue; }
       if (EPISODE_NUMERIC_FIELDS.includes(field) && (typeof r.value !== 'number' || !Number.isFinite(r.value))) fail(`${path}.bind.${field}`, `"${bp}" must be a finite number`);
       bound[field] = clone(r.value);
-      used.push(bindDatasetId(bp));
+      used.push(...bindDatasetIds(bp));
     }
     const scene = {id: s.id, type: s.type, duration: s.duration, ...clone(s.props ?? {}), ...bound} as Record<string, unknown>;
     for (const f of EPISODE_REQUIRED_FIELDS[String(s.type)] ?? []) if (scene[f] === undefined) fail(`${path}.props.${f}`, `scene "${s.id}" (${String(s.type)}) is missing "${f}"`);

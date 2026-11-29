@@ -20,6 +20,7 @@ jobs:
       - run: pip install numpy
       - run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
       - run: npm run test:unit
+      - run: node scripts/kit_figures_check.mjs --root src/kit/project/sample
   heavy:
     name: QA (${{ matrix.suite }})
     if: github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[qa]')
