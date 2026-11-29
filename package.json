@@ -41,7 +41,8 @@
     "kit:scene-stills": "node scripts/pipeline/scene_stills.mjs",
     "kit:dump-cues": "node scripts/pipeline/dump_cues.mjs",
     "kit:project-check": "node scripts/kit_project_check.mjs",
-    "kit:episode": "node scripts/kit_episode.mjs"
+    "kit:episode": "node scripts/kit_episode.mjs",
+    "kit:thumb": "node scripts/kit_thumb.mjs"
   },
   "dependencies": {
     "@fontsource/inter": "5.3.0",

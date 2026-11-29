@@ -23,3 +23,4 @@ export * from './map';
 export * from './charts';
 export * from './data/manifest';
 export * from './production';
+export * from './brand';

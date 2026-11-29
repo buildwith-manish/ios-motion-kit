@@ -1,0 +1,13 @@
+{
+  "channelPack": {
+    "id": "pay-ranked",
+    "name": "Pay Ranked",
+    "monogram": "PR",
+    "palette": {"accent": "#3DF0A8", "accentLight": "#00734A"},
+    "look": "payRanked",
+    "fonts": {"display": "Inter", "body": "Inter"},
+    "stings": {"intro": {"family": "brand-chime", "variant": 0, "gain": 0.8}, "outro": {"family": "chime-success", "variant": 0, "gain": 0.7}},
+    "lockup": {"layout": "tile-left", "tagline": "Ranked by the data"}
+  },
+  "thumbnail": {"number": "$4,820", "label": "Top monthly pay by state", "rank": 1, "mode": "dark"}
+}

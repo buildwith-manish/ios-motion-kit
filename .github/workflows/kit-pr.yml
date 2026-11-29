@@ -58,6 +58,10 @@ jobs:
             entry: src/kit/morph/entry.tsx
             comp: Kit-Morph-Demo
             times: 1.5,3.4,3.7,4.5,7
+          - suite: brand
+            entry: src/kit/brand/entry.tsx
+            comp: Kit-Thumb-Demo,Kit-Thumb-Demo-Light
+            times: '0'
           - suite: kinetic
             entry: src/kit/text/kineticEntry.tsx
             comp: Kit-Kinetic-Demo,Kit-Kinetic-Demo-Vertical

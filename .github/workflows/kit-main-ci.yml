@@ -49,6 +49,7 @@ jobs:
           - { suite: audiosync, entry: src/kit/demo/entry.tsx, comp: 'Kit-AudioSync-Demo,Kit-AudioSync-Demo-Vertical', times: '0.7,1.6,3.2,4.1,5.7,6.6' }
           - { suite: motion-blur, entry: src/kit/demo/blurEntry.tsx, comp: Kit-MotionBlur-Demo, times: '1.8,3.5' }
           - { suite: statemap, entry: src/kit/scenes/entry.tsx, comp: 'Kit-StateMap-Demo,Kit-StateMap-Demo-Vertical', times: '3.5,6' }
+          - { suite: brand, entry: src/kit/brand/entry.tsx, comp: 'Kit-Thumb-Demo,Kit-Thumb-Demo-Light', times: '0' }
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -195,6 +196,31 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with: { name: 'look-${{ matrix.shape }}', path: 'out/look/${{ matrix.shape }}', retention-days: 7, if-no-files-found: ignore }
+  thumb:
+    name: Channel thumbnail (kit:thumb)
+    if: github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[qa]')
+    needs: fast
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      KIT_NO_DOWNLOAD: '1'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 20, cache: npm }
+      - run: npm ci
+      - uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cache/remotion
+            ~/.cache/ms-playwright
+            /tmp/chromium
+          key: ${{ runner.os }}-kit-chromium-123.0.1-${{ hashFiles('package-lock.json') }}
+      - run: command -v ffmpeg || (sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg)
+      - run: npm run kit:thumb -- --project src/kit/brand/sample.thumb.json --out out/thumb
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: thumb, path: out/thumb, retention-days: 7, if-no-files-found: ignore }
   review-pack:
     name: Review pack (kit:review on Kit-Liquid-Demo)
     if: github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[qa]')

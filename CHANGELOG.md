@@ -3,6 +3,10 @@
 Newest first. One section per tag; features that were never tagged are listed under their commit range. "Migrating" = what a video repo that uses this kit as a submodule must do. Bump the kit in a video repo with:
 `git -C kit fetch --tags && git -C kit checkout <tag> && git add kit && git commit -m "kit <tag>"` (then `npm ci --prefix kit` if kit/package-lock.json changed).
 
+## channelpack-v1
+
+Adds `src/kit/brand/`: `ChannelPack` (palette, look preset, fonts from docs/fonts.md, intro/outro stings, monogram lockup), `validateChannelPack`, `channelTheme(pack, mode)`, `Thumbnail` (1280x720) and `ChannelLockup`; `npm run kit:thumb -- --project <file>` (CI). Migrating: none (additive).
+
 ## episode-compiler-v1
 
 Adds `src/kit/project/` (`video.project.json` schema, `checkEpisode`, `compileEpisode`, presets `countdown-short` / `before-after` / `top-10-recap`), `npm run kit:project-check`, `npm run kit:episode -- new|build`, `Kit-Episode-Demo`. The video template's Root now compiles `video.project.json` (replaces `data/scenes.json`); existing video repos are unaffected until they update the submodule and Root.
