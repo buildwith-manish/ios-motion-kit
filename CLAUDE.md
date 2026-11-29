@@ -35,7 +35,7 @@ Reusable, video-agnostic iOS-style motion kit for Remotion 4.0.250 / React 18.3.
 ## Directory map
 - `src/kit/index.ts`: re-exports every module below.
 - `motion`: iOS springs and easings; `choreo.ts` choreography presets + velocity-keeping springs. `tokens`: themes (midnight/light/mono), canvases, contrast engine. `glass`: `Glass` primitive (tiers card/pill/chip/sheet + opt-in `liquid`, `glass/liquid.ts`).
-- `text`: RevealText, Emphasis, NumberText, Caption. `dataviz`: SpringBar, Ring, Ticker, LineDraw, Delta, Callout. `charts`: scales, marks, Chart.
+- `text`: RevealText, Emphasis, NumberText, Caption, LineMaskReveal, NumberToWord, EmphasisScale (demo `src/kit/text/kineticEntry.tsx`, Kit-Kinetic-Demo). `dataviz`: SpringBar, Ring, Ticker, LineDraw, Delta, Callout. `charts`: scales, marks, Chart.
 - `transitions`: TransitionScene. `camera`: CameraRig, Tilt3D, DepthLayers, RackFocus. `timing`: word-timing parsers and timeline builder.
 - `audio`: cues, CueTrack, MusicBed, ducking; `families.ts` lists SFX families, `sfx-manifest.json` is generated.
 - `device`: DeviceFrame, LockScreen, WalletCard, NotificationBanner + pure geometry (`device/geometry.ts`); demo `src/kit/device/entry.tsx` (Kit-Device-Demo[-Vertical]); scene type `device`.

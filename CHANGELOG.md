@@ -81,3 +81,6 @@ Additive. `kit/morph`: `sharedElement`, `MorphScene`, `resolveMorphLink`, `morph
 
 ## motion-blur-v1
 - `blurFromVelocity` (motion), Kit-MotionBlur-Demo, `kit_blur_perf.mjs`. `motionBlur` on TransitionScene/CameraRig already existed (default off); additive, no migration.
+
+## kinetic-type-v1
+Additive. `text`: `LineMaskReveal` (wraps RevealText lines+mask), `NumberToWord`, `EmphasisScale`, pure `kineticMath.ts`. Demo Kit-Kinetic-Demo[-Vertical]. No migration needed.

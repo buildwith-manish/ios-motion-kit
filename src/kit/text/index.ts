@@ -12,3 +12,7 @@ export * from './captionPages';
 export * from './Caption';
 export * from './format';
 export * from './consistentFormat';
+export * from './kineticMath';
+export * from './LineMaskReveal';
+export * from './NumberToWord';
+export * from './EmphasisScale';
