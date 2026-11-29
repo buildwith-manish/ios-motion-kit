@@ -26,6 +26,7 @@ jobs:
       - run: npm run test:unit
       - run: node scripts/kit_no_device_chrome.mjs
       - run: node scripts/kit_contrast_tokens.mjs
+      - run: node scripts/kit_project_check.mjs --root src/kit/project/sample --strict
       - run: node scripts/kit_size_guard.mjs
 
   qa:
@@ -61,6 +62,10 @@ jobs:
             entry: src/kit/text/kineticEntry.tsx
             comp: Kit-Kinetic-Demo,Kit-Kinetic-Demo-Vertical
             times: 1,2.8,3.6,5,6
+          - suite: episode
+            entry: src/kit/project/entry.tsx
+            comp: Kit-Episode-Demo
+            times: 1.5,6,12,18,24,30,36
           - suite: device
             entry: src/kit/device/entry.tsx
             comp: Kit-Device-Demo,Kit-Device-Demo-Vertical

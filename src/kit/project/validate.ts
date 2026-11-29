@@ -1,0 +1,106 @@
+import {bindDatasetId, resolveBind} from './bind';
+import {EPISODE_PRESETS} from './presets';
+import {EPISODE_SCENE_TYPES} from './sceneTypes';
+import {EPISODE_FORMATS, EPISODE_LOOKS, type EpisodeContext, type EpisodeIssue} from './types';
+
+const UNKNOWN = /\bUNKNOWN\b/;
+const isObj = (v: unknown): v is Record<string, unknown> => v !== null && typeof v === 'object' && !Array.isArray(v);
+const strArray = (v: unknown): v is string[] => Array.isArray(v) && v.every((x) => typeof x === 'string');
+
+/** Validates a parsed `video.project.json`. Pure; every issue names the file and the JSON path. Empty result = valid. */
+export const checkEpisode = (project: unknown, ctx: EpisodeContext): EpisodeIssue[] => {
+  const issues: EpisodeIssue[] = [];
+  const add = (path: string, message: string, level: EpisodeIssue['level'] = 'error'): void => void issues.push({file: ctx.file, path, message, level});
+  const ids = new Set(ctx.manifest.datasets.map((d) => d.id));
+  const knownId = (id: string, path: string): boolean => {
+    if (ids.has(id)) return true;
+    add(path, `dataset id "${id}" is not in data.manifest.json (known: ${[...ids].join(', ') || 'none'})`);
+    return false;
+  };
+  /** UNKNOWN placeholders anywhere in a value become `todo` issues. */
+  const walk = (v: unknown, path: string): void => {
+    if (typeof v === 'string') { if (UNKNOWN.test(v)) add(path, 'placeholder UNKNOWN: fill it in', 'todo'); }
+    else if (Array.isArray(v)) v.forEach((x, i) => walk(x, `${path}[${i}]`));
+    else if (isObj(v)) for (const [k, x] of Object.entries(v)) walk(x, `${path}.${k}`);
+  };
+
+  if (!isObj(project)) { add('$', 'project must be a JSON object'); return issues; }
+  if (project.version !== 1) add('version', 'version must be 1');
+  if (typeof project.name !== 'string' || !project.name.trim()) add('name', 'name must be a non-empty string');
+  if (!EPISODE_FORMATS.includes(project.format as never)) add('format', `format must be one of ${EPISODE_FORMATS.join(', ')}`);
+  if (!EPISODE_LOOKS.includes(project.look as never)) add('look', `look must be one of ${EPISODE_LOOKS.join(', ')}`);
+  if (project.script !== undefined && typeof project.script !== 'string') add('script', 'script must be a file path string');
+  if (project.autoSources !== undefined && typeof project.autoSources !== 'boolean') add('autoSources', 'autoSources must be true or false');
+  if (project.datasets !== undefined) {
+    if (!strArray(project.datasets)) add('datasets', 'datasets must be an array of dataset ids');
+    else project.datasets.forEach((id, i) => { if (!UNKNOWN.test(id)) knownId(id, `datasets[${i}]`); });
+  }
+  walk(project.datasets, 'datasets');
+
+  if (!Array.isArray(project.scenes) || project.scenes.length === 0) { add('scenes', 'scenes must be a non-empty array'); return issues; }
+  const seen = new Set<string>();
+  const claimed = new Map<string, string>();
+  const lineIds = ctx.scriptLineIds ? new Set(ctx.scriptLineIds) : undefined;
+  project.scenes.forEach((raw, i) => {
+    const p = `scenes[${i}]`;
+    if (!isObj(raw)) { add(p, 'scene must be an object'); return; }
+    if (typeof raw.id !== 'string' || !raw.id.trim()) add(`${p}.id`, 'id must be a non-empty string');
+    else if (seen.has(raw.id)) add(`${p}.id`, `duplicate scene id "${raw.id}"`);
+    else seen.add(raw.id);
+    const hasType = raw.type !== undefined;
+    const hasPreset = raw.preset !== undefined;
+    if (hasType === hasPreset) add(p, 'a scene needs exactly one of "type" and "preset"');
+    if (hasType) {
+      if (typeof raw.type !== 'string' || !(EPISODE_SCENE_TYPES as readonly string[]).includes(raw.type)) add(`${p}.type`, `unknown scene type "${String(raw.type)}" (known: ${EPISODE_SCENE_TYPES.join(', ')})`);
+      if (typeof raw.duration !== 'number' || !Number.isFinite(raw.duration) || raw.duration <= 0) add(`${p}.duration`, 'duration must be a positive number of seconds');
+    }
+    if (hasPreset) {
+      const preset = typeof raw.preset === 'string' ? EPISODE_PRESETS[raw.preset] : undefined;
+      if (!preset) add(`${p}.preset`, `unknown preset "${String(raw.preset)}" (known: ${Object.keys(EPISODE_PRESETS).join(', ')})`);
+      else {
+        const params = isObj(raw.params) ? raw.params : {};
+        if (raw.params !== undefined && !isObj(raw.params)) add(`${p}.params`, 'params must be an object');
+        for (const key of preset.required) if (params[key] === undefined) add(`${p}.params.${key}`, `preset "${String(raw.preset)}" needs "${key}"`);
+        let idsOk = true;
+        for (const [k, v] of Object.entries(params)) {
+          if (typeof v === 'string' && /^[\w-]+\./.test(v) && !UNKNOWN.test(v) && !['title', 'label', 'closing'].includes(k) && !knownId(bindDatasetId(v), `${p}.params.${k}`)) idsOk = false;
+        }
+        if (ctx.datasets && idsOk && preset.required.every((key) => params[key] !== undefined) && !UNKNOWN.test(JSON.stringify(params))) {
+          try { preset.expand({id: String(raw.id), preset: String(raw.preset), params}, ctx.datasets); } catch (e) {
+            if (e instanceof Error && 'param' in e) add(`${p}.params.${String((e as {param: string}).param)}`, e.message);
+            else throw e;
+          }
+        }
+      }
+    }
+    if (raw.props !== undefined && !isObj(raw.props)) add(`${p}.props`, 'props must be an object');
+    if (raw.bind !== undefined) {
+      if (!isObj(raw.bind)) add(`${p}.bind`, 'bind must be an object of field -> "datasetId.path"');
+      else for (const [field, path] of Object.entries(raw.bind)) {
+        const bp = `${p}.bind.${field}`;
+        if (typeof path !== 'string' || !path) { add(bp, 'bind path must be a string like "rent.rows.0.value"'); continue; }
+        if (UNKNOWN.test(path)) continue;
+        if (!knownId(bindDatasetId(path), bp)) continue;
+        if (ctx.datasets) { const r = resolveBind(path, ctx.datasets); if (!r.ok) add(bp, r.error); }
+      }
+    }
+    if (raw.sources !== undefined) {
+      if (!strArray(raw.sources)) add(`${p}.sources`, 'sources must be an array of dataset ids');
+      else raw.sources.forEach((id, k) => { if (!UNKNOWN.test(id)) knownId(id, `${p}.sources[${k}]`); });
+    }
+    if (raw.lines !== undefined) {
+      if (!strArray(raw.lines)) add(`${p}.lines`, 'lines must be an array of script line ids');
+      else raw.lines.forEach((l, k) => {
+        if (lineIds && !lineIds.has(l) && !UNKNOWN.test(l)) add(`${p}.lines[${k}]`, `script line "${l}" is not in the script file`);
+        const prev = claimed.get(l);
+        if (prev !== undefined) add(`${p}.lines[${k}]`, `script line "${l}" is already used by ${prev}`);
+        else claimed.set(l, p);
+      });
+    }
+    walk(raw.props, `${p}.props`);
+    walk(raw.params, `${p}.params`);
+    walk(raw.bind, `${p}.bind`);
+    walk(raw.lines, `${p}.lines`);
+  });
+  return issues;
+};

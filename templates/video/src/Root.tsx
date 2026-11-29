@@ -1,20 +1,22 @@
 import React from 'react';
 import {Composition, useCurrentFrame} from 'remotion';
-import {CANVAS, KitFontGate, SceneSequence, createTheme, sceneSequenceFrames, type SceneDefinition} from 'ios-motion-kit';
-import scenesJson from '../data/scenes.json';
+import {KitFontGate, SceneSequence, compileEpisodeOrDraft, createTheme, sceneSequenceFrames} from 'ios-motion-kit';
+import project from '../video.project.json';
+import manifest from '../data.manifest.json';
+import datasets from '../data/datasets.bundle.json';
 
-// The video is data: edit data/scenes.json (scene types: see kit/src/kit/scenes/README.md).
-const scenes = scenesJson as unknown as readonly SceneDefinition[];
-const canvas = CANVAS.landscape30;
+// The video is data: edit video.project.json, then `npm run kit:episode -- build` after changing a dataset
+// (refreshes data/datasets.bundle.json). An incomplete project (UNKNOWN placeholders) renders a "Project incomplete" card.
+const episode = compileEpisodeOrDraft(project, {file: 'video.project.json', manifest: manifest as never, datasets});
 
 const Video: React.FC = () => {
   const frame = useCurrentFrame();
-  const theme = createTheme({canvas});
-  return <SceneSequence frame={frame} theme={theme} scenes={scenes} atmosphere="deep-ocean" finish="light" />;
+  const theme = createTheme({canvas: episode.canvas});
+  return <SceneSequence frame={frame} theme={theme} scenes={episode.scenes} atmosphere={episode.atmosphere} finish={episode.finish} />;
 };
 
 export const Root: React.FC = () => (
   <KitFontGate>
-    <Composition id="__COMP__" component={Video} durationInFrames={sceneSequenceFrames(scenes, canvas.fps)} width={canvas.width} height={canvas.height} fps={canvas.fps} />
+    <Composition id="__COMP__" component={Video} durationInFrames={sceneSequenceFrames(episode.scenes, episode.canvas.fps)} width={episode.canvas.width} height={episode.canvas.height} fps={episode.canvas.fps} />
   </KitFontGate>
 );

@@ -7,7 +7,7 @@ Video repo built on ios-motion-kit (private), added as the `kit/` git submodule 
 - Do not edit `kit/`. Kit changes belong in the kit repo.
 
 ## Layout
-- `data/scenes.json`: scene list (id, type, duration in seconds, type-specific fields). Edit this to change the video.
+- `video.project.json`: the whole episode (format, look, datasets, scenes or presets, script line ids); see kit/docs/episode.md. `kit:project-check` validates it.
 - `data/`, `data.manifest.json`: datasets and their source records (kit: `docs/ci-reuse.md`, "Data manifest").
 - `docs/script.md`: the script (`script` key in video.config.json).
 - `video.config.json`: paths and settings (script, fps, canvas, plus keys in `kit/docs/pipeline.md`); validate with `npm run kit:config-check`.
@@ -24,7 +24,7 @@ Video repo built on ios-motion-kit (private), added as the `kit/` git submodule 
 3. Words: `npm run kit:vo-words` (optional)
 4. Layout: `npm run kit:vo-layout` (`-- --check` reports only)
 5. Envelope: `npm run kit:vo-envelope`
-6. Scenes: edit `data/scenes.json`; review with `kit:pace-audit`, `kit:scene-stills`, `kit:contact-sheet`
+6. Scenes: edit `video.project.json` (then `kit:project-check`); review with `kit:pace-audit`, `kit:scene-stills`, `kit:contact-sheet`
 7. Checks: `kit:figures-check`, `kit:chapters` + `kit:chapters-check`, `kit:dump-cues`, `kit:mix-check`
 8. Normalize: `npm run render`, then `npm run kit:normalize -- out/video.mp4`
 

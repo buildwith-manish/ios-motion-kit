@@ -1,0 +1,54 @@
+{
+  "rows": [
+    {
+      "id": "a",
+      "label": "Item A",
+      "value": 98
+    },
+    {
+      "id": "b",
+      "label": "Item B",
+      "value": 91
+    },
+    {
+      "id": "c",
+      "label": "Item C",
+      "value": 84
+    },
+    {
+      "id": "d",
+      "label": "Item D",
+      "value": 77
+    },
+    {
+      "id": "e",
+      "label": "Item E",
+      "value": 70
+    },
+    {
+      "id": "f",
+      "label": "Item F",
+      "value": 63
+    },
+    {
+      "id": "g",
+      "label": "Item G",
+      "value": 56
+    },
+    {
+      "id": "h",
+      "label": "Item H",
+      "value": 49
+    },
+    {
+      "id": "i",
+      "label": "Item I",
+      "value": 42
+    },
+    {
+      "id": "j",
+      "label": "Item J",
+      "value": 35
+    }
+  ]
+}

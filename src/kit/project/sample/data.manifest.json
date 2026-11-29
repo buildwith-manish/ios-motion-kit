@@ -1,0 +1,32 @@
+{
+  "version": 1,
+  "staleDays": 3650,
+  "datasets": [
+    {
+      "id": "sample-ranking",
+      "file": "data/sample-ranking.json",
+      "sourceName": "Synthetic sample data (not real)",
+      "url": "https://example.com/sample",
+      "retrievedDate": "2026-11-29",
+      "dataYear": 2026,
+      "units": "arbitrary score",
+      "geography": "none",
+      "notes": "Demo values for Kit-Episode-Demo only.",
+      "license": "CC0-1.0",
+      "sha256": "cb9858d4469c37bbb793cf61414e69b1c64fb7f9fda197185c584e7e8139e71f"
+    },
+    {
+      "id": "sample-change",
+      "file": "data/sample-change.json",
+      "sourceName": "Synthetic sample data (not real)",
+      "url": "https://example.com/sample",
+      "retrievedDate": "2026-11-29",
+      "dataYear": 2026,
+      "units": "arbitrary units",
+      "geography": "none",
+      "notes": "Demo values for Kit-Episode-Demo only.",
+      "license": "CC0-1.0",
+      "sha256": "c468b20f4b30de5976907b86d5de99a415576e7631df597ce9a2b7fb3c5fe244"
+    }
+  ]
+}

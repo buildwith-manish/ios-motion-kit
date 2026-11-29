@@ -1,0 +1,105 @@
+import {sourceLine} from '../data/manifest';
+import type {SceneDefinition} from '../scenes/types';
+import {bindDatasetId, resolveBind} from './bind';
+import {EPISODE_CANVAS, EPISODE_LOOK_PRESETS, EPISODE_PRESETS, EpisodePresetError} from './presets';
+import {EPISODE_NUMERIC_FIELDS, EPISODE_SOURCE_SLOT_TYPES} from './sceneTypes';
+import {checkEpisode} from './validate';
+import {EpisodeError, type EpisodeContext, type EpisodeIssue, type EpisodeProject, type EpisodeScene} from './types';
+
+export interface CompiledEpisode {
+  name: string;
+  canvas: {fps: number; width: number; height: number};
+  atmosphere: 'deep-ocean' | 'midnight-aurora' | 'graphite' | 'soft-light';
+  finish: 'off' | 'light' | 'full';
+  scenes: SceneDefinition[];
+  /** Scene id -> its source line. */
+  sourceLines: Record<string, string>;
+  /** Script line id -> scene id. */
+  lineMap: Record<string, string>;
+  /** Dataset ids used, in first-use order. */
+  datasetIds: string[];
+}
+
+const clone = <T>(v: T): T => (v === undefined ? v : (JSON.parse(JSON.stringify(v)) as T));
+
+/**
+ * Project -> scenes. Pure and deterministic: the same project, manifest and data always give the same scenes.
+ * Throws EpisodeError (file + JSON path per issue) on any error or UNKNOWN placeholder.
+ */
+export const compileEpisode = (project: unknown, ctx: EpisodeContext): CompiledEpisode => {
+  const full: EpisodeContext = {...ctx, datasets: ctx.datasets ?? {}};
+  const issues = checkEpisode(project, full);
+  if (issues.length) throw new EpisodeError(issues);
+  const p = project as EpisodeProject;
+  const datasets = full.datasets ?? {};
+  const out: EpisodeIssue[] = [];
+  const fail = (path: string, message: string): void => void out.push({file: ctx.file, path, message, level: 'error'});
+
+  const flat: {scene: EpisodeScene; path: string}[] = [];
+  p.scenes.forEach((s, i) => {
+    if (!s.preset) { flat.push({scene: s, path: `scenes[${i}]`}); return; }
+    try {
+      const parts = EPISODE_PRESETS[s.preset].expand(s, datasets);
+      parts.forEach((part, k) => flat.push({scene: k === 0 && s.lines ? {...part, lines: s.lines} : part, path: `scenes[${i}]`}));
+    } catch (e) {
+      if (e instanceof EpisodePresetError) fail(`scenes[${i}].params.${e.param}`, e.message);
+      else throw e;
+    }
+  });
+
+  const scenes: SceneDefinition[] = [];
+  const sourceLines: Record<string, string> = {};
+  const lineMap: Record<string, string> = {};
+  const datasetIds: string[] = [];
+  const unslotted: string[] = [];
+  const ids = new Set<string>();
+  for (const {scene: s, path} of flat) {
+    if (ids.has(s.id)) fail(`${path}.id`, `scene id "${s.id}" is used twice after preset expansion`);
+    ids.add(s.id);
+    const bound: Record<string, unknown> = {};
+    const used: string[] = [...(s.sources ?? [])];
+    for (const [field, bp] of Object.entries(s.bind ?? {})) {
+      const r = resolveBind(bp, datasets);
+      if (!r.ok) { fail(`${path}.bind.${field}`, r.error); continue; }
+      if (EPISODE_NUMERIC_FIELDS.includes(field) && (typeof r.value !== 'number' || !Number.isFinite(r.value))) fail(`${path}.bind.${field}`, `"${bp}" must be a finite number`);
+      bound[field] = clone(r.value);
+      used.push(bindDatasetId(bp));
+    }
+    const scene = {id: s.id, type: s.type, duration: s.duration, ...clone(s.props ?? {}), ...bound} as Record<string, unknown>;
+    const sourceIds = [...new Set(used)];
+    for (const id of sourceIds) if (!datasetIds.includes(id)) datasetIds.push(id);
+    if (sourceIds.length) {
+      const line = sourceLine(sourceIds, ctx.manifest);
+      sourceLines[s.id] = line;
+      if (EPISODE_SOURCE_SLOT_TYPES.includes(String(s.type))) { if (scene.source === undefined) scene.source = line; }
+      else if (!unslotted.includes(line)) unslotted.push(line);
+    }
+    for (const l of s.lines ?? []) lineMap[l] = s.id;
+    scenes.push(scene as unknown as SceneDefinition);
+  }
+  if (out.length) throw new EpisodeError(out);
+
+  if (unslotted.length && p.autoSources !== false) {
+    const sourcesScene = {id: 'sources', type: 'method', title: 'Sources', bullets: unslotted.map((l) => l.replace(/^Source: /, '')), duration: Math.min(8, 3 + unslotted.length)} as unknown as SceneDefinition;
+    const last = scenes[scenes.length - 1];
+    if (last && last.type === 'endCard') scenes.splice(scenes.length - 1, 0, sourcesScene);
+    else scenes.push(sourcesScene);
+  }
+  const look = EPISODE_LOOK_PRESETS[p.look];
+  return {name: p.name, canvas: {...EPISODE_CANVAS[p.format]}, atmosphere: look.atmosphere, finish: look.finish, scenes, sourceLines, lineMap, datasetIds};
+};
+
+/** Like compileEpisode, but a project that is not ready (UNKNOWN placeholders, missing data) yields a one-scene "incomplete" draft listing the issues, so Studio still opens. */
+export const compileEpisodeOrDraft = (project: unknown, ctx: EpisodeContext): CompiledEpisode & {draft: boolean; issues: EpisodeIssue[]} => {
+  try {
+    return {...compileEpisode(project, ctx), draft: false, issues: []};
+  } catch (e) {
+    if (!(e instanceof EpisodeError)) throw e;
+    const pr = (project ?? {}) as Partial<EpisodeProject>;
+    const format = pr.format && pr.format in EPISODE_CANVAS ? pr.format : 'long';
+    const look = EPISODE_LOOK_PRESETS[pr.look && pr.look in EPISODE_LOOK_PRESETS ? pr.look : 'ocean'];
+    const bullets = e.issues.slice(0, 6).map((i) => `${i.path}: ${i.message}`);
+    const scene = {id: 'incomplete', type: 'method', title: 'Project incomplete', bullets, duration: 6} as unknown as SceneDefinition;
+    return {name: String(pr.name ?? ''), canvas: {...EPISODE_CANVAS[format]}, atmosphere: look.atmosphere, finish: look.finish, scenes: [scene], sourceLines: {}, lineMap: {}, datasetIds: [], draft: true, issues: [...e.issues]};
+  }
+};

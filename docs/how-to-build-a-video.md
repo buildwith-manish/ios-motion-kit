@@ -30,6 +30,8 @@ The times are seconds. Adjacent scenes overlap by their transition duration, so 
 `sceneSequenceFrames(scenes, fps)` or `sceneSequenceDuration(scenes)`. The layout helper rejects duplicate ids,
 non-positive durations, and adjacent transitions that would overlap.
 
+> Whole episodes can be data too: `video.project.json` + `npm run kit:episode -- new <name>` compile to this scene list (docs/episode.md).
+
 ## 2. Render the sequence
 
 ```tsx

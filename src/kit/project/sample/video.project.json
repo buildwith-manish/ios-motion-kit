@@ -1,0 +1,75 @@
+{
+  "version": 1,
+  "name": "Kit Episode Demo",
+  "format": "shorts",
+  "look": "aurora",
+  "script": "scripts/lines.csv",
+  "datasets": [
+    "sample-ranking",
+    "sample-change"
+  ],
+  "scenes": [
+    {
+      "id": "open",
+      "type": "hook",
+      "duration": 3,
+      "props": {
+        "eyebrow": "Sample episode",
+        "title": "One file describes the whole video"
+      },
+      "lines": [
+        "s01"
+      ]
+    },
+    {
+      "id": "count",
+      "preset": "countdown-short",
+      "params": {
+        "title": "Countdown from data",
+        "rows": "sample-ranking.rows",
+        "count": 3,
+        "format": "int"
+      },
+      "lines": [
+        "s02"
+      ]
+    },
+    {
+      "id": "move",
+      "preset": "before-after",
+      "params": {
+        "title": "Before and after",
+        "label": "Sample value",
+        "before": "sample-change.before",
+        "after": "sample-change.after",
+        "format": "int"
+      },
+      "lines": [
+        "s03"
+      ]
+    },
+    {
+      "id": "recap",
+      "preset": "top-10-recap",
+      "params": {
+        "title": "Recap",
+        "rows": "sample-ranking.rows",
+        "format": "int"
+      },
+      "lines": [
+        "s04"
+      ]
+    },
+    {
+      "id": "end",
+      "type": "endCard",
+      "duration": 4,
+      "props": {
+        "title": "New topics are data, not code"
+      },
+      "lines": [
+        "s05"
+      ]
+    }
+  ]
+}

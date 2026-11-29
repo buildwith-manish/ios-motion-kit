@@ -15,6 +15,7 @@ export * from './icons';
 export * from './timing';
 export * from './ui';
 export * from './device';
+export * from './project';
 export type {Box} from './qa'; // device also exports a Box: keep the qa one at the kit root (device's stays at kit/device)
 export * from './scenes';
 export * from './morph';

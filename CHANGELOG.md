@@ -3,6 +3,10 @@
 Newest first. One section per tag; features that were never tagged are listed under their commit range. "Migrating" = what a video repo that uses this kit as a submodule must do. Bump the kit in a video repo with:
 `git -C kit fetch --tags && git -C kit checkout <tag> && git add kit && git commit -m "kit <tag>"` (then `npm ci --prefix kit` if kit/package-lock.json changed).
 
+## episode-compiler-v1
+
+Adds `src/kit/project/` (`video.project.json` schema, `checkEpisode`, `compileEpisode`, presets `countdown-short` / `before-after` / `top-10-recap`), `npm run kit:project-check`, `npm run kit:episode -- new|build`, `Kit-Episode-Demo`. The video template's Root now compiles `video.project.json` (replaces `data/scenes.json`); existing video repos are unaffected until they update the submodule and Root.
+
 ## finance-charts-v1
 - `AreaMark glow` (default false): blurred duplicate of the top edge under the outline, series colour, contrast-safe opacity. `<SparklineMark>`: thin-stroke `LineMark` + glowing `AreaMark`, for small-multiples/card scenes. `<Scrubber at tone?>`: playhead inside `<Chart>` — guide line, pulsing-halo dot, hero value label sized with `numberSize` (tabular figures). `scrubGeometry(layout, values, at)` is the pure geometry (fractional index, gaps skipped). All additive; existing line recipes unchanged by default.
 - Migrating: none (additive).

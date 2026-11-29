@@ -16,7 +16,7 @@ No brand assets are included: put your own in `public/`. The kit's Inter files (
 3. Words: `npm run kit:vo-words` (optional word times for cued beats).
 4. Layout: `npm run kit:vo-layout` builds the shot timeline.
 5. Envelope: `npm run kit:vo-envelope` makes the music-ducking curve.
-6. Scenes: edit `data/scenes.json`; review with `kit:pace-audit`, `kit:scene-stills`, `kit:contact-sheet`.
+6. Scenes: edit `video.project.json` (then `kit:project-check`); review with `kit:pace-audit`, `kit:scene-stills`, `kit:contact-sheet`.
 7. Checks: `kit:figures-check`, `kit:chapters-check`, `kit:dump-cues`, `kit:mix-check`.
 8. Normalize: render (`npm run render`), then `npm run kit:normalize -- out/video.mp4`.
 

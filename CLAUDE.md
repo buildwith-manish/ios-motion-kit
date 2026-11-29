@@ -39,6 +39,7 @@ Reusable, video-agnostic iOS-style motion kit for Remotion 4.0.250 / React 18.3.
 - `text`: RevealText, Emphasis, NumberText, Caption, LineMaskReveal, NumberToWord, EmphasisScale (demo `src/kit/text/kineticEntry.tsx`, Kit-Kinetic-Demo). `dataviz`: SpringBar, Ring, Ticker, LineDraw, Delta, Callout. `charts`: scales, marks, Chart.
 - `transitions`: TransitionScene. `camera`: CameraRig, Tilt3D, DepthLayers, RackFocus. `timing`: word-timing parsers and timeline builder.
 - `audio`: cues, CueTrack, MusicBed, ducking; `families.ts` lists SFX families, `sfx-manifest.json` is generated.
+- `project`: episode compiler (`src/kit/project/`): `video.project.json` -> scenes (`compileEpisode`, `checkEpisode`, presets); `npm run kit:project-check`, `npm run kit:episode -- new <name>|build`; sample + demo `Kit-Episode-Demo` (`src/kit/project/entry.tsx`); docs/episode.md.
 - `device`: DeviceFrame, LockScreen, WalletCard, NotificationBanner + pure geometry (`device/geometry.ts`); demo `src/kit/device/entry.tsx` (Kit-Device-Demo[-Vertical]); scene type `device`.
 - `morph`: shared-element morph (`sharedElement`, `MorphScene`, scene prop `morph {id,fromRect,toRect}` + `SceneSequence morphs`); demo `src/kit/morph/entry.tsx` (Kit-Morph-Demo).
 - `map/StateHeat` + `stateMap` scene: topic-agnostic US state tile heat map (extends `TILE_GRID_CELLS`); demo Kit-StateMap-Demo[-Vertical] in `scenes/SceneDemo.tsx`.

@@ -36,6 +36,7 @@ jobs:
           - { suite: transitions, entry: src/kit/demo/entry.tsx, comp: Kit-Transitions-Demo, times: '1.7,3.9,6.1,8.3,10.5,12.7' }
           - { suite: ui, entry: src/kit/ui/entry.tsx, comp: 'Kit-Ui-Demo,Kit-Ui-Demo-Vertical,Kit-Ui-Demo-30fps', times: '2,4.5,7.5,8.5' }
           - { suite: tiles, entry: src/kit/ui/tilesEntry.tsx, comp: 'Kit-Tiles-Demo,Kit-Tiles-Demo-Vertical', times: '1,3,5' }
+          - { suite: episode, entry: src/kit/project/entry.tsx, comp: 'Kit-Episode-Demo', times: '1.5,6,12,18,24,30,36' }
           - { suite: device, entry: src/kit/device/entry.tsx, comp: 'Kit-Device-Demo,Kit-Device-Demo-Vertical', times: '1.5,3.5,6.5,8.5' }
           - { suite: charts, entry: src/kit/demo/entry.tsx, comp: 'Kit-Charts-Demo,Kit-Charts-Demo-Vertical,Kit-Charts-Demo-30fps', times: '2.4,5.6,8.8,12,15.2,18.4,21.6,24.8,28,31.2' }
           - { suite: scenes, entry: src/kit/scenes/entry.tsx, comp: Kit-Scenes-Demo, times: '2,7,12,17,22,27' }

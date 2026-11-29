@@ -52,9 +52,9 @@ if (existsSync(fontsSrc)) {
 
 // package.json: Remotion and everything the kit imports, pinned to the kit's own versions; kit tools run from kit/scripts.
 const kitPkg = JSON.parse(readFileSync(path.join(kitRoot, 'package.json'), 'utf8'));
-const types = Object.fromEntries(Object.entries(kitPkg.devDependencies ?? {}).filter(([k]) => k === 'typescript' || k.startsWith('@types/')));
+const types = Object.fromEntries(Object.entries(kitPkg.devDependencies ?? {}).filter(([k]) => k === 'typescript' || k === 'esbuild' || k.startsWith('@types/')));
 const toolScripts = Object.fromEntries(Object.entries(kitPkg.scripts ?? {})
-  .filter(([k, v]) => k.startsWith('kit:') && /scripts\/(pipeline\/|kit_(fetch_data|data_check|data_manifest|layout_lint))/.test(v))
+  .filter(([k, v]) => k.startsWith('kit:') && /scripts\/(pipeline\/|kit_(fetch_data|data_check|data_manifest|layout_lint|project_check|episode))/.test(v))
   .map(([k, v]) => [k, v.replaceAll('scripts/', 'kit/scripts/')]));
 const pkg = {
   name: slug,
