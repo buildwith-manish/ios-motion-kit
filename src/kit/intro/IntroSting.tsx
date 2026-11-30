@@ -77,10 +77,10 @@ export const IntroSting: React.FC<IntroStingProps> = ({frame, theme: themeProp, 
   return (
     <Atmosphere frame={frame} theme={theme} preset="midnight-aurora" quiet style={{position: 'absolute', inset: 0}}>
       <div data-kit-role="intro" style={{position: 'absolute', inset: 0, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 40 * u, opacity: exit.opacity, transform: `scale(${exit.scale})`}}>
-        {(showTile || variant === 'bars') && (
+        {variant !== 'wordmark' && (
           <div data-kit-role="hero" style={{position: 'relative', width: side, height: side}}>
             {showTile && (
-              <Glass tier="card" frame={frame} theme={theme} width={side} height={side} radius={radius(theme, 'xl')} style={{opacity: tileOpacity, transform: `scale(${tileScale})`, boxShadow: elevationCss(theme.elevation.e2, u), display: 'flex', alignItems: 'center', justifyContent: 'center'}}>
+              <Glass tier="card" frame={frame} theme={theme} width={side} height={side} radius={radius(theme, 'xl')} style={{opacity: tileOpacity, transform: `scale(${tileScale})`, boxShadow: (theme.elevation ? elevationCss(theme.elevation.e2, u) : 'none'), display: 'flex', alignItems: 'center', justifyContent: 'center'}}>
                 <span style={{...textStyle(theme, 'display', {color: 'accent'}), fontSize: side * (pack.monogram.length > 2 ? 0.34 : 0.44), lineHeight: 1, fontWeight: theme.weights.bold}}>{pack.monogram.toUpperCase()}</span>
               </Glass>
             )}
