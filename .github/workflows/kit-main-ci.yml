@@ -319,6 +319,30 @@ jobs:
         if: always()
         with: { name: release-check, path: out/release, retention-days: 14, if-no-files-found: error }
 
+  intro-mp4:
+    name: Intro mp4
+    if: github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[qa]')
+    needs: fast
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      KIT_NO_DOWNLOAD: '1'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 20, cache: npm }
+      - run: npm ci
+      - uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cache/remotion
+            ~/.cache/ms-playwright
+            /tmp/chromium
+          key: ${{ runner.os }}-kit-chromium-123.0.1-${{ hashFiles('package-lock.json') }}
+      - run: node scripts/kit_render.mjs --preset preview --comp Kit-Intro-Demo --entry src/kit/intro/entry.tsx --out out/intro
+      - uses: actions/upload-artifact@v4
+        with: { name: intro-demo-mp4, path: out/intro, retention-days: 14, if-no-files-found: error }
+
   banding:
     name: Banding check (dither x presets)
     if: github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[qa]')
