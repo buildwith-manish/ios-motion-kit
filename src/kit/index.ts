@@ -1,5 +1,6 @@
 /** Reusable, video-agnostic kit. Public entry point. */
 export * from './motion';
+export * from './photos';
 export * from './tokens';
 export * from './glass';
 export * from './transitions';

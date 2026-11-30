@@ -169,3 +169,6 @@ Additive. `kit/morph`: `sharedElement`, `MorphScene`, `resolveMorphLink`, `morph
 Additive. `text`: `LineMaskReveal` (wraps RevealText lines+mask), `NumberToWord`, `EmphasisScale`, pure `kineticMath.ts`. Demo Kit-Kinetic-Demo[-Vertical]. No migration needed.
 ## statemap-v1
 - `StateHeat`, `stateMap` scene (additive, `tileGrid` untouched), helpers in `map/stateHeatLogic.ts`, demos Kit-StateMap-Demo[-Vertical]. No migration.
+
+## studio-assets-v1
+Additive. `kit/photos`: `PhotoLayer` (topic plate: scrim, blur 0-24, vignette, slow push), `ObjectStage` (cutout, elevation shadow, float, spring entrance), name registry from `assets.index.json`, synthetic placeholders. Scene props `plate` / `object` (opt-in, default off) and `SceneSequence photos="placeholder"`; project JSON names are checked by `kit:project-check` / `kit:style-check`. `npm run kit:fetch-assets` downloads Release `assets-v1` into gitignored `public/kit/assets/`; `kit:assets-check` verifies `assets-manifest.json`. Demo Kit-Photos-Demo[-Vertical]. Migrating: nothing, unless you want plates: run `node <kit>/scripts/kit_assets_fetch.mjs --dest-root .` in the video repo.

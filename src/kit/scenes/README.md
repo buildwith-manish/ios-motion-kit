@@ -86,3 +86,6 @@ Names are validated by `kit:project-check`. Details and the calm-tier rules: `sr
 
 ### chartHeadline: more chart kinds
 `chart.kind` also accepts `lollipop`, `dumbbell`, `bump`, `treemap`, `calendar`, `gauge`, `flow`, `histogram`, `bullet` and `scatter` (details, JSON example and emphasis ids in `src/kit/charts/README.md`, section "More chart kinds"). Demo: `Kit-ChartMore-Demo[-Vertical]`.
+
+## Plate and object (opt-in)
+Any scene accepts `plate: "housing"` (topic plate behind the content) and `object: "house"` (cutout in front of the plate column), or option objects; see `src/kit/photos/README.md`. With either set, the plate column takes the left third (top third in portrait) and the template is laid out in the other two thirds. Default off. `SceneSequence photos="placeholder"` draws synthetic images (CI demos).

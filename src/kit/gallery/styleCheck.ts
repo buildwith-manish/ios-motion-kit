@@ -36,6 +36,8 @@ export const collectStyleUsage = (project: Record<string, unknown>) => {
   const skins: {name: string; path: string}[] = [];
   const layouts: {name: string; path: string}[] = [];
   const textStyles: {name: string; path: string}[] = [];
+  const plates: {name: string; path: string}[] = [];
+  const objects: {name: string; path: string}[] = [];
   const look = project.look;
   if (typeof look === 'string') looks.push({name: look, path: 'look'});
   else if (isObj(look) && typeof look.extends === 'string') looks.push({name: look.extends, path: 'look.extends'});
@@ -49,9 +51,14 @@ export const collectStyleUsage = (project: Record<string, unknown>) => {
       if (str(bag.skin)) skins.push({name: bag.skin as string, path: `${prefix}.skin`});
       if (str(bag.layout)) layouts.push({name: bag.layout as string, path: `${prefix}.layout`});
       if (str(bag.textStyle)) textStyles.push({name: bag.textStyle as string, path: `${prefix}.textStyle`});
+      for (const [kind, list] of [['plate', plates], ['object', objects]] as const) {
+        const v = bag[kind];
+        if (str(v)) list.push({name: v as string, path: `${prefix}.${kind}`});
+        else if (isObj(v) && str(v.name)) list.push({name: v.name as string, path: `${prefix}.${kind}.name`});
+      }
     }
   });
-  return {looks, skins, layouts, textStyles};
+  return {looks, skins, layouts, textStyles, plates, objects};
 };
 
 export const styleCheck = (project: unknown, file: string): StyleIssue[] => {
@@ -65,6 +72,7 @@ export const styleCheck = (project: unknown, file: string): StyleIssue[] => {
     }
   };
   names('look', u.looks); names('skin', u.skins); names('layout', u.layouts); names('textStyle', u.textStyles);
+  names('plate', u.plates); names('object', u.objects);
   if (project.typeSystem !== undefined && project.typeSystem !== 'ios') out.push({level: 'error', file, path: 'typeSystem', message: `unknown type system ${JSON.stringify(project.typeSystem)} (valid: ios)`});
   const packs = [...new Set(u.looks.map((l) => l.name))];
   if (packs.length > STYLE_LIMITS.maxPacks) out.push({level: 'warn', file, path: 'look', message: `mixes ${packs.length} packs (${packs.join(', ')}): use one pack per video; switch appearance with one pack instead`});

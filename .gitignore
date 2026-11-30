@@ -22,5 +22,8 @@ public/kit/map/cities/*.json
 !public/kit/map/cities/credits.json
 public/kit/music/*.wav
 
+# topic plates + object cutouts: published as Release assets-v1 (assets-manifest.json), fetched with `npm run kit:fetch-assets`
+public/kit/assets/
+
 # SFX report output (scripts/sfx_report.py)
 dist/

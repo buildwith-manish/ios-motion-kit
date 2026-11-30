@@ -9,6 +9,7 @@ import type {LayoutName} from '../layouts/types';
 import type {ChoroplethOrder} from '../map/choroplethTiming';
 import type {DataManifest} from '../data/manifest';
 import type {EmphasisFocus} from '../charts/emphasis';
+import type {ObjectOptions, PhotoSource, PlateOptions} from '../photos/types';
 import type {BakedCityId, HighlightRegionInput, MapLevel} from './regionData';
 
 export interface SceneTransition {
@@ -33,6 +34,10 @@ interface SceneBase {
   layout?: LayoutName;
   /** Links this scene to an adjacent one with the same morph id (shared-element morph); see kit/morph. */
   morph?: {id: string; fromRect: Rect; toRect: Rect};
+  /** Topic plate behind the content (a name such as "housing", or options). The content is laid out in the other two thirds of the canvas. Default off. See src/kit/photos. */
+  plate?: string | PlateOptions;
+  /** Cutout object (a name such as "house", or options) floating in front of the plate column. Default off. */
+  object?: string | ObjectOptions;
 }
 
 export interface HookSceneData extends SceneBase {
@@ -492,4 +497,6 @@ export interface SceneSequenceRenderOptions {
   kitRender?: {profile?: string};
   /** Wraps each scene's layers in DepthLayers (+ CameraRig at 'full') for slow parallax and per-layer elevation shadows. Default 'off'. */
   depth?: SceneDepthLevel;
+  /** Where plates and objects load from: 'assets' (fetched files, default) or 'placeholder' (synthetic images drawn in code, for CI demos). */
+  photos?: PhotoSource;
 }

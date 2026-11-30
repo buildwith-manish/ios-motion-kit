@@ -1,0 +1,258 @@
+{
+  "source": "Gemini image generation (user's own prompts, 2026-11-30)",
+  "note": "Visible Gemini sparkle watermark removed. Invisible provenance marks, if any, are untouched. Objects: RGBA PNG 1024x1024, flat-gray background removed, no baked shadow. Topics: 1376x768 JPG q92.",
+  "objects": [
+    {
+      "order": 1,
+      "name": "house",
+      "file": "objects/house.png",
+      "size": [
+        1024,
+        1024
+      ],
+      "source": "Gemini_Generated_Image.jpeg"
+    },
+    {
+      "order": 2,
+      "name": "grocery-bag",
+      "file": "objects/grocery-bag.png",
+      "size": [
+        1024,
+        1024
+      ],
+      "source": "Gemini_Generated_Image (1).jpeg"
+    },
+    {
+      "order": 3,
+      "name": "shopping-cart",
+      "file": "objects/shopping-cart.png",
+      "size": [
+        1024,
+        1024
+      ],
+      "source": "Gemini_Generated_Image (2).jpeg"
+    },
+    {
+      "order": 4,
+      "name": "car",
+      "file": "objects/car.png",
+      "size": [
+        1024,
+        1024
+      ],
+      "source": "Gemini_Generated_Image (3).jpeg"
+    },
+    {
+      "order": 5,
+      "name": "stroller",
+      "file": "objects/stroller.png",
+      "size": [
+        1024,
+        1024
+      ],
+      "source": "Gemini_Generated_Image (4).jpeg"
+    },
+    {
+      "order": 6,
+      "name": "stethoscope",
+      "file": "objects/stethoscope.png",
+      "size": [
+        1024,
+        1024
+      ],
+      "source": "Gemini_Generated_Image (5).jpeg"
+    },
+    {
+      "order": 7,
+      "name": "piggy-bank",
+      "file": "objects/piggy-bank.png",
+      "size": [
+        1024,
+        1024
+      ],
+      "source": "Gemini_Generated_Image (6).jpeg"
+    },
+    {
+      "order": 8,
+      "name": "laptop",
+      "file": "objects/laptop.png",
+      "size": [
+        1024,
+        1024
+      ],
+      "source": "Gemini_Generated_Image (7).jpeg"
+    },
+    {
+      "order": 9,
+      "name": "calculator",
+      "file": "objects/calculator.png",
+      "size": [
+        1024,
+        1024
+      ],
+      "source": "Gemini_Generated_Image (8).jpeg"
+    },
+    {
+      "order": 10,
+      "name": "keys",
+      "file": "objects/keys.png",
+      "size": [
+        1024,
+        1024
+      ],
+      "source": "Gemini_Generated_Image (9).jpeg"
+    },
+    {
+      "order": 11,
+      "name": "gas-pump",
+      "file": "objects/gas-pump.png",
+      "size": [
+        1024,
+        1024
+      ],
+      "source": "Gemini_Generated_Image (10).jpeg"
+    },
+    {
+      "order": 12,
+      "name": "pill-bottle",
+      "file": "objects/pill-bottle.png",
+      "size": [
+        1024,
+        1024
+      ],
+      "source": "Gemini_Generated_Image (11).jpeg"
+    },
+    {
+      "order": 13,
+      "name": "books",
+      "file": "objects/books.png",
+      "size": [
+        1024,
+        1024
+      ],
+      "source": "Gemini_Generated_Image (12).jpeg"
+    },
+    {
+      "order": 14,
+      "name": "light-bulb",
+      "file": "objects/light-bulb.png",
+      "size": [
+        1024,
+        1024
+      ],
+      "source": "Gemini_Generated_Image (13).jpeg"
+    }
+  ],
+  "topics": [
+    {
+      "order": 1,
+      "name": "housing",
+      "file": "topics/housing.jpg",
+      "size": [
+        1376,
+        768
+      ],
+      "tier": "core",
+      "source": "Gemini_Generated_Image (14).jpeg"
+    },
+    {
+      "order": 2,
+      "name": "food",
+      "file": "topics/food.jpg",
+      "size": [
+        1376,
+        768
+      ],
+      "tier": "core",
+      "source": "Gemini_Generated_Image (15).jpeg"
+    },
+    {
+      "order": 3,
+      "name": "healthcare",
+      "file": "topics/healthcare.jpg",
+      "size": [
+        1376,
+        768
+      ],
+      "tier": "core",
+      "source": "Gemini_Generated_Image (16).jpeg"
+    },
+    {
+      "order": 4,
+      "name": "childcare",
+      "file": "topics/childcare.jpg",
+      "size": [
+        1376,
+        768
+      ],
+      "tier": "core",
+      "source": "Gemini_Generated_Image (17).jpeg"
+    },
+    {
+      "order": 5,
+      "name": "transport",
+      "file": "topics/transport.jpg",
+      "size": [
+        1376,
+        768
+      ],
+      "tier": "core",
+      "source": "Gemini_Generated_Image (18).jpeg"
+    },
+    {
+      "order": 6,
+      "name": "education",
+      "file": "topics/education.jpg",
+      "size": [
+        1376,
+        768
+      ],
+      "tier": "core",
+      "source": "Gemini_Generated_Image (19).jpeg"
+    },
+    {
+      "order": 7,
+      "name": "utilities",
+      "file": "topics/utilities.jpg",
+      "size": [
+        1376,
+        768
+      ],
+      "tier": "optional",
+      "source": "Gemini_Generated_Image (20).jpeg"
+    },
+    {
+      "order": 8,
+      "name": "jobs",
+      "file": "topics/jobs.jpg",
+      "size": [
+        1376,
+        768
+      ],
+      "tier": "optional",
+      "source": "Gemini_Generated_Image (21).jpeg"
+    },
+    {
+      "order": 9,
+      "name": "retirement",
+      "file": "topics/retirement.jpg",
+      "size": [
+        1376,
+        768
+      ],
+      "tier": "optional",
+      "source": "Gemini_Generated_Image (22).jpeg"
+    },
+    {
+      "order": 10,
+      "name": "savings",
+      "file": "topics/savings.jpg",
+      "size": [
+        1376,
+        768
+      ],
+      "tier": "optional",
+      "source": "Gemini_Generated_Image (23).jpeg"
+    }
+  ]
+}

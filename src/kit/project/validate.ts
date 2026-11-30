@@ -97,6 +97,13 @@ export const checkEpisode = (project: unknown, ctx: EpisodeContext): EpisodeIssu
       nameAt(kind, raw[kind], `${p}.${kind}`);
       if (isObj(raw.props)) nameAt(kind, raw.props[kind], `${p}.props.${kind}`);
     }
+    for (const kind of ['plate', 'object'] as const) {
+      for (const [bag, prefix] of [[raw, p], [isObj(raw.props) ? raw.props : {}, `${p}.props`]] as const) {
+        const v = bag[kind];
+        if (typeof v === 'string') nameAt(kind, v, `${prefix}.${kind}`);
+        else if (isObj(v)) nameAt(kind, v.name, `${prefix}.${kind}.name`);
+      }
+    }
     for (const m of validateMotionOptions(raw, p)) add(m.path, m.message);
     nameAt('camera', raw.cameraMove, `${p}.cameraMove`);
     if (packLook && isObj(raw.props)) for (const m of checkPropsDensity(raw.props, packLook.pack.density)) add(`${p}.props`, m);

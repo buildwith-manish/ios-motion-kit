@@ -15,7 +15,8 @@
     "src/kit/scenes/moreChartNode.tsx",
     "src/kit/scenes/ChartMoreDemo.tsx",
     "src/kit/charts/moreEntry.tsx",
-    "src/kit/gallery"
+    "src/kit/gallery",
+    "src/kit/photos"
   ],
   "allowHex": [
     "src/kit/styles/palettes.ts"

@@ -15,6 +15,7 @@ Reusable, video-agnostic iOS-style motion kit for Remotion 4.0.250 / React 18.3.
 | `npm run kit:sizeguard` | size rules (see below) | local ok, CI |
 | `npm run kit:contrast` | contrast tokens check | local ok, CI |
 | `npm run kit:data-check` / `kit:data-manifest` / `kit:fetch-data` | data manifest checks / manifest writer / download release data | local ok (fetch needs network) |
+| `npm run kit:fetch-assets` / `kit:assets-check` | download Release assets-v1 (plates + objects) into gitignored public/kit/assets/ / verify assets-manifest.json vs src/kit/photos/assets.index.json (names, sizes, alpha) and the fetched files | local ok (fetch needs network) |
 | `npm run kit:layout-lint` | layout lint rules | CI |
 | `npm run dev` | Remotion Studio, port 3000 | human only |
 | `npm run test:visual` / `test:visual:update` | fixed-frame visual regression vs tests/visual/baselines | CI only (Chromium) |
@@ -48,6 +49,7 @@ Reusable, video-agnostic iOS-style motion kit for Remotion 4.0.250 / React 18.3.
 - `project`: episode compiler (`src/kit/project/`): `video.project.json` -> scenes (`compileEpisode`, `checkEpisode`, presets); `npm run kit:project-check`, `npm run kit:episode -- new <name>|build`; sample + demo `Kit-Episode-Demo` (`src/kit/project/entry.tsx`); docs/episode.md.
 - `device`: DeviceFrame, LockScreen, WalletCard, NotificationBanner + pure geometry (`device/geometry.ts`); demo `src/kit/device/entry.tsx` (Kit-Device-Demo[-Vertical]); scene type `device`.
 - `brand`: `channelPack` (palette, look preset, fonts from docs/fonts.md, stings, monogram lockup; `validateChannelPack`, `channelTheme(pack, 'dark'|'light')`) + 1280x720 `Thumbnail`; `npm run kit:thumb -- --project <file>` renders dark+light and runs contrast + layout lint (CI only, job `thumb`, suite `brand`, demo `src/kit/brand/entry.tsx`, Kit-Thumb-Demo[-Light]); sample `src/kit/brand/sample.thumb.json`.
+- `photos`: topic plates + cutout objects (`PhotoLayer`, `ObjectStage`, registry from `assets.index.json`, synthetic placeholders); scene props `plate: "housing"`, `object: "house"` (opt-in, default off; content moves to the right two thirds); files come from Release assets-v1, never git; demo `src/kit/photos/entry.tsx` (Kit-Photos-Demo[-Vertical], suite `photos`); README in the folder.
 - `morph`: shared-element morph (`sharedElement`, `MorphScene`, scene prop `morph {id,fromRect,toRect}` + `SceneSequence morphs`); demo `src/kit/morph/entry.tsx` (Kit-Morph-Demo).
 - `map/StateHeat` + `stateMap` scene: topic-agnostic US state tile heat map (extends `TILE_GRID_CELLS`); demo Kit-StateMap-Demo[-Vertical] in `scenes/SceneDemo.tsx`.
 - `ui`: Pill, Chip, Button, Toggle, ListGroup, Sheet, etc.; also `BrandTiles.tsx` (MonogramTile, StateBadge: trademark-free city/state/company markers, see docs/assets.md). `scenes`: JSON scene templates + SceneSequence (map scenes in `mapTemplates.tsx`; opt-in `depth` prop 'off'|'subtle'|'full' wraps layers in camera/DepthLayers, default 'off').

@@ -58,6 +58,10 @@ jobs:
             entry: src/kit/morph/entry.tsx
             comp: Kit-Morph-Demo
             times: 1.5,3.4,3.7,4.5,7
+          - suite: photos
+            entry: src/kit/photos/entry.tsx
+            comp: Kit-Photos-Demo,Kit-Photos-Demo-Vertical
+            times: 1.5,3.5,7,9
           - suite: brand
             entry: src/kit/brand/entry.tsx
             comp: Kit-Thumb-Demo,Kit-Thumb-Demo-Light

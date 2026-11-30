@@ -1,0 +1,294 @@
+{
+  "tag": "assets-v1",
+  "asset": "assets.zip",
+  "baseUrl": "https://github.com/buildwith-manish/ios-motion-kit/releases/download/assets-v1",
+  "dest": "public/kit/assets/",
+  "bytes": 11246915,
+  "sha256": "1341b883e81f4a7c513f999482d3b73dd0e1d2b0ffe15085b9244401164a4964",
+  "note": "Topic plates and object cutouts kept out of git. Fetch with: npm run kit:fetch-assets",
+  "files": [
+    {
+      "path": "objects/house.png",
+      "bytes": 721134,
+      "sha256": "640e8d07633cf692c50cd3d34fb18cadeb92de4ec15de51267d8b830aff9b6ca",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "object",
+      "name": "house",
+      "alpha": true
+    },
+    {
+      "path": "objects/grocery-bag.png",
+      "bytes": 611916,
+      "sha256": "dead024ecbf7845dfe9faed82df72b1a553e495b106d29cb66464de8d7978fe0",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "object",
+      "name": "grocery-bag",
+      "alpha": true
+    },
+    {
+      "path": "objects/shopping-cart.png",
+      "bytes": 816607,
+      "sha256": "b53137a47fa11e4ef5f48d6bbc670e2543aba27396a42addc93a3f05a5a51248",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "object",
+      "name": "shopping-cart",
+      "alpha": true
+    },
+    {
+      "path": "objects/car.png",
+      "bytes": 696844,
+      "sha256": "766e66794369b3289c6241b8841b2d2686ef02e6235ffaf1eeb26a8494c07d87",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "object",
+      "name": "car",
+      "alpha": true
+    },
+    {
+      "path": "objects/stroller.png",
+      "bytes": 743605,
+      "sha256": "49076ec7d97abd546688f88c94ce0728c26b9e1e40a652a0f0c5642636c0d347",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "object",
+      "name": "stroller",
+      "alpha": true
+    },
+    {
+      "path": "objects/stethoscope.png",
+      "bytes": 653912,
+      "sha256": "9687fc0b33b508129c7fbae21f7a6709451387a6643794286fe9865c46e7778a",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "object",
+      "name": "stethoscope",
+      "alpha": true
+    },
+    {
+      "path": "objects/piggy-bank.png",
+      "bytes": 627366,
+      "sha256": "cf44e189efadf18032d94371ebe0b236e525ec117a355bfa18069d3b2c35960a",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "object",
+      "name": "piggy-bank",
+      "alpha": true
+    },
+    {
+      "path": "objects/laptop.png",
+      "bytes": 678320,
+      "sha256": "10a51eb2f191e489a44ff608a46c500856d4ab4a9067e4a3cdc2596989969b91",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "object",
+      "name": "laptop",
+      "alpha": true
+    },
+    {
+      "path": "objects/calculator.png",
+      "bytes": 710022,
+      "sha256": "c62e2d8500fc45e8d3147ae5c420a1c9b7a20d6a5b0ab528cf088f6f16df2301",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "object",
+      "name": "calculator",
+      "alpha": true
+    },
+    {
+      "path": "objects/keys.png",
+      "bytes": 648592,
+      "sha256": "e40e855ace89f45751c92dc2a13be69648e91c22821ade3b99a9814a7053af22",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "object",
+      "name": "keys",
+      "alpha": true
+    },
+    {
+      "path": "objects/gas-pump.png",
+      "bytes": 553992,
+      "sha256": "b9a783729be5365b2576a388ea489ed2234f4f644a29675950a7a51802629b2b",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "object",
+      "name": "gas-pump",
+      "alpha": true
+    },
+    {
+      "path": "objects/pill-bottle.png",
+      "bytes": 627891,
+      "sha256": "0c5d040fcd432912d36fb493b13f743df3715dc46c58cf4b4c3fb664260a3371",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "object",
+      "name": "pill-bottle",
+      "alpha": true
+    },
+    {
+      "path": "objects/books.png",
+      "bytes": 726946,
+      "sha256": "1b9ad250b2ba1d0cb2721b8ad3362d52a521ee7e752f5f76cccfe41b86d893a1",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "object",
+      "name": "books",
+      "alpha": true
+    },
+    {
+      "path": "objects/light-bulb.png",
+      "bytes": 596337,
+      "sha256": "5c75505d5ed8a2c4a7c195fb5021a45b9d010152a47641cdd0ab438747180600",
+      "size": [
+        1024,
+        1024
+      ],
+      "kind": "object",
+      "name": "light-bulb",
+      "alpha": true
+    },
+    {
+      "path": "topics/housing.jpg",
+      "bytes": 244322,
+      "sha256": "3288229dbab8d06ad11f39d7bc0729a1eaa6e6ffb618a57e28f75b11b497ee16",
+      "size": [
+        1376,
+        768
+      ],
+      "kind": "topic",
+      "name": "housing"
+    },
+    {
+      "path": "topics/food.jpg",
+      "bytes": 179183,
+      "sha256": "986baa5a71a67d27d0db89e467c0f8f378099f8037d1e6147420c9097316c3c6",
+      "size": [
+        1376,
+        768
+      ],
+      "kind": "topic",
+      "name": "food"
+    },
+    {
+      "path": "topics/healthcare.jpg",
+      "bytes": 144764,
+      "sha256": "fb830bec631752b55fc6a8d4db8225e3740fe4817b31ddb592727a91a64c267f",
+      "size": [
+        1376,
+        768
+      ],
+      "kind": "topic",
+      "name": "healthcare"
+    },
+    {
+      "path": "topics/childcare.jpg",
+      "bytes": 154606,
+      "sha256": "13ff46e062650ff7790d11b085a8d068ca842b88231c0284cd226855f72e52f2",
+      "size": [
+        1376,
+        768
+      ],
+      "kind": "topic",
+      "name": "childcare"
+    },
+    {
+      "path": "topics/transport.jpg",
+      "bytes": 173528,
+      "sha256": "4eae0496ff7f5ce05c30337486539c68992eb5c2876736d72497a62f2d867b90",
+      "size": [
+        1376,
+        768
+      ],
+      "kind": "topic",
+      "name": "transport"
+    },
+    {
+      "path": "topics/education.jpg",
+      "bytes": 168490,
+      "sha256": "9af6292531d719362fe9717971c2f9652c2beb52bf009d4e777e5cd20036e03c",
+      "size": [
+        1376,
+        768
+      ],
+      "kind": "topic",
+      "name": "education"
+    },
+    {
+      "path": "topics/utilities.jpg",
+      "bytes": 129760,
+      "sha256": "719f9d81f0145c77673bc2bb320c0c117ffeda0295b6619f62d1b8bf21cfa4d9",
+      "size": [
+        1376,
+        768
+      ],
+      "kind": "topic",
+      "name": "utilities"
+    },
+    {
+      "path": "topics/jobs.jpg",
+      "bytes": 112624,
+      "sha256": "af3622f3ac1f5952bc3e1f0f1866ea14eac34541cd4bca3f6479458d85f38c0a",
+      "size": [
+        1376,
+        768
+      ],
+      "kind": "topic",
+      "name": "jobs"
+    },
+    {
+      "path": "topics/retirement.jpg",
+      "bytes": 322653,
+      "sha256": "4200d7cdda553e6711d5c00ecf17073a6d5f4987d78c094901e96ecc945a04b5",
+      "size": [
+        1376,
+        768
+      ],
+      "kind": "topic",
+      "name": "retirement"
+    },
+    {
+      "path": "topics/savings.jpg",
+      "bytes": 199468,
+      "sha256": "9d15e94c87ebeec756e262b0ceec5a01389cc3ab3b2c0fcab8e04e9404eb10a1",
+      "size": [
+        1376,
+        768
+      ],
+      "kind": "topic",
+      "name": "savings"
+    },
+    {
+      "path": "assets.index.json",
+      "bytes": 5281,
+      "sha256": "4c42ee4b76e708ebbe2d4dc6c2d8d328331b7d0265934b6f2c5ae8889c10284c"
+    }
+  ]
+}

@@ -28,6 +28,7 @@ import {layoutSceneSequence} from './sequence';
 import {MorphScene} from '../morph/MorphScene';
 import {renderLaidOutScene, sceneLayoutOf} from '../layouts';
 import {morphAt} from '../morph/link';
+import {ObjectStage, PhotoLayer, PhotoSourceProvider, contentTheme, plateRegions} from '../photos';
 import type {SceneDefinition, SceneDepthLevel, ScenePlacement, SceneSequenceOptions, SceneSequenceRenderOptions} from './types';
 
 /** Idle drift per depth level (off has none). Amplitude px / period seconds / scale at the design size. */
@@ -63,7 +64,29 @@ export interface SceneSequenceProps extends SceneSequenceOptions, SceneSequenceR
 export const sceneTierOf = (theme: Theme, scene: {motionTier?: MotionTier}, sequenceTier?: MotionTier): MotionTier =>
   scene.motionTier ?? sequenceTier ?? defaultTierFor(styleOf(theme).motion);
 
+/** Scene options given as a name or an options object; false / undefined = off. */
+const asOptions = <T extends {name: string}>(v: string | T | false | undefined): T | undefined => (!v ? undefined : typeof v === 'string' ? ({name: v} as T) : v);
+
+/** Opt-in `plate` / `object`: plate and object take the first third of the canvas, the template is laid out in the rest. Scenes without either are untouched. */
 const SceneTemplate: React.FC<{frame: number; theme: Theme; placement: ScenePlacement}> = ({frame, theme, placement}) => {
+  const {scene, start} = placement;
+  const plate = asOptions(scene.plate);
+  const object = asOptions(scene.object);
+  if (!plate && !object) return <SceneTemplateBody frame={frame} theme={theme} placement={placement} />;
+  const inner = contentTheme(theme);
+  const {content} = plateRegions(theme.canvas);
+  return (
+    <>
+      {plate && <PhotoLayer frame={frame} start={start} theme={theme} {...plate} />}
+      <div style={{position: 'absolute', left: content.left, top: content.top, width: content.width, height: content.height, overflow: 'hidden'}}>
+        <ThemeProvider theme={inner}><SceneTemplateBody frame={frame} theme={inner} placement={placement} /></ThemeProvider>
+      </div>
+      {object && <ObjectStage frame={frame} start={start} theme={theme} {...object} />}
+    </>
+  );
+};
+
+const SceneTemplateBody: React.FC<{frame: number; theme: Theme; placement: ScenePlacement}> = ({frame, theme, placement}) => {
   const {scene, start} = placement;
   const layout = sceneLayoutOf(scene, theme);
   if (layout !== 'default') {
@@ -184,6 +207,7 @@ export const SceneSequence: React.FC<SceneSequenceProps> = ({
   finish,
   kitRender,
   depth = 'off',
+  photos,
   morphs,
 }) => {
   const personality = styleOf(theme).motion;
@@ -230,5 +254,5 @@ export const SceneSequence: React.FC<SceneSequenceProps> = ({
     ? <Finish level={finish} finalOnly kitRender={kitRender}>{framed}</Finish>
     : framed;
 
-  return <ThemeProvider theme={theme}>{finished}</ThemeProvider>;
+  return <ThemeProvider theme={theme}>{photos ? <PhotoSourceProvider source={photos}>{finished}</PhotoSourceProvider> : finished}</ThemeProvider>;
 };

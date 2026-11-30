@@ -22,7 +22,7 @@ export const validNames = (kind: RegistryKind): string[] => {
 
 export const REGISTRY: Readonly<Record<RegistryKind, string[]>> = Object.fromEntries(REGISTRY_KINDS.map((k) => [k, validNames(k)])) as Record<RegistryKind, string[]>;
 
-const LABEL: Record<RegistryKind, string> = {look: 'look', skin: 'skin', layout: 'layout', sceneType: 'scene type', transition: 'transition', camera: 'camera', textStyle: 'text style'};
+const LABEL: Record<RegistryKind, string> = {look: 'look', skin: 'skin', layout: 'layout', sceneType: 'scene type', transition: 'transition', camera: 'camera', textStyle: 'text style', plate: 'plate', object: 'object'};
 
 /** Error text for an unknown name, listing every valid value; undefined when the name is valid. */
 export const unknownNameMessage = (kind: RegistryKind, value: string): string | undefined => {
