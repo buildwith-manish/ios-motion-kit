@@ -1,6 +1,6 @@
 import {readFileSync} from 'node:fs';
 import {describe, expect, it} from 'vitest';
-import {BLUR_MAX, CANVAS, MissingAssetError, OBJECT_NAMES, PLATE_NAMES, assetEntry, assetPath, checkEpisode, clampBlur, compileEpisode, contentTheme, createTheme, layoutSceneSequence, missingAssetMessage, nameSeed, objectPose, placeholderObject, placeholderPlate, platePush, plateRegions, resolvePlate, scrimColor, unknownNameMessage} from '../../src/kit';
+import {BLUR_MAX, CANVAS, MissingAssetError, OBJECT_NAMES, PLATE_NAMES, assetEntry, assetPath, checkEpisode, clampBlur, compileEpisode, contentTheme, createTheme, layoutSceneSequence, safeRect, missingAssetMessage, nameSeed, objectBox, objectPose, placeholderObject, placeholderPlate, platePush, plateRegions, resolvePlate, scrimColor, unknownNameMessage} from '../../src/kit';
 import {styleCheck} from '../../src/kit/gallery/pure';
 import manifest from '../../src/kit/project/sample/data.manifest.json';
 
@@ -78,6 +78,20 @@ describe('plate geometry and motion', () => {
       expect(dark).not.toBe(lite);
     }
   });
+  it('keeps the object inside the plate column and the title safe area, in both formats', () => {
+    for (const canvas of [CANVAS.landscape30, CANVAS.vertical30]) {
+      const t = createTheme({canvas});
+      const {plate} = plateRegions(canvas);
+      const s = safeRect(t, 'title');
+      for (const size of [0.3, 0.78, 1.2]) {
+        const b = objectBox(t, size);
+        expect(b.left).toBeGreaterThanOrEqual(Math.max(plate.left, s.left));
+        expect(b.top).toBeGreaterThanOrEqual(Math.max(plate.top, s.top));
+        expect(b.left + b.width).toBeLessThanOrEqual(Math.min(plate.left + plate.width, s.left + s.width));
+        expect(b.top + b.height).toBeLessThanOrEqual(Math.min(plate.top + plate.height, s.top + s.height));
+      }
+    }
+  });
   it('enters with a spring, then floats subtly', () => {
     expect(objectPose(0).opacity).toBe(0);
     const early = objectPose(0.5), late = objectPose(3);
@@ -119,6 +133,13 @@ describe('scene props and style check', () => {
     const out = compileEpisode(project as never, {...ctx, datasets: {}}) as {scenes: {plate?: unknown}[]};
     expect(out.scenes[0].plate).toBe('housing');
     expect(out.scenes[1].plate).toEqual({name: 'food', blur: 10});
+  });
+  it('leaves the device scene object (lockScreen / walletCard) alone', () => {
+    const device = {version: 1, name: 'x', format: 'shorts', look: 'systemDark', scenes: [{id: 'd', type: 'device', duration: 4, props: {object: 'walletCard', title: 'T'}}]};
+    expect(checkEpisode(device as never, ctx).filter((i) => /object/.test(i.message))).toEqual([]);
+    expect(styleCheck(device, 'p.json')).toEqual([]);
+    const scenes = layoutSceneSequence([{id: 'd', type: 'device', duration: 4, object: 'walletCard', title: 'T'} as never]);
+    expect(scenes.placements[0].scene).toMatchObject({object: 'walletCard'});
   });
   it('style-check lists valid names for unknown plate / object', () => {
     const ok = {version: 1, name: 'x', scenes: [{id: 'a', type: 'hook', props: {plate: 'housing', object: 'house'}}]};

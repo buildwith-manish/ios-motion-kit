@@ -18,7 +18,7 @@ Opt-in imagery for scenes: a blurred, scrimmed **plate** behind the content and 
 {"plate": {"name": "housing", "scrim": "dark", "blur": 12, "vignette": 0.6, "push": 0.04}, "object": {"name": "keys", "float": false, "size": 0.7}}
 ```
 
-`plate` / `object` work on every scene type, in `props` or on the scene. `kit:project-check` and `kit:style-check` list valid names for unknown ones. `SceneSequence photos="placeholder"` switches to synthetic images.
+`plate` works on every scene type; `object` on every type except `device`, whose own `object` (`lockScreen` / `walletCard`) keeps its meaning. Both go in `props` or on the scene. `kit:project-check` and `kit:style-check` list valid names for unknown ones. `SceneSequence photos="placeholder"` switches to synthetic images.
 
 ## Assets
 

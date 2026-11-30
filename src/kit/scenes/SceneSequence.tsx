@@ -71,7 +71,8 @@ const asOptions = <T extends {name: string}>(v: string | T | false | undefined):
 const SceneTemplate: React.FC<{frame: number; theme: Theme; placement: ScenePlacement}> = ({frame, theme, placement}) => {
   const {scene, start} = placement;
   const plate = asOptions(scene.plate);
-  const object = asOptions(scene.object);
+  // `device` scenes already use `object` for lockScreen / walletCard: unchanged, so they take no photo object.
+  const object = scene.type === 'device' ? undefined : asOptions(scene.object);
   if (!plate && !object) return <SceneTemplateBody frame={frame} theme={theme} placement={placement} />;
   const inner = contentTheme(theme);
   const {content} = plateRegions(theme.canvas);

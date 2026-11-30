@@ -52,6 +52,7 @@ export const collectStyleUsage = (project: Record<string, unknown>) => {
       if (str(bag.layout)) layouts.push({name: bag.layout as string, path: `${prefix}.layout`});
       if (str(bag.textStyle)) textStyles.push({name: bag.textStyle as string, path: `${prefix}.textStyle`});
       for (const [kind, list] of [['plate', plates], ['object', objects]] as const) {
+        if (kind === 'object' && raw.type === 'device') continue; // device scenes: object = lockScreen | walletCard
         const v = bag[kind];
         if (str(v)) list.push({name: v as string, path: `${prefix}.${kind}`});
         else if (isObj(v) && str(v.name)) list.push({name: v.name as string, path: `${prefix}.${kind}.name`});

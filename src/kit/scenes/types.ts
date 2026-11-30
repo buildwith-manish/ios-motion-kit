@@ -36,7 +36,7 @@ interface SceneBase {
   morph?: {id: string; fromRect: Rect; toRect: Rect};
   /** Topic plate behind the content (a name such as "housing", or options). The content is laid out in the other two thirds of the canvas. Default off. See src/kit/photos. */
   plate?: string | PlateOptions;
-  /** Cutout object (a name such as "house", or options) floating in front of the plate column. Default off. */
+  /** Cutout object (a name such as "house", or options) floating in front of the plate column. Default off. Not for `device` scenes: their `object` (lockScreen / walletCard) keeps its meaning. */
   object?: string | ObjectOptions;
 }
 

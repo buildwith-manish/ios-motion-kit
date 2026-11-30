@@ -98,6 +98,7 @@ export const checkEpisode = (project: unknown, ctx: EpisodeContext): EpisodeIssu
       if (isObj(raw.props)) nameAt(kind, raw.props[kind], `${p}.props.${kind}`);
     }
     for (const kind of ['plate', 'object'] as const) {
+      if (kind === 'object' && raw.type === 'device') continue; // device scenes: object = lockScreen | walletCard
       for (const [bag, prefix] of [[raw, p], [isObj(raw.props) ? raw.props : {}, `${p}.props`]] as const) {
         const v = bag[kind];
         if (typeof v === 'string') nameAt(kind, v, `${prefix}.${kind}`);

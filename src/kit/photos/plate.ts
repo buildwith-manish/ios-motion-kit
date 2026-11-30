@@ -1,9 +1,12 @@
 import {iosEase, iosSpring} from '../motion';
+import {safeRect} from '../tokens';
 import type {Canvas, Theme} from '../tokens';
 import type {ObjectOptions, PlateOptions, ScrimKind} from './types';
 
 export const PLATE_DEFAULTS = {scrimStrength: 0.55, blur: 6, vignette: 0.4, push: 0.06, pushSeconds: 14} as const;
 export const BLUR_MAX = 24;
+/** Share of the free room the object may fill: the rest absorbs the float and the spring rise. */
+const OBJECT_FIT = 0.9;
 export const OBJECT_DEFAULTS = {size: 0.78, delay: 0.25, floatSeconds: 6, floatAmount: 0.012, enterResponse: 0.7} as const;
 
 const clamp = (v: number, lo: number, hi: number): number => Math.min(hi, Math.max(lo, Number.isFinite(v) ? v : lo));
@@ -79,4 +82,18 @@ export const objectPose = (time: number, opts: Pick<ObjectOptions, 'float' | 'de
     float: floating && t > 0 ? Math.sin((2 * Math.PI * t) / OBJECT_DEFAULTS.floatSeconds) * OBJECT_DEFAULTS.floatAmount * clamp(t / 1.5, 0, 1) : 0,
     settled: t > OBJECT_DEFAULTS.enterResponse * 2,
   };
+};
+
+/**
+ * Square box of the object: `size` of the plate column's short side, but never outside the plate column intersected with the
+ * title safe area (inset a little more so the float and spring rise stay inside), centred in what is left.
+ */
+export const objectBox = (theme: Theme, size: number = OBJECT_DEFAULTS.size): PlateBox => {
+  const {plate} = plateRegions(theme.canvas);
+  const safe = safeRect(theme, 'title');
+  const left = Math.max(plate.left, safe.left), top = Math.max(plate.top, safe.top);
+  const right = Math.min(plate.left + plate.width, safe.left + safe.width), bottom = Math.min(plate.top + plate.height, safe.top + safe.height);
+  const room = Math.max(1, Math.min(right - left, bottom - top));
+  const side = Math.round(Math.min(Math.min(plate.width, plate.height) * clamp(size, 0.1, 1.2), room * OBJECT_FIT));
+  return {left: Math.round((left + right - side) / 2), top: Math.round((top + bottom - side) / 2), width: side, height: side};
 };
