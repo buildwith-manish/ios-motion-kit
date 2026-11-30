@@ -89,3 +89,7 @@ Names are validated by `kit:project-check`. Details and the calm-tier rules: `sr
 
 ## Plate and object (opt-in)
 Any scene accepts `plate: "housing"` (topic plate behind the content) and `object: "house"` (cutout in front of the plate column; not on `device` scenes, whose `object` is lockScreen / walletCard), or option objects; see `src/kit/photos/README.md`. With either set, the plate column takes the left third (top third in portrait) and the template is laid out in the other two thirds. Default off. `SceneSequence photos="placeholder"` draws synthetic images (CI demos).
+
+### `intro` scene
+
+`{"type": "intro", "duration": 2.4, "props": {"variant": "bars", "hitAt": 1.05}}` renders `IntroSting` as a scene (`introTemplate.tsx`). The `channelPack` is read from the project (`video.project.json` -> `channelPack`; the compiler copies it into the scene). `variant`: tile (default), bars, wordmark; `duration` 1.2-3.0 s; `hitAt` in seconds, positive and before the end. `kit:project-check` lists the valid variants for an unknown one. See `src/kit/intro/README.md`.

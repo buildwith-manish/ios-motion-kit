@@ -1,4 +1,5 @@
 import type {DataManifest} from '../data/manifest';
+import type {ChannelPack} from '../brand/channelPack';
 
 /** Episode project: one `video.project.json` describes a whole video; `compileEpisode` turns it into scenes. */
 export const EPISODE_FORMATS = ['shorts', 'long', 'square'] as const;
@@ -44,6 +45,8 @@ export interface EpisodeProject {
   format: EpisodeFormat;
   /** A look (`ocean`, `aurora`, `graphite`, `paper`), a style pack name (`systemDark`, `money`, ...) or `{extends, overrides}` (docs/style-pack-api.md). */
   look: EpisodeLook | string | {extends: string; overrides?: {accent?: string; motion?: 'calm' | 'normal' | 'punchy'}};
+  /** Channel identity (src/kit/brand). Required by `intro` scenes, which read it. */
+  channelPack?: ChannelPack;
   /** Optional skin name (registry `skin`). */
   skin?: string;
   /** Script file (`id,text` CSV or a JSON array of `{id, text}`), relative to the project. */

@@ -21,6 +21,7 @@ import {
 import {ChoroplethScene, FlyToCityScene, RegionHighlightScene, StateMapScene, TileGridScene} from './mapTemplates';
 import {ChartHeadlineScene} from './chartTemplates';
 import {DeviceScene} from './deviceTemplate';
+import {IntroScene} from './introTemplate';
 import {BreakdownScene, LongRankingScene, MethodScene, RankChangeScene, RecapScene, StepChartScene, ValueChangeScene, VersusScene, WaterfallScene} from './dataStoryTemplates';
 import {ChapterCard} from '../production/ChapterCard';
 import {DisclaimerCard} from '../production/DisclaimerCard';
@@ -147,6 +148,8 @@ const SceneTemplateBody: React.FC<{frame: number; theme: Theme; placement: Scene
       return <ChartHeadlineScene frame={frame} start={start} theme={theme} scene={scene} />;
     case 'device':
       return <DeviceScene frame={frame} start={start} theme={theme} scene={scene} />;
+    case 'intro':
+      return <IntroScene frame={frame} start={start} theme={theme} scene={scene} />;
   }
 };
 

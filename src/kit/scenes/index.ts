@@ -10,3 +10,4 @@ export * from './chartSceneValidation';
 export * from './chartHeadlineLayout';
 export * from './chartTemplates';
 export * from './deviceTemplate';
+export * from './introTemplate';

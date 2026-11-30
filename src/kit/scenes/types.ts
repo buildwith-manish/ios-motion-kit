@@ -3,6 +3,8 @@ import type {MoreChart} from '../charts/more/moreTypes';
 import type {AtmospherePreset} from '../background';
 import type {ShortfallBarsData, TickerStep} from '../dataviz';
 import type {FinishLevel} from '../finish';
+import type {ChannelPack} from '../brand/channelPack';
+import type {IntroVariant} from '../intro/pure';
 import type {TransitionKind, MotionBlurOption, MotionTier, Rect} from '../transitions';
 import type {CameraMoveName} from '../camera/moves';
 import type {LayoutName} from '../layouts/types';
@@ -433,6 +435,17 @@ export interface DeviceSceneData extends SceneBase {
   card?: {number?: string; holder?: string; expires?: string; brand?: string};
 }
 
+/** Channel intro sting as a scene. The channelPack comes from the project (JSON `channelPack`); `duration` is seconds, 1.2-3.0. */
+export interface IntroSceneData extends SceneBase {
+  type: 'intro';
+  /** tile (default), bars or wordmark. */
+  variant?: IntroVariant;
+  /** Second the hit lands (inside the scene). Default 1.05. */
+  hitAt?: number;
+  /** Set by the episode compiler from the project's channelPack; required when rendering. */
+  channelPack?: ChannelPack;
+}
+
 export type SceneDefinition =
   | HookSceneData
   | StatSceneData
@@ -459,7 +472,8 @@ export type SceneDefinition =
   | StateMapSceneData
   | FlyToCitySceneData
   | ChartHeadlineSceneData
-  | DeviceSceneData;
+  | DeviceSceneData
+  | IntroSceneData;
 
 export interface SceneTransitionWindow extends SceneTransition {
   kind: TransitionKind;

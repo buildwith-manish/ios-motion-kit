@@ -5,6 +5,8 @@ import {checkPropsDensity} from '../styles/density';
 import {resolvePackLook, validateLook} from '../styles/build';
 import {unknownNameMessage, validNames, type RegistryKind} from './registries';
 import {validateMotionOptions} from '../transitions/personality';
+import {validateChannelPack} from '../brand/channelPack';
+import {validateIntroSpec} from '../intro/pure';
 import {validateTypeSystem} from '../type/validate';
 import {EPISODE_FORMATS, EPISODE_LOOKS, type EpisodeContext, type EpisodeIssue} from './types';
 
@@ -42,6 +44,10 @@ export const checkEpisode = (project: unknown, ctx: EpisodeContext): EpisodeIssu
     if (m) add(path, m);
   };
   nameAt('skin', project.skin, 'skin');
+  if (project.channelPack !== undefined) {
+    if (!isObj(project.channelPack)) add('channelPack', 'channelPack must be an object');
+    else for (const m of validateChannelPack(project.channelPack as never)) add('channelPack', m);
+  }
   if (project.script !== undefined && typeof project.script !== 'string') add('script', 'script must be a file path string');
   if (project.autoSources !== undefined && typeof project.autoSources !== 'boolean') add('autoSources', 'autoSources must be true or false');
   if (project.datasets !== undefined) {
@@ -104,6 +110,17 @@ export const checkEpisode = (project: unknown, ctx: EpisodeContext): EpisodeIssu
         if (typeof v === 'string') nameAt(kind, v, `${prefix}.${kind}`);
         else if (isObj(v)) nameAt(kind, v.name, `${prefix}.${kind}.name`);
       }
+    }
+    if (raw.type === 'intro') {
+      const props = isObj(raw.props) ? raw.props : {};
+      nameAt('introVariant', props.variant, `${p}.props.variant`);
+      const where: Record<string, string> = {variant: 'props.variant', duration: 'duration', hitAt: 'props.hitAt'};
+      for (const e of validateIntroSpec({variant: undefined, duration: raw.duration, hitAt: props.hitAt}, '$')) {
+        const m = /^intro: \$\.(\w+): (.*)$/.exec(e);
+        if (m) add(`${p}.${where[m[1]] ?? m[1]}`, m[2]);
+      }
+      if (typeof props.hitAt === 'number' && typeof raw.duration === 'number' && props.hitAt >= raw.duration) add(`${p}.props.hitAt`, `hitAt (${props.hitAt}) must be earlier than duration (${raw.duration})`);
+      if (!isObj(project.channelPack)) add(`${p}`, 'scene type \"intro\" needs \"channelPack\" in the project file');
     }
     for (const m of validateMotionOptions(raw, p)) add(m.path, m.message);
     nameAt('camera', raw.cameraMove, `${p}.cameraMove`);
