@@ -339,6 +339,7 @@ jobs:
             ~/.cache/ms-playwright
             /tmp/chromium
           key: ${{ runner.os }}-kit-chromium-123.0.1-${{ hashFiles('package-lock.json') }}
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
       - run: node scripts/kit_render.mjs --preset preview --comp Kit-Intro-Demo --entry src/kit/intro/entry.tsx --out out/intro
       - uses: actions/upload-artifact@v4
         with: { name: intro-demo-mp4, path: out/intro, retention-days: 14, if-no-files-found: error }
