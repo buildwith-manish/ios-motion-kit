@@ -1,6 +1,6 @@
 # intro-kit
 - [x] 1 pure.ts timeline + poses + validateIntroSpec + tests
-- [ ] 2 introSoundCues (audio)
+- [x] 2 introSoundCues (audio) + tests
 - [ ] 3 IntroSting component (tile/bars/wordmark) + index export
 - [ ] 4 demo compositions + CI registration
 - [ ] 5 scene type intro (types, template, SceneSequence, validation, registry)
