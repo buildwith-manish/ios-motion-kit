@@ -31,6 +31,7 @@ on:
 
 jobs:
   render:
+    permissions: { contents: read, actions: read }
     uses: ./.github/workflows/reusable-render.yml
     with:
       comp: ${{ inputs.comp }}
