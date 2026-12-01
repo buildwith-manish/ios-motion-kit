@@ -5,6 +5,7 @@
   "description": "Reusable iOS-style motion kit for Remotion: tokens, glass, text, dataviz, transitions, camera, audio, qa.",
   "scripts": {
     "dev": "remotion studio src/index.ts --port=3000 --ipv4 --no-open",
+    "kit:preview": "node scripts/kit_fetch_data.mjs && remotion studio src/kit/demo/entry.tsx --port=3000 --ipv4",
     "typecheck": "tsc --noEmit",
     "build": "tsc --noEmit",
     "lint": "tsc --noEmit",

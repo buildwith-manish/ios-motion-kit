@@ -24,6 +24,12 @@ import {KitChartsCompositions} from './ChartsDemo';
 import {KitAudioSyncCompositions} from './AudioSyncDemo';
 import {KitLiquidCompositions} from './LiquidDemo';
 import {KitTypeCompositions} from './TypeDemo';
+import {KitNumberRollCompositions as KitNumberRollRoot} from './NumberRollDemo';
+import {KitFinishCompositions as KitFinishRoot} from './FinishDemo';
+import {KitUiCompositions as KitUiRoot} from '../ui/UiDemo';
+import {KitSceneCompositions as KitSceneRoot} from '../scenes/SceneDemo';
+import {KitDeviceCompositions as KitDeviceRoot} from '../device/DeviceDemo';
+import {KitEpisodeCompositions as KitEpisodeRoot} from '../project/EpisodeDemo';
 
 registerRoot(withKitFonts(() => (
   <>
@@ -46,6 +52,12 @@ registerRoot(withKitFonts(() => (
     <KitLiquidCompositions />
     <KitAudioSyncCompositions />
     <KitMapSceneRoot />
+    <KitNumberRollRoot />
+    <KitFinishRoot />
+    <KitUiRoot />
+    <KitSceneRoot />
+    <KitDeviceRoot />
+    <KitEpisodeRoot />
   </>
 )));
 export {KitNumberRollCompositions} from './NumberRollDemo';
