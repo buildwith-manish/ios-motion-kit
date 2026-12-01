@@ -59,7 +59,9 @@ jobs:
       - id: preset
         run: node "$KIT/scripts/kit_preset_env.mjs" "${{ inputs.preset }}" >> "$GITHUB_OUTPUT"
       - id: plan
-        run: node "$KIT/scripts/kit_ci_plan.mjs" --comp "${{ inputs.comp }}" --entry "${{ inputs.entry }}" --chunk-frames ${{ inputs.chunk_frames }} --frames "${{ inputs.frames }}"
+        run: |
+          FR=""; if [ -n "${{ inputs.frames }}" ]; then FR="--frames=${{ inputs.frames }}"; fi
+          node "$KIT/scripts/kit_ci_plan.mjs" --comp "${{ inputs.comp }}" --entry "${{ inputs.entry }}" --chunk-frames ${{ inputs.chunk_frames }} $FR
 
   render:
     needs: plan
