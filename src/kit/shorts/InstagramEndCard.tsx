@@ -10,12 +10,14 @@
 //         content gets a short vertical motion blur while it moves
 //   2.25  the touch lifts off the link and glides to row 2 of the sheet
 //   2.85  tap 2 presses row 2 (the page opens 0.1 s later, to 3.10)
-//   3.05+ the in-app page scrolls to the newest video (PART 2, not in this file yet)
+//   2.95  the in-app page rises over the sheet (one spring, no bounce, to 3.10); the
+//         sheet fades and dims, the page content fades in (60 ms apart)
+//   3.10  the page scrolls to the newest video (fast start, long decay, tiny rubber-band);
+//         vertical motion blur on the scrolling content only; the card drifts 1.5 % on hold
 //
-// PART 1 of 2. This file holds: constants, pure layout, touch paths, sheet
-// state, the pure scroll physics (spec principle 12) and the render of the
-// profile and the Links sheet. PART 2 adds the in-app page, the scroll render
-// and the "Latest video" card.
+// Constants, pure layout, touch paths, sheet state, the pure scroll physics
+// (spec principle 12), the pure page state and the render of the profile, the
+// Links sheet and the in-app page with the "Latest video" card.
 //
 // Pure function of `frame` + `fps`; every time is in seconds and comes from
 // `SHORT_END_CARD_TIMELINE.instagram`. Every raw number comes from `./tokens`
@@ -64,6 +66,19 @@ export const INSTAGRAM_SCROLL_DECAY_PER_MS = 0.998;
 export const INSTAGRAM_SCROLL_RUBBER_FRACTION = 0.015;
 export const INSTAGRAM_SCROLL_SETTLE_SECONDS = 0.3;
 
+/** In-app page: height (a multiple of GRID, keeps the headline band above it clear) and the card's thumbnail ratio. */
+export const INSTAGRAM_PAGE_HEIGHT = 120 * GRID;
+export const INSTAGRAM_THUMB_ASPECT = 16 / 9;
+
+/** Blur on the scrolling page content: capped at 8 px (= one grid step). */
+export const INSTAGRAM_SCROLL_BLUR_CAP_PX = GRID;
+
+/** The latest-video thumbnail drifts this much (scale) over the hold (principle 9: 1-2 %). */
+export const INSTAGRAM_THUMB_DRIFT_SCALE = 0.015;
+
+/** Page content (header, brand rows) fades in this far apart (spec: 40-80 ms). */
+export const INSTAGRAM_PAGE_STAGGER_SECONDS = 0.06;
+
 /** Line heights as multiples of the font size. */
 const LABEL_LINE = 1.2;
 const TEXT_LINE = 1.3;
@@ -80,6 +95,7 @@ const BUTTON_FILL_OPACITY = 0.08;
 const ROW_FILL_OPACITY = 0.06;
 
 const SVG_FILTER_ID = 'kit-ig-sheet-motion-blur';
+const SCROLL_FILTER_ID = 'kit-ig-scroll-motion-blur';
 
 /** Continuous (squircle) corners where the renderer supports `corner-shape`; plain radius elsewhere. */
 const continuousCorners = {cornerShape: 'squircle'} as CSSProperties;
@@ -171,6 +187,9 @@ export interface InstagramEndCardProps {
   secondaryButtonLabel?: string;
   /** Title of the Links sheet. */
   linksTitle?: string;
+  /** Label above the card and the badge on its thumbnail. */
+  latestLabel?: string;
+  newestLabel?: string;
   /** Defaults to the table in timing.ts. */
   timeline?: ShortEndCardTimeline;
 }
@@ -195,6 +214,29 @@ export interface InstagramEndCardLayout {
   touchFrom: Point;
   linkCenter: Point;
   row2Center: Point;
+  /** In-app page rect in canvas coordinates (inside the safe zone, over the card). */
+  page: Rect;
+  /** Fixed header, relative to the page's own box: close button and title. */
+  closeButton: Rect;
+  pageTitle: Rect;
+  /** Scrolling viewport below the header, relative to the page's own box. */
+  pageViewport: Rect;
+  /** Scrolling content, relative to the viewport's padded box (x from the page padding), unscrolled. */
+  brandAvatar: Rect;
+  brandName: Rect;
+  chip: Rect;
+  tagline: Rect;
+  subscribe: Rect;
+  /** Empty space that keeps the card below the fold. */
+  spacer: Rect;
+  latestLabel: Rect;
+  card: Rect;
+  /** Card parts, relative to the card. */
+  thumb: Rect;
+  badge: Rect;
+  cardTitle: Rect;
+  /** Distance that brings the whole card into view, in canvas px. */
+  scrollTravel: number;
 }
 
 /** Pure layout, derived only from the shorts tokens and the theme's unit. */
@@ -240,6 +282,39 @@ export const instagramEndCardLayout = (
   const sheetHeight = 2 * pad + row2.y + row2.height;
   const sheet: Rect = {x, y: bottom - sheetHeight, width: panelWidth, height: sheetHeight};
 
+  // In-app page: bottom-aligned with the panel, header fixed, content scrolls below it.
+  const pageHeight = INSTAGRAM_PAGE_HEIGHT * u;
+  const page: Rect = {x, y: bottom - pageHeight, width: panelWidth, height: pageHeight};
+  const closeButton: Rect = {x: pad, y: pad, width: rowHeight, height: rowHeight};
+  const pageTitle: Rect = {x: pad + rowHeight + small, y: pad, width: innerWidth - 2 * (rowHeight + small), height: rowHeight};
+  const viewportTop = pad + rowHeight + gap;
+  const pageViewport: Rect = {x: 0, y: viewportTop, width: panelWidth, height: pageHeight - viewportTop};
+
+  const brandAvatar: Rect = {x: 0, y: gap, width: avatarSize, height: avatarSize};
+  const brandName: Rect = {x: avatarSize + small, y: gap, width: innerWidth - avatarSize - small, height: avatarSize};
+  const chipHeight = 5 * GRID * u;
+  const chip: Rect = {x: 0, y: brandAvatar.y + avatarSize + gap, width: innerWidth / 3, height: chipHeight};
+  const tagline: Rect = {x: 0, y: chip.y + chipHeight + small, width: innerWidth, height: 2 * labelPx * TEXT_LINE};
+  const subscribe: Rect = {x: 0, y: tagline.y + tagline.height + gap, width: innerWidth, height: rowHeight};
+  const subscribeBottom = subscribe.y + subscribe.height;
+  // The label of the latest-video card starts exactly at the fold (bottom of the viewport).
+  const foldY = pageViewport.height;
+  const spacer: Rect = {x: 0, y: subscribeBottom, width: innerWidth, height: Math.max(0, foldY - subscribeBottom)};
+  const latestLabel: Rect = {x: 0, y: foldY, width: innerWidth, height: labelPx * LABEL_LINE};
+  const thumbHeight = innerWidth / INSTAGRAM_THUMB_ASPECT;
+  const cardTitleHeight = 2 * labelPx * TEXT_LINE;
+  const card: Rect = {
+    x: 0,
+    y: latestLabel.y + latestLabel.height + small,
+    width: innerWidth,
+    height: thumbHeight + small + cardTitleHeight,
+  };
+  const thumb: Rect = {x: 0, y: 0, width: innerWidth, height: thumbHeight};
+  const badge: Rect = {x: small, y: small, width: innerWidth / 5, height: chipHeight};
+  const cardTitle: Rect = {x: 0, y: thumbHeight + small, width: innerWidth, height: cardTitleHeight};
+  // Card (with the bottom padding) ends at the bottom of the viewport.
+  const scrollTravel = card.y + card.height + pad - foldY;
+
   return {
     panel,
     avatar,
@@ -255,6 +330,22 @@ export const instagramEndCardLayout = (
     touchFrom: {x: panel.x + panelWidth - pad, y: panel.y + panelHeight - pad},
     linkCenter: {x: panel.x + pad + link.x + link.width / 2, y: panel.y + pad + link.y + link.height / 2},
     row2Center: {x: sheet.x + pad + row2.x + row2.width / 2, y: sheet.y + pad + row2.y + row2.height / 2},
+    page,
+    closeButton,
+    pageTitle,
+    pageViewport,
+    brandAvatar,
+    brandName,
+    chip,
+    tagline,
+    subscribe,
+    spacer,
+    latestLabel,
+    card,
+    thumb,
+    badge,
+    cardTitle,
+    scrollTravel,
   };
 };
 
@@ -336,6 +427,73 @@ export const instagramSheetStateAt = (
 const clamp01 = (n: number): number => Math.min(1, Math.max(0, n));
 const lerp = (a: number, b: number, k: number): number => a + (b - a) * k;
 
+/** Resolved page state at one instant. */
+export interface InstagramPageState {
+  /** Page open progress: one critically damped spring over the open window (no bounce). */
+  open: number;
+  /** translateY of the page in canvas px (positive = below its resting place). */
+  offsetY: number;
+  /** Opacity of the Links sheet (fades out as the page rises) and of the dim over it. */
+  sheetOpacity: number;
+  /** Fade-in of the fixed header and of the brand rows, in order: header, brand, chip, tagline, subscribe. */
+  headerIn: number;
+  brandIn: number;
+  chipIn: number;
+  taglineIn: number;
+  subscribeIn: number;
+  /** Scroll of the page content (fraction may pass 1 by the rubber-band). */
+  scroll: InstagramScrollState;
+  /** Vertical blur length of the scrolling content in px (0 below 1 px/frame, capped at 8). */
+  blurPx: number;
+  /** Scale of the thumbnail over the hold (1 to 1 + 1.5 %). */
+  thumbScale: number;
+}
+
+/** Page rises a short distance while it fades in (the open window is only about 0.15 s long). */
+const PAGE_RISE = 12 * GRID;
+
+/** Pure page state at `seconds`; `fps` only sets the previous-frame sample for the blur. */
+export const instagramPageStateAt = (
+  layout: InstagramEndCardLayout,
+  theme: Theme,
+  tl: ShortEndCardTimeline,
+  seconds: number,
+  fps: number,
+): InstagramPageState => {
+  const u = unit(theme);
+  const win = instagramPageOpenWindow(tl);
+  // Critically damped spring whose response equals the window: ~98.6 % there at the end.
+  const response = Math.max(win.end - win.start, 1 / fps);
+  const open = clamp01(iosSpring(seconds - win.start, response));
+  const fadeIn = (k: number): number =>
+    clamp01(iosSpring(seconds - (win.start + k * INSTAGRAM_PAGE_STAGGER_SECONDS), SPRING.SNAPPY));
+
+  const scrollAt = (s: number): InstagramScrollState => instagramScrollAt(s, tl.morphEnd, layout.scrollTravel);
+  const scroll = scrollAt(seconds);
+  const prev = scrollAt(seconds - 1 / fps);
+  const blur = blurFromVelocity({y: prev.offset}, {y: scroll.offset}, {max: INSTAGRAM_SCROLL_BLUR_CAP_PX});
+
+  // Drift over the hold: from the end of the open window to the loop fade, eased in and out.
+  const driftSpan = Math.max(tl.loopFade - win.end, 1 / fps);
+  const d = clamp01((seconds - win.end) / driftSpan);
+  const thumbScale = 1 + INSTAGRAM_THUMB_DRIFT_SCALE * d * d * (3 - 2 * d);
+
+  return {
+    open,
+    offsetY: (1 - open) * PAGE_RISE * u,
+    sheetOpacity: 1 - open,
+    headerIn: fadeIn(0),
+    brandIn: fadeIn(1),
+    chipIn: fadeIn(2),
+    taglineIn: fadeIn(3),
+    subscribeIn: fadeIn(4),
+    scroll,
+    blurPx: blur.length,
+    thumbScale,
+  };
+};
+
+
 /** Row items enter on a small, critically damped spring. */
 const itemEnter = (seconds: number, start: number): {opacity: number; rise: number} => {
   const p = clamp01(iosSpring(seconds - start, SPRING.SNAPPY));
@@ -354,6 +512,8 @@ export const InstagramEndCard: React.FC<InstagramEndCardProps> = ({
   primaryButtonLabel = 'Follow',
   secondaryButtonLabel = 'Message',
   linksTitle = 'Links',
+  latestLabel = 'Latest video',
+  newestLabel = 'Newest',
   timeline = SHORT_END_CARD_TIMELINE.instagram,
 }) => {
   const tl = timeline;
@@ -371,6 +531,11 @@ export const InstagramEndCard: React.FC<InstagramEndCardProps> = ({
   const sheet = instagramSheetStateAt(layout, theme, tl, seconds, fps);
   const sheetVisible = sheet.shown > 0;
   const blurStyle: CSSProperties = sheet.blurPx > 0 ? {filter: `url(#${SVG_FILTER_ID})`} : {};
+
+  // In-app page: one spring, the sheet fades behind it; scroll blur on the scrolling content only.
+  const page = instagramPageStateAt(layout, theme, tl, seconds, fps);
+  const pageVisible = page.open > 0;
+  const scrollBlurStyle: CSSProperties = page.blurPx > 0 ? {filter: `url(#${SCROLL_FILTER_ID})`} : {};
 
   // Press feedback: tap 1 lives on the bio link, tap 2 on row 2 of the sheet.
   const tap1 = touchPointStateAt(touch.tap1, seconds);
@@ -444,6 +609,9 @@ export const InstagramEndCard: React.FC<InstagramEndCardProps> = ({
         <defs>
           <filter id={SVG_FILTER_ID} x="-5%" y="-20%" width="110%" height="140%">
             <feGaussianBlur stdDeviation={`0 ${sheet.blurPx / 2}`} />
+          </filter>
+          <filter id={SCROLL_FILTER_ID} x="-5%" y="-20%" width="110%" height="140%">
+            <feGaussianBlur stdDeviation={`0 ${page.blurPx / 2}`} />
           </filter>
         </defs>
       </svg>
@@ -579,6 +747,7 @@ export const InstagramEndCard: React.FC<InstagramEndCardProps> = ({
             ...continuousCorners,
             boxShadow: sheetElevation ? elevationCss(sheetElevation, u) : 'none',
             transform: `translateY(${sheet.offsetY}px)`,
+            opacity: page.sheetOpacity,
           }}
         >
           <Glass tier="sheet" theme={theme} radius={sheetRadius} width="100%" height="100%" style={continuousCorners}>
@@ -606,6 +775,246 @@ export const InstagramEndCard: React.FC<InstagramEndCardProps> = ({
                 opacity: sheetRowsIn.opacity * row2Dim,
                 transform: `translateY(${sheetRowsIn.rise}px) scale(${row2Scale})`,
               })}
+            </div>
+            {/* Hairline outer border at low opacity, like the base panel. */}
+            <div
+              aria-hidden
+              style={{
+                position: 'absolute',
+                inset: 0,
+                borderRadius: 'inherit',
+                ...continuousCorners,
+                boxShadow: `inset 0 0 0 ${GLASS.outerBorderWidthPx * u}px ${rgba(ink, GLASS.outerBorderOpacity)}`,
+                pointerEvents: 'none',
+              }}
+            />
+          </Glass>
+        </div>
+      ) : null}
+
+      {pageVisible ? (
+        /* In-app page: glass tier "sheet"; header fixed, content translated by -offset, blur on the content only. */
+        <div
+          style={{
+            position: 'absolute',
+            left: layout.page.x,
+            top: layout.page.y,
+            width: layout.page.width,
+            height: layout.page.height,
+            borderRadius: sheetRadius,
+            ...continuousCorners,
+            boxShadow: sheetElevation ? elevationCss(sheetElevation, u) : 'none',
+            opacity: page.open,
+            transform: `translateY(${page.offsetY}px)`,
+          }}
+        >
+          <Glass tier="sheet" theme={theme} radius={sheetRadius} width="100%" height="100%" style={continuousCorners}>
+            {/* Fixed header: close button + title. */}
+            <div
+              style={{
+                position: 'absolute',
+                left: layout.closeButton.x,
+                top: layout.closeButton.y,
+                width: layout.closeButton.width,
+                height: layout.closeButton.height,
+                ...buttonBase,
+                borderRadius: '50%',
+                background: rgba(ink, BUTTON_FILL_OPACITY),
+                opacity: page.headerIn,
+              }}
+            >
+              {'\u00D7'}
+            </div>
+            <div
+              style={{
+                position: 'absolute',
+                left: layout.pageTitle.x,
+                top: layout.pageTitle.y,
+                width: layout.pageTitle.width,
+                height: layout.pageTitle.height,
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                opacity: page.headerIn,
+              }}
+            >
+              <span style={{...labelStyle, overflow: 'hidden', textOverflow: 'ellipsis'}}>{config.instagram.pageTitle}</span>
+            </div>
+
+            {/* Scrolling viewport: clips the content below the header. */}
+            <div
+              style={{
+                position: 'absolute',
+                left: layout.pageViewport.x,
+                top: layout.pageViewport.y,
+                width: layout.pageViewport.width,
+                height: layout.pageViewport.height,
+                overflow: 'hidden',
+                borderRadius: `0 0 ${sheetRadius}px ${sheetRadius}px`,
+              }}
+            >
+              <div
+                style={{
+                  position: 'absolute',
+                  left: pad,
+                  top: 0,
+                  width: layout.pageViewport.width - 2 * pad,
+                  height: layout.card.y + layout.card.height,
+                  transform: `translateY(${-page.scroll.offset}px)`,
+                  ...scrollBlurStyle,
+                }}
+              >
+                <Img
+                  src={config.avatarSrc}
+                  style={{
+                    position: 'absolute',
+                    left: layout.brandAvatar.x,
+                    top: layout.brandAvatar.y,
+                    width: layout.brandAvatar.width,
+                    height: layout.brandAvatar.height,
+                    borderRadius: '50%',
+                    objectFit: 'cover',
+                    opacity: page.brandIn,
+                  }}
+                />
+                <div
+                  style={{
+                    position: 'absolute',
+                    left: layout.brandName.x,
+                    top: layout.brandName.y,
+                    width: layout.brandName.width,
+                    height: layout.brandName.height,
+                    display: 'flex',
+                    flexDirection: 'column',
+                    justifyContent: 'center',
+                    opacity: page.brandIn,
+                  }}
+                >
+                  <span style={{...labelStyle, overflow: 'hidden', textOverflow: 'ellipsis'}}>{config.instagram.name}</span>
+                  <span style={{...bodyStyle, color: soft, overflow: 'hidden', textOverflow: 'ellipsis'}}>
+                    {config.instagram.handle}
+                  </span>
+                </div>
+                <div
+                  style={{
+                    ...buttonBase,
+                    position: 'absolute',
+                    left: layout.chip.x,
+                    top: layout.chip.y,
+                    width: layout.chip.width,
+                    height: layout.chip.height,
+                    color: soft,
+                    background: rgba(ink, ROW_FILL_OPACITY),
+                    opacity: page.chipIn,
+                  }}
+                >
+                  {config.instagram.chip}
+                </div>
+                <div
+                  style={{
+                    ...bodyStyle,
+                    position: 'absolute',
+                    left: layout.tagline.x,
+                    top: layout.tagline.y,
+                    width: layout.tagline.width,
+                    height: layout.tagline.height,
+                    whiteSpace: 'normal',
+                    overflow: 'hidden',
+                    opacity: page.taglineIn,
+                  }}
+                >
+                  {config.instagram.tagline}
+                </div>
+                <div
+                  style={{
+                    ...buttonBase,
+                    position: 'absolute',
+                    left: layout.subscribe.x,
+                    top: layout.subscribe.y,
+                    width: layout.subscribe.width,
+                    height: layout.subscribe.height,
+                    color: theme.colors.onAccent,
+                    background: theme.colors.accent,
+                    opacity: page.subscribeIn,
+                  }}
+                >
+                  {config.instagram.subscribeLabel}
+                </div>
+
+                {/* Below the fold: label, then the card (thumbnail, badge, title). */}
+                <div
+                  style={{
+                    ...labelStyle,
+                    position: 'absolute',
+                    left: layout.latestLabel.x,
+                    top: layout.latestLabel.y,
+                    width: layout.latestLabel.width,
+                    height: layout.latestLabel.height,
+                    color: soft,
+                  }}
+                >
+                  {latestLabel}
+                </div>
+                <div
+                  style={{
+                    position: 'absolute',
+                    left: layout.card.x,
+                    top: layout.card.y,
+                    width: layout.card.width,
+                    height: layout.card.height,
+                  }}
+                >
+                  <div
+                    style={{
+                      position: 'absolute',
+                      left: layout.thumb.x,
+                      top: layout.thumb.y,
+                      width: layout.thumb.width,
+                      height: layout.thumb.height,
+                      overflow: 'hidden',
+                      borderRadius: RADIUS.thumbnail * u,
+                    }}
+                  >
+                    <Img
+                      src={config.thumbnailSrc}
+                      style={{
+                        width: '100%',
+                        height: '100%',
+                        objectFit: 'cover',
+                        transform: `scale(${page.thumbScale})`,
+                      }}
+                    />
+                  </div>
+                  <div
+                    style={{
+                      ...buttonBase,
+                      position: 'absolute',
+                      left: layout.badge.x,
+                      top: layout.badge.y,
+                      width: layout.badge.width,
+                      height: layout.badge.height,
+                      color: theme.colors.onAccent,
+                      background: theme.colors.accent,
+                    }}
+                  >
+                    {newestLabel}
+                  </div>
+                  <div
+                    style={{
+                      ...bodyStyle,
+                      position: 'absolute',
+                      left: layout.cardTitle.x,
+                      top: layout.cardTitle.y,
+                      width: layout.cardTitle.width,
+                      height: layout.cardTitle.height,
+                      whiteSpace: 'normal',
+                      overflow: 'hidden',
+                    }}
+                  >
+                    {config.longVideoTitle}
+                  </div>
+                </div>
+              </div>
             </div>
             {/* Hairline outer border at low opacity, like the base panel. */}
             <div
