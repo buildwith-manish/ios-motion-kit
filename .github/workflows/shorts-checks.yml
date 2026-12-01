@@ -1,0 +1,28 @@
+# Checks for src/kit/shorts/ so Claude sessions never need to run them locally.
+name: shorts-checks
+on:
+  push:
+    paths: ['src/kit/shorts/**', 'tests/kit/shorts*', '.github/workflows/shorts-checks.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 20, cache: npm }
+      - run: npm ci
+      - run: npx tsc --noEmit
+      - run: npx vitest run tests/kit/shorts --passWithNoTests
+      - run: node scripts/kit_token_lint.mjs
+      - run: node scripts/kit_size_guard.mjs
+      - run: node scripts/kit_contrast_tokens.mjs
+      - run: node scripts/kit_ios_check.mjs --static-only
+      - name: Shorts audit
+        run: |
+          [ -d src/kit/shorts ] || exit 0
+          if grep -rnE '#[0-9a-fA-F]{3,8}\b' src/kit/shorts --include=*.ts --include=*.tsx --exclude=tokens.ts; then echo "::error::raw hex outside tokens.ts"; exit 1; fi
+          if grep -rniE 'PayRanked|staticFile|Dynamic Island|SF Symbol' src/kit/shorts; then echo "::error::forbidden string"; exit 1; fi
+          if grep -rniE 'confetti|ripple|shine|glow' src/kit/shorts --include=*.ts --include=*.tsx; then echo "::error::forbidden effect"; exit 1; fi
