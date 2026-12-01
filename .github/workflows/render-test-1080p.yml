@@ -1,20 +1,28 @@
 # Manual smoke test for the split-render pipeline: calls reusable-render.yml on this same repo (kit_dir: '.'),
 # at the final-1080 preset, split into enough pieces to land in the 80-120 job range. The merged mp4 shows up as
 # a workflow artifact ("render-test-1080p") to download from the run's Summary page.
+#
+# Default target is Kit-Gallery: a 1920x1080 sweep over every style pack x chart skin x chart type x layout
+# (32 cells x 1.5s @ 30fps = 1440 frames, 48s) -- a one-clip tour of the whole kit (src/kit/gallery).
 name: Render test (1080p, split render)
 on:
   workflow_dispatch:
     inputs:
       comp:
-        description: 'Composition id (a small, already-registered demo; default is a ~21s 1920x1080 reel)'
+        description: 'Composition id (default: the full-kit gallery sweep, 1920x1080, ~48s)'
         required: false
         type: string
-        default: Kit-Production-Demo
+        default: Kit-Gallery
+      entry:
+        description: 'Remotion entry file for that composition'
+        required: false
+        type: string
+        default: src/kit/gallery/entry.tsx
       chunk_frames:
-        description: 'Frames per job. ~6 gives ~105 jobs, ~8 gives ~79 jobs for the 630-frame default composition.'
+        description: 'Frames per job. 15 gives ~96 jobs for the 1440-frame default gallery composition.'
         required: false
         type: number
-        default: 6
+        default: 15
       preset:
         description: 'render-presets.json preset'
         required: false
@@ -26,7 +34,7 @@ jobs:
     uses: ./.github/workflows/reusable-render.yml
     with:
       comp: ${{ inputs.comp }}
-      entry: src/index.ts
+      entry: ${{ inputs.entry }}
       kit_dir: '.'
       chunk_frames: ${{ inputs.chunk_frames }}
       preset: ${{ inputs.preset }}
