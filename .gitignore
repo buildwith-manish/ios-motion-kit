@@ -25,6 +25,9 @@ public/kit/music/*.wav
 # topic plates + object cutouts: published as Release assets-v1 (assets-manifest.json), fetched with `npm run kit:fetch-assets`
 public/kit/assets/
 
+# shorts end card assets (avatar, thumbnail, link-page poster, nine SFX, Fontshare faces): fetched from the PayRanked-video3 video repo (src/kit/shorts/README.md)
+public/kit/shorts/
+
 # SFX report output (scripts/sfx_report.py)
 dist/
 

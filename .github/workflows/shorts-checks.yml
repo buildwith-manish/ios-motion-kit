@@ -1,0 +1,25 @@
+# Checks for src/kit/shorts/ so sessions never need to run them locally: the generic kit gates only
+# (typecheck, the shorts tests, the kit lints). The pack is the REAL end card ported from the video
+# repo on purpose -- its platform palettes, real copy and static files are the point -- so no brand
+# or token rules are enforced on it.
+name: shorts-checks
+on:
+  push:
+    paths: ['src/kit/shorts/**', 'tests/kit/shorts*', '.github/workflows/shorts-checks.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 20, cache: npm }
+      - run: npm ci
+      - run: npx tsc --noEmit
+      - run: npx vitest run tests/kit/shorts --passWithNoTests
+      - run: node scripts/kit_token_lint.mjs
+      - run: node scripts/kit_size_guard.mjs
+      - run: node scripts/kit_contrast_tokens.mjs
+      - run: node scripts/kit_ios_check.mjs --static-only
