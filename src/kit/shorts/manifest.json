@@ -1,0 +1,38 @@
+{
+ "hit_big": {
+  "dur": 3.279,
+  "peak": 0.0
+ },
+ "whoosh_s": {
+  "dur": 0.45,
+  "peak": 0.27
+ },
+ "pop": {
+  "dur": 0.4,
+  "peak": 0.0
+ },
+ "tap_0": {
+  "dur": 0.12,
+  "peak": 0.0
+ },
+ "tap_1": {
+  "dur": 0.12,
+  "peak": 0.0
+ },
+ "click": {
+  "dur": 0.1417,
+  "peak": 0.0
+ },
+ "whoosh_m": {
+  "dur": 0.8,
+  "peak": 0.464
+ },
+ "shimmer": {
+  "dur": 2.6,
+  "peak": 1.0
+ },
+ "swish": {
+  "dur": 0.24,
+  "peak": 0.12
+ }
+}
