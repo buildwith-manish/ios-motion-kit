@@ -21,8 +21,8 @@ on:
       chunk_frames:
         description: 'Frames per job. 15 gives ~96 jobs for the 1440-frame default gallery composition.'
         required: false
-        type: number
-        default: 15
+        type: string
+        default: '15'
       preset:
         description: 'render-presets.json preset'
         required: false
@@ -36,7 +36,7 @@ jobs:
       comp: ${{ inputs.comp }}
       entry: ${{ inputs.entry }}
       kit_dir: '.'
-      chunk_frames: ${{ inputs.chunk_frames }}
+      chunk_frames: ${{ fromJson(inputs.chunk_frames) }}
       preset: ${{ inputs.preset }}
       output_name: render-test-1080p
     secrets:
