@@ -6,6 +6,7 @@
 import React from 'react';
 import {registerRoot} from 'remotion';
 import {withKitFonts} from '../tokens/FontGate';
+import {KitAllCompositions} from './AllCompositions';
 import {KitDemoCompositions} from './TokensDemo';
 import {KitTransitionsCompositions} from './TransitionsDemo';
 import {KitAudioCompositions} from './AudioDemo';
@@ -31,35 +32,7 @@ import {KitSceneCompositions as KitSceneRoot} from '../scenes/SceneDemo';
 import {KitDeviceCompositions as KitDeviceRoot} from '../device/DeviceDemo';
 import {KitEpisodeCompositions as KitEpisodeRoot} from '../project/EpisodeDemo';
 
-registerRoot(withKitFonts(() => (
-  <>
-    <KitDemoCompositions />
-    <KitTransitionsCompositions />
-    <KitAudioCompositions />
-    <KitCameraCompositions />
-    <KitTextCompositions />
-    <KitTypeCompositions />
-    <KitQaCompositions />
-    <KitDatavizCompositions />
-    <KitAtmosphereCompositions />
-    <KitIconsCompositionsRoot />
-    <KitTimingCompositions />
-    <KitMapCompositions />
-    <KitMetroCompositions />
-    <KitFlyCompositions />
-    <KitFormatCompositions />
-    <KitChartsCompositions />
-    <KitLiquidCompositions />
-    <KitAudioSyncCompositions />
-    <KitMapSceneRoot />
-    <KitNumberRollRoot />
-    <KitFinishRoot />
-    <KitUiRoot />
-    <KitSceneRoot />
-    <KitDeviceRoot />
-    <KitEpisodeRoot />
-  </>
-)));
+registerRoot(withKitFonts(() => <KitAllCompositions />));
 export {KitNumberRollCompositions} from './NumberRollDemo';
 export {KitFinishCompositions} from './FinishDemo';
 export {KitIconsCompositions} from '../icons/IconsDemo';

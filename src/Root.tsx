@@ -1,25 +1,6 @@
 import React from 'react';
-import {
-  KitAudioCompositions,
-  KitCameraCompositions,
-  KitDatavizCompositions,
-  KitMapCompositions,
-  KitDemoCompositions,
-  KitQaCompositions,
-  KitTextCompositions,
-  KitTransitionsCompositions,
-} from './kit/demo';
+import {withKitFonts} from './kit/tokens/FontGate';
+import {KitAllCompositions} from './kit/demo/AllCompositions';
 
-/** Kit-only root: every demo composition group registered exactly once (same set as src/kit/demo/entry.tsx). */
-export const Root: React.FC = () => (
-  <>
-    <KitDemoCompositions />
-    <KitTransitionsCompositions />
-    <KitAudioCompositions />
-    <KitCameraCompositions />
-    <KitTextCompositions />
-    <KitQaCompositions />
-    <KitDatavizCompositions />
-    <KitMapCompositions />
-  </>
-);
+/** Kit root: every demo composition group (see src/kit/demo/AllCompositions.tsx), with the kit fonts loaded. */
+export const Root: React.FC = withKitFonts(() => <KitAllCompositions />);
