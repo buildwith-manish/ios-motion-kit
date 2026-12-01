@@ -1,6 +1,6 @@
 # ios-motion-kit: agent guide
 
-Reusable, video-agnostic iOS-style motion kit for Remotion 4.0.250 / React 18.3.1 / TypeScript strict (glass, springs, text, charts, transitions, camera, audio, QA). Used as a git submodule (`kit/` or `src/kit-vendor/`) in video repos, so every committed byte is paid by every clone. Docs: README.md, docs/*.md.
+Reusable, video-agnostic iOS-style motion kit for Remotion 4.0.548 / React 18.3.1 / TypeScript strict (glass, springs, text, charts, transitions, camera, audio, QA). Used as a git submodule (`kit/` or `src/kit-vendor/`) in video repos, so every committed byte is paid by every clone. Docs: README.md, docs/*.md.
 
 ## Start cheaply
 1. Read this file, then docs/progress/<TASK>.md (checklist) if one exists. Do not explore; grep -n and sed -n ranges.

@@ -9,7 +9,7 @@
 Copied as files (no history; one import commit), nothing was rewritten:
 - `src/kit/` (including `src/kit/demo/entry.tsx`), `public/kit/` (118 sfx, 1 music loop + manifest, 1 demo vo; ~22 MB, no file near 50 MB, so no LFS)
 - 22 scripts matching `scripts/kit*`, `docs/kit-progress.md`, `docs/kit-audio-cues.txt`, `docs/previews/kit/` (83 images). `docs/kit-*.md` only matched `kit-progress.md`.
-- New files written for the standalone project: `package.json` (remotion + `@remotion/*` 4.0.250, react/react-dom 18.3.1, esbuild 0.24.0, playwright-core 1.63.0, typescript ^5.5.4), `tsconfig.json` (copied from PayRanked, strict), `remotion.config.ts`, `.gitignore`, `src/Root.tsx`, `src/index.ts`, `README.md`.
+- New files written for the standalone project: `package.json` (remotion + `@remotion/*` 4.0.548, react/react-dom 18.3.1, esbuild 0.24.0, playwright-core 1.63.0, typescript ^5.5.4), `tsconfig.json` (copied from PayRanked, strict), `remotion.config.ts`, `.gitignore`, `src/Root.tsx`, `src/index.ts`, `README.md`.
 - `three` / `@react-three` / `@remotion/*` extras were **not** added: the kit imports only `react` and `remotion`.
 
 ## What was removed / changed to make it standalone

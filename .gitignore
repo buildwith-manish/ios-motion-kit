@@ -27,3 +27,8 @@ public/kit/assets/
 
 # SFX report output (scripts/sfx_report.py)
 dist/
+
+# Python bytecode
+__pycache__/
+pycache/
+*.pyc
