@@ -70,6 +70,23 @@ describe('validateConfig', () => {
   });
 });
 
+describe('templates/video/loop.config.json', () => {
+  it('is valid and holds exactly the CLI defaults (so editing it is the only thing that changes behaviour)', () => {
+    const file = JSON.parse(readFileSync(path.join(REPO, 'templates/video/loop.config.json'), 'utf8'));
+    const {config, errors} = validateConfig(file, 'templates/video/loop.config.json');
+    expect(errors).toEqual([]);
+    expect(file).toEqual({enabled: true, threshold: 0.5, compositions: [], skip: [], frameTolerance: 0, pixelThreshold: 8});
+    expect(config).toEqual(CONFIG_DEFAULTS);
+  });
+  it('the template config as the file of a project behaves like no file at all', () => {
+    const withFile = project(readFileSync(path.join(REPO, 'templates/video/loop.config.json'), 'utf8'));
+    const without = project();
+    const comps = [SHORT('A', 'loops'), SHORT('B', 'jump')];
+    const a = check(withFile, comps), b = check(without, comps);
+    expect([a.status, a.stdout, a.stderr]).toEqual([b.status, b.stdout, b.stderr]);
+  });
+});
+
 describe('parseCompositions (the table of `remotion compositions`)', () => {
   const table = '\u001b[2mThe following compositions are available:\u001b[0m\n\n' + [
     'My-Video          30      1920x1080      900 (30.00 sec)',
