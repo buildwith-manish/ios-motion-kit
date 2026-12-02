@@ -1,0 +1,71 @@
+# Renders the Kit-ChapterCard-* demo stills (1080p at 0.2 s, 0.9 s and duration - 0.2 s; 4K crops for the hairlines), measures
+# seconds per frame, and commits the stills and report.json to docs/previews/kit-chapter-card/<label>/ on main.
+# Run with label "before" first, then "after" the fixes: the "after" run also writes side-by-side images to compare/.
+# Manual only. Full 4K frames are never committed (only lower-half crops).
+name: Kit ChapterCard stills
+on:
+  workflow_dispatch:
+    inputs:
+      label:
+        description: 'folder name under docs/previews/kit-chapter-card (before | after)'
+        default: 'before'
+      cases:
+        description: 'case keys (blank = all): A-3,B-5,C-8,D-8Long,E-Map,E-Chart,F-First,F-Last'
+        default: ''
+permissions:
+  contents: write
+concurrency:
+  group: kit-chapter-card-stills
+  cancel-in-progress: false
+jobs:
+  stills:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+      - run: npm ci
+      - name: Fetch baked map data and audio (kept out of git)
+        run: npm run kit:fetch-data
+      # the stills script crops its 4K review images with ImageMagick, which the runner image may not ship
+      - run: sudo apt-get update && sudo apt-get install -y imagemagick
+      - name: Render
+        env:
+          LABEL: ${{ inputs.label }}
+          CASES: ${{ inputs.cases }}
+        run: |
+          set -o pipefail
+          ARGS="--label=$LABEL"
+          if [ -n "$CASES" ]; then ARGS="$ARGS --cases=$CASES"; fi
+          mkdir -p out
+          node scripts/kit_chapter_card_stills.mjs $ARGS 2>&1 | tee out/render.log
+      - name: Side by side (after run only)
+        if: inputs.label == 'after'
+        run: |
+          D=docs/previews/kit-chapter-card
+          mkdir -p $D/compare
+          for f in $D/after/*.png; do
+            b=$(basename "$f")
+            if [ -f "$D/before/$b" ]; then convert "$D/before/$b" "$f" +append "$D/compare/$b"; fi
+          done
+          ls $D/compare | wc -l
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: kit-chapter-card-stills
+          path: |
+            docs/previews/kit-chapter-card
+            out/render.log
+          retention-days: 14
+          if-no-files-found: warn
+      - name: Commit stills to main
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add docs/previews/kit-chapter-card
+          if git diff --cached --quiet; then echo "nothing to commit"; exit 0; fi
+          git commit -m "kit-chapter-card: stills (${{ inputs.label }}) from Actions run ${{ github.run_id }}"
+          git pull --rebase origin main
+          git push origin HEAD:main

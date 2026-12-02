@@ -44,4 +44,24 @@ Rule for this work: nothing is called good, fixed or readable unless a still ren
 
 Stills per case: 0.2 s (entering), 0.9 s (settled), 2.3 s (duration - 0.2, leaving). 4K (`--scale=2`) renders of the settled moment give strip crops for the hairline check and the seconds per frame report.
 
-Progress: step 1 done. Steps 2 to 6 pending.
+## Step 2. Demo compositions (done)
+
+`src/kit/production/ChapterCardDemo.tsx`, rendered from the existing `KitProductionCompositions` (so no change to `AllCompositions.tsx` was needed: it already includes the production group). 16 compositions, ids `Kit-ChapterCard-<case>-<Landscape|Vertical>`, 2.5 s at 30 fps, card `start` 0, default `duration`:
+
+- `A-3`, `B-5`, `C-8`: 3 / 5 / 8 chapters, current 2 / 3 / 5, `Atmosphere deep-ocean` behind.
+- `D-8Long`: 8 chapters, every title 59 to 61 characters, every sub 96 characters, current 5.
+- `E-Map`: 5 chapters, current 3, over the baked Colorado county map (`MapCanvas` + `RegionLayer`, same as `MapDemo`, needs `kit:fetch-data`).
+- `E-Chart`: 5 chapters, current 3, over a real `ChartHeadlineScene` (bar chart, held at a settled moment, 5 s in).
+- `F-First` (current 1) and `F-Last` (current 8) with 8 chapters.
+
+The card is drawn straight over the background (not through `SceneSequence`), so the stills show the component, not scene transitions. The map and chart are at full strength under the card, which is the hardest contrast case, not how a finished video would normally sequence them.
+
+## Step 3. Stills workflow (done, not yet run)
+
+- `.github/workflows/kit-chapter-card-stills.yml` (`workflow_dispatch`, inputs `label` and `cases`), structure copied from `map-stills.yml` (checkout, node 20, `npm ci`, `kit:fetch-data`, ImageMagick, render, artifact upload) plus a commit step to main.
+- `scripts/kit_chapter_card_stills.mjs` (the render script the workflow calls; added because the stills need a script, like `map_stills.mjs`).
+- Stills per case and shape in `docs/previews/kit-chapter-card/<label>/`: 0.2 s (`enter`), 0.9 s (`settled`), 2.3 s (`leave`) at 1080p.
+- Hairlines at 4K (`--scale=2`): lower half of the frame at native 4K pixels, at 0.9 s and at 1.4 s (`ring`, because the pulse ring only starts after 0.9 s and is not in the 0.9 s frame). Full 4K frames are not committed.
+- `report.json`: seconds per frame at 1080p and 4K for every still, plus medians.
+- Run it with label `before` now; after the fixes with label `after`, which also writes side-by-side images to `compare/`.
+- Git note: a workflow can only be dispatched once its file is on main, and no branches are allowed, so steps 1 to 3 are pushed together before the first run (one push earlier than the "after steps 2, 4, 6" schedule). The workflow itself commits the stills to main, so local clones must `git pull --rebase` before the next push.
