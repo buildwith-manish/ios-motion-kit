@@ -20,6 +20,7 @@ import {ListGroup, Pill} from '../ui';
 import type {Theme} from '../tokens';
 import {choreoStyle, SceneLayout, SectionTitleContent, type SceneTemplateProps} from './templates';
 import {adjustmentIdle, fillWorth, hasValueShiftExtras, idleShift, shiftTone, shiftValues, valueShiftSubtitle, valueShiftTimeline, VALUE_SHIFT_IDLE} from './valueShift';
+import {VersusRowsScene} from './versusRows';
 import type {BreakdownSceneData, LongRankingSceneData, MethodSceneData, RankChangeSceneData, RecapSceneData, StepChartSceneData, ValueChangeSceneData, VersusSceneData, VersusSide, WaterfallSceneData} from './types';
 
 type SceneProps<T> = SceneTemplateProps & {scene: T};
@@ -129,6 +130,7 @@ export const ValueChangeScene: React.FC<SceneProps<ValueChangeSceneData>> = ({fr
 };
 
 export const VersusScene: React.FC<SceneProps<VersusSceneData>> = ({frame, start, theme, scene}) => {
+  if (scene.rows) return <VersusRowsScene frame={frame} start={start} theme={theme} scene={scene} />;
   const u = unit(theme);
   const time = frame / theme.canvas.fps;
   const portrait = theme.canvas.height > theme.canvas.width;

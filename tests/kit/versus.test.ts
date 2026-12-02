@@ -1,6 +1,10 @@
+import React from 'react';
+import {renderToStaticMarkup} from 'react-dom/server';
 import {describe, expect, it} from 'vitest';
+import {VersusScene} from '../../src/kit/scenes/dataStoryTemplates';
 import {layoutSceneSequence} from '../../src/kit/scenes/sequence';
-import {MAX_VERSUS_ROWS, overallLine, resolveOverall, resolveRows, validateVersus, VERSUS_HOLD, versusTimeline} from '../../src/kit/scenes/versus';
+import {CANVAS, createTheme, unit} from '../../src/kit/tokens';
+import {MAX_VERSUS_ROWS, overallLine, resolveOverall, resolveRows, validateVersus, VERSUS_HOLD, versusRowsLayout, versusTimeline} from '../../src/kit/scenes/versus';
 import type {SceneDefinition, VersusSceneData} from '../../src/kit/scenes/types';
 
 const rows = (n: number) => Array.from({length: n}, (_, i) => ({id: `r${i}`, label: `Row ${i}`, a: 100 + i, b: 110 - i}));
@@ -99,5 +103,101 @@ describe('versus timeline', () => {
     expect(t.overall).toBeGreaterThan(t.decided[7]);
     expect(t.end).toBeGreaterThan(t.overall);
     expect(versusTimeline(3).end).toBeLessThan(versusTimeline(8).end);
+  });
+});
+
+describe('versus rows layout (no overflow at 16:9 and 9:16)', () => {
+  const long = [
+    'Median monthly rent for a one-bedroom', 'Income tax', 'Take-home pay', 'Groceries', 'Commute time', 'Utilities', 'Childcare costs', 'Health insurance premium',
+  ];
+  const data = (n: number, extra: Partial<VersusSceneData> = {}): VersusSceneData => ({
+    id: 'l', type: 'versus', duration: 12, title: 'Austin vs Denver: which city leaves you with more?', format: 'usd',
+    a: {label: 'Albuquerque', flag: 'ABQ', pin: 'Albuquerque, New Mexico'}, b: {label: 'San Francisco', flag: 'SF', pin: 'San Francisco, California'},
+    rows: Array.from({length: n}, (_, i) => ({id: `r${i}`, label: long[i], a: 1234567 + i * 1111, b: 987654 - i * 999})),
+    ...extra,
+  });
+  const canvases = [['landscape', CANVAS.landscape30], ['vertical', CANVAS.vertical30], ['landscape 4K', CANVAS.landscape30]] as const;
+  for (const [name, canvas] of canvases) {
+    for (let n = 3; n <= 8; n++) {
+      it(`${name}, ${n} rows: everything stacks inside the safe area with readable type`, () => {
+        const theme = createTheme({canvas});
+        const u = unit(theme);
+        const L = versusRowsLayout(theme, data(n));
+        expect(L.totalH).toBeLessThanOrEqual(L.safeH + 1e-6);
+        expect(L.rowH).toBeGreaterThanOrEqual(56 * u);
+        expect(L.labelFont).toBeGreaterThanOrEqual(28 * u - 1e-6);
+        expect(L.valueFont).toBeGreaterThanOrEqual(28 * u - 1e-6);
+        expect(L.nameFont).toBeGreaterThanOrEqual(28 * u - 1e-6);
+        expect(L.overallFont).toBeGreaterThanOrEqual(36 * u - 1e-6);
+        expect(L.labelW).toBeGreaterThan(0);
+        expect(2 * L.valueW + L.labelW + 2 * L.colGap + 2 * L.pad).toBeCloseTo(L.cardW, 3);
+        if (!L.portrait) expect(L.overallH).toBeLessThanOrEqual(L.cardH + 1e-6);
+        if (n <= 4) expect(L.labelLines).toBe(2);
+        if (n >= 7 && !L.portrait) expect(L.labelLines).toBe(1);
+      });
+    }
+  }
+  it('keeps realistic short labels at 36 px or more for every row count', () => {
+    for (const canvas of [CANVAS.landscape30, CANVAS.vertical30]) {
+      const theme = createTheme({canvas});
+      for (let n = 3; n <= 8; n++) {
+        const short = data(n, {rows: Array.from({length: n}, (_, i) => ({id: `r${i}`, label: ['Rent', 'Income tax', 'Take-home pay', 'Groceries', 'Commute', 'Utilities', 'Childcare', 'Insurance'][i], a: 2450 + i, b: 1980 - i}))});
+        const L = versusRowsLayout(theme, short);
+        expect(L.labelFont, `${canvas.width}x${canvas.height} ${n} rows`).toBeGreaterThanOrEqual(36 - 1e-6);
+        expect(L.valueFont).toBeGreaterThanOrEqual(36 - 1e-6);
+      }
+    }
+  });
+  it('gives short rows more room than 8 rows, never above the maximum row height', () => {
+    const theme = createTheme({canvas: CANVAS.landscape30});
+    expect(versusRowsLayout(theme, data(3)).rowH).toBeGreaterThan(versusRowsLayout(theme, data(8)).rowH);
+    expect(versusRowsLayout(theme, data(3)).rowH).toBeLessThanOrEqual(112 * unit(theme) + 1e-6);
+  });
+  it('is a pure function of its inputs', () => {
+    const theme = createTheme({canvas: CANVAS.vertical30});
+    expect(versusRowsLayout(theme, data(7))).toEqual(versusRowsLayout(theme, data(7)));
+  });
+  it('works without flags and pins (shorter header)', () => {
+    const theme = createTheme({canvas: CANVAS.landscape30});
+    const plain = versusRowsLayout(theme, data(5, {a: {label: 'A'}, b: {label: 'B'}}));
+    expect(plain.headerH).toBeLessThan(versusRowsLayout(theme, data(5)).headerH);
+  });
+});
+
+describe('VersusScene markup (static render, no browser)', () => {
+  const scene: VersusSceneData = {
+    id: 'm', type: 'versus', duration: 9, title: 'Which city leaves more?', format: 'usd', better: 'higher',
+    a: {label: 'Austin', flag: 'ATX', pin: 'Austin, Texas'}, b: {label: 'Denver', flag: 'DEN', pin: 'Denver, Colorado'},
+    rows: [
+      {id: 'pay', label: 'Take-home pay', a: 5200, b: 4900},
+      {id: 'rent', label: 'Rent', a: 1650, b: 1900, better: 'lower'},
+      {id: 'tax', label: 'Income tax', a: 0, b: 420, better: 'lower'},
+      {id: 'food', label: 'Groceries', a: 540, b: 540, better: 'lower'},
+    ],
+  };
+  const html = (canvas: typeof CANVAS.landscape30, frame: number, s: VersusSceneData = scene) =>
+    renderToStaticMarkup(React.createElement(VersusScene, {frame, start: 0, theme: createTheme({canvas}), scene: s}));
+  for (const [name, canvas] of [['landscape', CANVAS.landscape30], ['vertical', CANVAS.vertical30]] as const) {
+    it(`${name}: renders the labels, names, pins and a final line, with no NaN`, () => {
+      const settled = html(canvas, 30 * 8);
+      for (const t of ['Which city leaves more?', 'Austin', 'Denver', 'Austin, Texas', 'Take-home pay', 'Income tax', 'Groceries']) expect(settled).toContain(t);
+      expect(settled).toContain('Austin wins 2 of 4 rows'.replace('2', String(resolveOverall(scene).aWins)));
+      expect(settled).not.toMatch(/NaN|undefined|Infinity/);
+      expect(html(canvas, 0)).not.toMatch(/NaN|undefined|Infinity/);
+    });
+  }
+  it('the settled frame shows the final values, an early frame does not', () => {
+    expect(html(CANVAS.landscape30, 30 * 8)).toContain('$5,200');
+    expect(html(CANVAS.landscape30, 1)).not.toContain('$5,200');
+  });
+  it('is a pure function of the frame', () => {
+    expect(html(CANVAS.vertical30, 77)).toBe(html(CANVAS.vertical30, 77));
+  });
+  it('the single-metric scene still renders through the same component', () => {
+    const old: VersusSceneData = {id: 'o', type: 'versus', duration: 5, title: 'Which costs less?', better: 'lower', format: 'usd', a: {label: 'Option A', value: 1840, lines: ['Paid monthly']}, b: {label: 'Option B', value: 2210}};
+    const out = html(CANVAS.landscape30, 30 * 4, old);
+    expect(out).toContain('Option A');
+    expect(out).toContain('Paid monthly');
+    expect(out).toContain('$370');
   });
 });

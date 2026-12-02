@@ -2,6 +2,11 @@
 import {resolveVerdict, type Verdict} from '../dataviz/verdict';
 import {consistentFormat} from '../text/consistentFormat';
 import {FORMAT_PRESETS, formatNumber, type FormatPresetName, type FormatSpec} from '../text/format';
+import {fitText} from '../text/layout';
+import {measureText, metricsForTheme} from '../text/metrics';
+import {numberSize} from '../text/numberSize';
+import {safeRect, space, unit} from '../tokens';
+import type {Theme} from '../tokens';
 import {idleShift} from './valueShift';
 import type {SceneDefinition, VersusRow, VersusSceneData} from './types';
 
@@ -158,3 +163,101 @@ export {idleShift};
 /** Idle parameters per element: [period seconds, offset seconds]. Every row, side and the result get their own. */
 export const VERSUS_IDLE = {sideA: [4.2, 0.4], sideB: [4.8, 1.6], overall: [5.4, 2.2]} as const;
 export const versusRowIdle = (i: number): readonly [number, number] => [3.6 + 0.45 * (i % 4), 0.3 + 0.8 * i];
+
+/** Sizes and positions for a rows scene, in canvas px. Pure: widths come from the font width tables, never the DOM. */
+export interface VersusRowsLayout {
+  portrait: boolean;
+  gap: number;
+  pad: number;
+  colGap: number;
+  rowGap: number;
+  headerGap: number;
+  titleH: number;
+  /** The rows card. */
+  cardW: number;
+  cardH: number;
+  headerH: number;
+  nameFont: number;
+  nameLines: number;
+  pinFont: number;
+  flagSize: number;
+  labelW: number;
+  valueW: number;
+  rowH: number;
+  labelFont: number;
+  /** 1, or 2 when the row is tall enough for a wrapped label. */
+  labelLines: number;
+  valueFont: number;
+  /** The overall-result card: beside the rows card in landscape, under it in portrait. */
+  overallW: number;
+  overallH: number;
+  overallFont: number;
+  overallLines: number;
+  /** Height of everything stacked inside the title-safe area. Never more than `safeH`. */
+  totalH: number;
+  safeH: number;
+}
+
+type LayoutScene = Pick<VersusSceneData, 'a' | 'b' | 'rows' | 'better' | 'format' | 'overall' | 'overallText' | 'tieText'>;
+
+const widest = (texts: readonly string[], size: number, metrics: ReturnType<typeof metricsForTheme>, tracking = 0): string =>
+  texts.reduce((best, t) => (measureText(t, size, metrics, tracking) > measureText(best, size, metrics, tracking) ? t : best), texts[0] ?? '');
+
+export const MIN_VERSUS_ROW_H = 52;
+export const MAX_VERSUS_ROW_H = 112;
+
+/**
+ * Fits 3 to 8 rows into the title-safe area at 16:9 and 9:16. The title keeps a fixed block; the header (names, flags,
+ * pins) and the overall card are measured; the rows share what is left. Fonts only shrink down to the 28 px text floor
+ * (labels stay at 36 px or more while rows are at least 60 px high); a label that is still too long is cut with an ellipsis.
+ */
+export const versusRowsLayout = (theme: Theme, s: LayoutScene): VersusRowsLayout => {
+  const u = unit(theme);
+  const safe = safeRect(theme, 'title');
+  const portrait = theme.canvas.height > theme.canvas.width;
+  const gap = space(theme, 6);
+  const pad = space(theme, 6);
+  const colGap = space(theme, 3);
+  const rowGap = space(theme, 2);
+  const headerGap = space(theme, 3);
+  const minFont = 28 * u;
+  const bold = metricsForTheme(theme, theme.weights.bold, 'body');
+  const rows = resolveRows(s);
+  const n = Math.max(1, rows.length);
+  const titleH = (portrait ? 168 : 120) * u;
+
+  const overallW = portrait ? safe.width : Math.max(420 * u, Math.min(560 * u, safe.width * 0.28));
+  const cardW = portrait ? safe.width : safe.width - overallW - gap;
+  const inner = cardW - 2 * pad;
+  const valueW = portrait ? inner * 0.3 : Math.min(340 * u, inner * 0.26);
+  const labelW = inner - 2 * valueW - 2 * colGap;
+
+  const nameFits = [s.a.label, s.b.label].map((t) => fitText(t, {maxWidth: valueW - 2 * space(theme, 2), maxFontSize: 40 * u, minFontSize: minFont, maxLines: 2, metrics: bold, lineHeight: 1.15}));
+  const nameFont = Math.min(...nameFits.map((f) => f.fontSize));
+  const nameLines = Math.max(...nameFits.map((f) => f.layout.lines.length));
+  const flagSize = 64 * u;
+  const pinFont = minFont;
+  const hasFlag = !!(s.a.flag || s.b.flag);
+  const hasPin = !!(s.a.pin || s.b.pin);
+  const headerH = (hasFlag ? flagSize + space(theme, 1) : 0) + nameLines * nameFont * 1.15 + (hasPin ? space(theme, 2) + pinFont * 1.15 + 2 * space(theme, 2) : 0);
+
+  const overall = resolveOverall(s);
+  const text = overallLine(s, overall);
+  const overallFit = fitText(text, {maxWidth: overallW - 2 * pad, maxFontSize: (portrait ? 64 : 60) * u, minFontSize: 36 * u, maxLines: portrait ? 2 : 4, metrics: bold, lineHeight: 1.1});
+  const overallH = overallFit.layout.height + 2 * pad;
+
+  const fixed = titleH + gap + 2 * pad + headerH + headerGap + (portrait ? gap + overallH : 0);
+  const rowH = Math.min(MAX_VERSUS_ROW_H * u, (safe.height - fixed) / n - rowGap);
+  /** Row type is 36 px or more (the label floor) whenever a row is tall enough to hold it. */
+  const base = Math.min(52 * u, Math.max(rowH >= 48 * u ? 36 * u : minFont, rowH * 0.5));
+  const texts = rows.flatMap((r) => [formatNumber(r.row.a, r.spec), formatNumber(r.row.b, r.spec)]);
+  const chipPad = space(theme, 3);
+  const valueFont = numberSize(widest(texts, 1, bold, -0.02), valueW - 2 * chipPad, {min: minFont, max: base * 1.1, metrics: bold});
+  const longest = widest(rows.map((r) => r.row.label), 1, bold);
+  const labelLines = rowH >= 80 * u ? 2 : 1;
+  const labelFont = fitText(longest, {maxWidth: labelW - 2 * chipPad, maxFontSize: base, minFontSize: minFont, maxLines: labelLines, maxHeight: rowH - 2 * space(theme, 1), lineHeight: 1.1, metrics: bold}).fontSize;
+
+  const cardH = 2 * pad + headerH + headerGap + n * (rowH + rowGap) - rowGap;
+  const totalH = portrait ? titleH + gap + cardH + gap + overallH : titleH + gap + Math.max(cardH, overallH);
+  return {portrait, gap, pad, colGap, rowGap, headerGap, titleH, cardW, cardH, headerH, nameFont, nameLines, pinFont, flagSize, labelW, valueW, rowH, labelFont, labelLines, valueFont, overallW, overallH, overallFont: overallFit.fontSize, overallLines: overallFit.layout.lines.length, totalH, safeH: safe.height};
+};
