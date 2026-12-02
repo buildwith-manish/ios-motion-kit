@@ -4,7 +4,8 @@ import {Glass} from '../glass';
 import {enterStack} from '../motion';
 import {NumberText} from '../text';
 import {consistentFormat} from '../text/consistentFormat';
-import type {FormatPresetName, FormatSpec} from '../text/format';
+import {formatNumber, type FormatPresetName, type FormatSpec} from '../text/format';
+import {buildRollSegments, rollValueAt} from '../text/numberRoll';
 import {radius, textStyle, unit, type Theme} from '../tokens';
 import {rgba} from '../tokens/color';
 import {flowLayout, flowY, type WaterfallPoint, type WaterfallStepInput} from './waterfallLayout';
@@ -115,6 +116,7 @@ export const WaterfallRows: React.FC<WaterfallRowsProps> = ({frame, theme, rows,
   /** flowY measures from the high end; here the track starts at 0 on the left. */
   const x = (v: number): number => (1 - flowY({min: 0, max}, v)) * track;
   const barH = rowHeight * 0.62;
+  const time = frame / theme.canvas.fps;
   return (
     <div style={{width, display: 'flex', flexDirection: 'column', gap: rowGap}}>
       {rows.map((r) => {
@@ -127,13 +129,13 @@ export const WaterfallRows: React.FC<WaterfallRowsProps> = ({frame, theme, rows,
             <div style={{...textStyle(theme, 'body', {weight: 'bold'}), width: labelWidth, flex: 'none', fontSize: labelFont, lineHeight: 1.1, opacity: r.textOpacity, overflow: 'hidden', display: '-webkit-box', WebkitLineClamp: labelLines, WebkitBoxOrient: 'vertical', overflowWrap: 'anywhere'}}>{r.label}</div>
             <div style={{position: 'relative', width: track, flex: 'none', height: barH}}>
               <div style={{position: 'absolute', left: Math.min(left, track - w), width: w, top: 0, height: barH, opacity: r.barOpacity, transform: `translateY(${r.shift ?? 0}px)`}}>
-                <Glass tier="chip" theme={theme} radius={Math.min(radius(theme, 'sm'), w / 2)} style={{width: '100%', height: '100%'}}>
-                  <div style={{position: 'absolute', inset: 0, background: r.color}} />
-                </Glass>
+                {/* Plain fill: the card behind is the glass, so ten rows do not stack ten blur effects. */}
+                <div style={{width: '100%', height: '100%', borderRadius: Math.min(radius(theme, 'sm'), w / 2), background: r.color}} />
               </div>
             </div>
             <div style={{width: valueWidth, flex: 'none', display: 'flex', justifyContent: 'flex-end', opacity: r.textOpacity, whiteSpace: 'nowrap'}}>
-              <NumberText frame={frame} start={r.rollAt} duration={0.6} theme={theme} to={r.value} format={format} fontSize={valueFont} />
+              {/* Formatted text of the rolling value, so the resting figure is always exactly the formatted number. */}
+              <span style={{...textStyle(theme, 'body', {weight: 'bold', tabular: true}), fontSize: valueFont, lineHeight: 1.1}}>{formatNumber(rollValueAt(time, buildRollSegments({from: 0, to: r.value, start: r.rollAt, duration: 0.6})), format)}</span>
             </div>
           </div>
         );

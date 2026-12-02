@@ -6,19 +6,30 @@ import {StackedBar} from '../charts/StackedBar';
 import {WaterfallRows} from '../charts/Waterfall';
 import {toneColor} from '../dataviz/common';
 import {Glass} from '../glass';
-import {NumberText} from '../text';
-import {formatNumber} from '../text/format';
+import {formatNumber, type FormatSpec} from '../text/format';
+import {buildRollSegments, rollValueAt} from '../text/numberRoll';
 import {radius, space, textStyle, unit} from '../tokens';
 import {rgba} from '../tokens/color';
 import {LEFT_ID, moneyColors, moneyLayout, moneyListEntries, moneyModel, moneyMotion, TOTAL_ID} from './money';
 import {SectionTitleContent, type SceneTemplateProps} from './templates';
 import type {MoneyBreakdownSceneData} from './types';
+import type {Theme} from '../tokens';
 
 /** Opacities slices dim to behind a highlight: bars may fade further than text, which must stay readable. */
 export const MONEY_BAR_DIM_TO = 0.35;
 export const MONEY_TEXT_DIM_TO = 0.72;
 
 const oneLine: React.CSSProperties = {whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', minWidth: 0};
+
+/**
+ * A rolling figure printed as formatted text. Not NumberText: its digit columns can rest part-way through a carry
+ * (970 after rolling down from 4,200 reads as 1,970), which a money figure must never do.
+ */
+const RollingMoney: React.FC<{time: number; theme: Theme; from?: number; to: number; start: number; duration: number; format: FormatSpec; fontSize: number}> = ({time, theme, from = 0, to, start, duration, format, fontSize}) => (
+  <span style={{...textStyle(theme, 'body', {weight: 'bold', tabular: true}), fontSize, lineHeight: 1.12, whiteSpace: 'nowrap'}}>{formatNumber(rollValueAt(time, buildRollSegments({from, to, start, duration})), format)}</span>
+);
+
+const twoLines: React.CSSProperties = {display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical', overflow: 'hidden', overflowWrap: 'anywhere'};
 
 export const MoneyScene: React.FC<SceneTemplateProps & {scene: MoneyBreakdownSceneData}> = ({frame, start, theme, scene}) => {
   const u = unit(theme);
@@ -46,9 +57,9 @@ export const MoneyScene: React.FC<SceneTemplateProps & {scene: MoneyBreakdownSce
         return (
           <div key={e.id} style={{display: 'flex', alignItems: 'center', gap: L.list.colGap, height: L.list.rowH, opacity: shown * dim(e.id, textFloor), transform: `translateY(${(1 - p) * 24 * u + motion.idle.items[i] * 1.5 * u}px)`}}>
             <span style={{width: L.list.labelFont * 0.55, height: L.list.labelFont * 0.55, flex: 'none', borderRadius: '50%', background: colorOf(e.id)}} />
-            <div style={{...textStyle(theme, 'body', {weight: 'bold'}), width: L.list.labelW, flex: 'none', fontSize: L.list.labelFont, lineHeight: 1.1, ...oneLine}}>{e.label}</div>
+            <div style={{...textStyle(theme, 'body', {weight: 'bold'}), width: L.list.labelW, flex: 'none', fontSize: L.list.labelFont, lineHeight: 1.1, ...(L.list.labelLines > 1 ? twoLines : oneLine)}}>{e.label}</div>
             <div style={{width: L.list.valueW, flex: 'none', display: 'flex', justifyContent: 'flex-end', whiteSpace: 'nowrap'}}>
-              <NumberText frame={frame} start={motion.timeline.items[i]} duration={0.6} theme={theme} to={e.value} format={model.spec} fontSize={L.list.valueFont} />
+              <RollingMoney time={time} theme={theme} start={motion.timeline.items[i]} duration={0.6} to={e.value} format={model.spec} fontSize={L.list.valueFont} />
             </div>
           </div>
         );
@@ -106,7 +117,7 @@ export const MoneyScene: React.FC<SceneTemplateProps & {scene: MoneyBreakdownSce
           center={
             <>
               <div style={{...textStyle(theme, 'caption', {color: 'secondary', weight: 'bold'}), fontSize: L.donut.captionFont, maxWidth: '86%', textAlign: 'center', ...oneLine}}>{remainder ? model.leftLabel : model.totalLabel}</div>
-              <NumberText frame={frame} start={motion.timeline.items[0]} duration={motion.timeline.hero - motion.timeline.items[0]} theme={theme} from={remainder ? model.total : 0} to={remainder ? model.left : model.total} format={model.spec} fontSize={L.donut.font} />
+              <RollingMoney time={time} theme={theme} start={motion.timeline.items[0]} duration={motion.timeline.hero - motion.timeline.items[0]} from={remainder ? model.total : 0} to={remainder ? model.left : model.total} format={model.spec} fontSize={L.donut.font} />
             </>
           }
         />
@@ -150,7 +161,7 @@ export const MoneyScene: React.FC<SceneTemplateProps & {scene: MoneyBreakdownSce
             <div style={{...textStyle(theme, 'body', {color: 'secondary', weight: 'bold'}), fontSize: L.heroCaptionFont, lineHeight: 1.15, maxWidth: '100%', overflowWrap: 'anywhere'}}>{model.leftLabel}</div>
             {/* The landing pulse is on the figure only, so the card never grows past the safe area. */}
             <div style={{transform: `scale(${1 + 0.06 * motion.pulse})`}}>
-              <NumberText frame={frame} start={motion.timeline.hero} duration={motion.timeline.rollFor} theme={theme} from={model.total} to={model.left} format={model.spec} fontSize={L.heroFont} />
+              <RollingMoney time={time} theme={theme} start={motion.timeline.hero} duration={motion.timeline.rollFor} from={model.total} to={model.left} format={model.spec} fontSize={L.heroFont} />
             </div>
             <div style={{...textStyle(theme, 'body', {color: 'secondary'}), fontSize: L.heroSubFont, lineHeight: 1.15}}>{share} of {formatNumber(model.total, model.spec)}</div>
           </Glass>

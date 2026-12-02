@@ -170,3 +170,17 @@ describe('money demo', () => {
     expect(moneyModel(moneyDemoScenes()[0] as MoneyBreakdownSceneData).left).toBe(970);
   });
 });
+
+describe('money figures at rest', () => {
+  const printed = (html: string): string[] => [...html.matchAll(/>(−?\$[\d,]+)</g)].map((m) => m[1]);
+  it('prints exactly what is left and signed deductions, never a part-carried figure', () => {
+    const scene = moneyDemoScenes()[0] as MoneyBreakdownSceneData;
+    for (const theme of themes) for (const style of MONEY_STYLES) {
+      const figures = printed(render(theme, {...scene, style}, 7));
+      expect(figures).toContain('$970');
+      expect(figures).toContain('−$780');
+      expect(figures).toContain('−$1,650');
+      expect(figures).not.toContain('$1,970');
+    }
+  });
+});

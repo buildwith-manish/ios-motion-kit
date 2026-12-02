@@ -1,5 +1,5 @@
 /** Pure helpers for the money breakdown ("where money goes"): mapping from old data, validation and the resolved model. */
-import {toneColor, type Tone} from '../dataviz/common';
+import {toneColor} from '../dataviz/common';
 import {consistentFormat} from '../text/consistentFormat';
 import {FORMAT_PRESETS, formatNumber, type FormatSpec} from '../text/format';
 import {fitText} from '../text/layout';
@@ -297,8 +297,8 @@ export const moneyLayout = (theme: Theme, m: MoneyModel): MoneyLayout => {
   // The odometer gives every digit the same width, so size the column from the digit count rather than the glyphs.
   const valueW = Math.min(listW * 0.34, Math.max(...values.map((v) => measureText(v.replace(/\d/g, '0'), valueFont, bold))) * 1.1 + space(theme, 2));
   const swatch = m.style === 'waterfall' ? 0 : base * 0.55 + colGap;
-  const labelW = m.style === 'waterfall' ? Math.min(listW * 0.3, 340 * u) : listW - valueW - colGap - swatch;
-  const labelLines = rowH >= base * 2.4 ? 2 : 1;
+  const labelW = m.style === 'waterfall' ? Math.min(listW * 0.34, 400 * u) : listW - valueW - colGap - swatch;
+  const labelLines = rowH >= minFont * 2.2 ? 2 : 1;
   const labelFont = fitText(widest(entries.map((e) => e.label), bold), {maxWidth: labelW, maxFontSize: base, minFontSize: minFont, maxLines: labelLines, maxHeight: Math.max(rowH, minFont * 1.1), lineHeight: 1.1, metrics: bold}).fontSize;
   const list: MoneyListLayout = {rows: n, width: listW, rowH, rowGap, colGap, labelW, valueW, labelFont, labelLines, valueFont};
 
@@ -329,20 +329,22 @@ export const moneyLayout = (theme: Theme, m: MoneyModel): MoneyLayout => {
 
 /* ---------- colours ---------- */
 
-const DEDUCTION_TONES: readonly Tone[] = ['accent', 'warning', 'negative', 'primary', 'secondary'];
+/** Colours for money going out. The accent is left out: in the kit themes it reads the same as the positive (kept) tone. */
+const deductionColors = (theme: Theme): readonly string[] => [theme.colors.semantic.warning, theme.colors.semantic.negative, theme.colors.tint.a, theme.colors.tint.b, theme.colors.text.secondary];
 
 /**
- * One theme-derived colour per slice. Deductions take five theme tones in order (a sixth and later one repeats a tone at
+ * One theme-derived colour per slice. Deductions take five theme colours in order (a sixth and later one repeats a colour at
  * lower strength); money that stays (kept parts and the rest) is the positive tone, the rest the faintest.
  */
 export const moneyColors = (theme: Theme, segments: readonly MoneySegment[]): string[] => {
   let out = 0;
   let kept = 0;
+  const tones = deductionColors(theme);
   return segments.map((x) => {
     if (x.kind === 'rest') return rgba(toneColor(theme, 'positive'), 0.5);
     if (x.kind === 'keep') return rgba(toneColor(theme, 'positive'), Math.max(0.65, 1 - 0.18 * kept++));
     const i = out++;
-    return rgba(toneColor(theme, DEDUCTION_TONES[i % DEDUCTION_TONES.length]), i < DEDUCTION_TONES.length ? 0.92 : 0.5);
+    return rgba(tones[i % tones.length], i < tones.length ? 0.92 : 0.5);
   });
 };
 
