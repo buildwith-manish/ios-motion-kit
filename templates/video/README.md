@@ -25,3 +25,6 @@ Edit `video.config.json` for paths and settings; `npm run kit:config-check` vali
 ## Subtitles (SRT)
 `npm run export:srt` writes `out/video.srt` from the caption words (`scripts/cues.json`, else `scripts/vo-words.timed.json`) and checks it against them; `srt.config.json` holds the settings (all optional; set `offsetSeconds` to the length of an intro before the voice).
 It runs before every render (`npm run render`, and the `srt` job of `.github/workflows/render.yml`, which the render job needs). If your composition reads its words from another file, set `"compareWith": ["<that file>"]`. Details: `kit/docs/ci-reuse.md`, "SRT subtitles".
+
+## Loop check
+`npm run check:loop` renders the first, last and second-to-last frame of each vertical composition (local Remotion), compares last against first and writes `out/loop-check/loop_report.json` and a first | last | difference image. It exits 1 and names the region and the loop-safe periods when the clip does not loop. `loop.config.json` holds the settings (all optional: `threshold`, `compositions`, `skip`, `frameTolerance`, `enabled`). In CI the `loop` job of `.github/workflows/shorts.yml` runs it after the shorts; `loop-check.yml` can also be started by hand. Details: `kit/docs/ci-reuse.md`, "Loop check".

@@ -68,6 +68,13 @@ node src/kit-vendor/scripts/kit_fetch_data.mjs --dest-root . --only audio,states
 `render.yml` has a job `srt` that the render job needs, and `npm run render` runs it first. Settings in `srt.config.json`, all optional. Details, options, and how an existing video repo picks it up
 (new kit tag, `kit_init`): `docs/ci-reuse.md`, "SRT subtitles".
 
+### Loop check
+
+`node kit/scripts/loop_check.mjs` (in a video repo; `npm run check:loop` in a scaffold) renders the first frame, the last frame and the frame before the last of each vertical composition with the repo's own
+Remotion, compares last against first, and writes `out/loop-check/loop_report.json` plus a first | last | difference image with the differing regions outlined. Exit code 1 when more than `threshold` percent
+of the pixels differ; it then names the region (top, middle, bottom, left, right) and the loop-safe periods for that duration. The scaffold's `shorts.yml` has a job `loop` after the shorts, and
+`.github/workflows/loop-check.yml` runs it by hand. Settings in `loop.config.json`, all optional. Details and how an existing video repo picks it up (new kit tag, `kit_init`): `docs/ci-reuse.md`, "Loop check".
+
 ## Large files (not in git)
 
 Baked map data and the music loop are listed in `data-manifest.json` and stored as assets of a GitHub Release.

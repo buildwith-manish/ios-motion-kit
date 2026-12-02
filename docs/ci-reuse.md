@@ -114,3 +114,51 @@ node kit/scripts/export_srt.mjs [--config srt.config.json] [--input <file>] [--o
 change is on `main`, create a new tag (for example `reuse-v2`) on the commit that has it and change the default in both scripts (`opt('--tag', 'reuse-v1')`) to that tag.
 Until then, new repos must be made with `--tag <new-tag>` and the submodule must point at a commit that has `scripts/export_srt.mjs`.
 
+
+## Loop check
+
+Every video repo made with `scripts/new-video.mjs` gets a loop check: does the last frame of a clip (usually a vertical Short) lead into its first frame without a visible jump? It runs **after**
+the render step, on rendered frames, and it is standalone (Node built-ins and the kit's own `scripts/loop_check*.mjs`; it imports nothing from `src/kit` and changes no composition).
+
+**What it does.** For each selected composition it learns size and length with `remotion compositions`, then renders three stills with the repo's own Remotion (`remotion still`): the first frame,
+the last frame and the frame one step before the last. It compares last against first: a pixel differs when a channel differs by more than `pixelThreshold` (0 to 255, default 8); the loop fails when
+the share of differing pixels is above `threshold` (percent, default 0.5). It writes, into `out/loop-check/` (or `--out`):
+- `loop_report.json`: the result of every composition (status, percentages, differing regions on a coarse grid, loop-safe periods, and the change of one normal step for comparison);
+- `<id>_loop.png`: first | last | difference side by side, differing regions outlined;
+- `frames/<id>/{first,prev,last}.png`.
+
+On a failure it prints the region that does not match (top, middle, bottom, left, right) and the loop-safe periods for that duration: the periods that divide the clip length evenly (never shorter
+than 0.5 s; a duration such as 14.999 s works), so repeating motion (a spinner, a pulse, a scrolling ticker) can be set to one of them. Exit code 1 when a loop is above the threshold or a frame could
+not be rendered; 2 for bad usage or an invalid config (the message names the key and the allowed values).
+
+**What a pass means.** The last frame matches the first frame within the threshold. It does not prove that the motion before the last frame is smooth, and it checks nothing about audio. A clip is
+only called loopable when this check ran in GitHub Actions on a real render and passed.
+
+**Settings** (`loop.config.json`, every key optional; a repo with no file works too):
+
+| Key | Default | Meaning |
+|---|---|---|
+| `enabled` | `true` | `false` skips the check (exit 0). |
+| `threshold` | `0.5` | Percent of pixels that may differ. |
+| `compositions` | `[]` | Ids to check. Empty: every composition whose height is greater than its width. |
+| `skip` | `[]` | Ids to ignore. |
+| `frameTolerance` | `0` | Frames a period may miss the clip length and still count as loop-safe. |
+| `pixelThreshold` | `8` | Per-channel difference (0 to 255) a pixel needs to count as different. |
+
+**Local** (needs a working Remotion setup; renders three stills per composition): `npm run check:loop`, or `node kit/scripts/loop_check.mjs [--config loop.config.json] [--id <composition>] [--out <folder>] [--entry src/index.ts]`.
+
+**CI.** `.github/workflows/loop-check.yml` (`workflow_dispatch` with an optional `id`, and `workflow_call`) checks out with `submodules: recursive` and `KIT_TOKEN`, runs `npm ci` (and `npm ci --prefix kit`
+when the kit has a lockfile), runs the check and uploads `loop_report.json`, the `*_loop.png` images and the frames as the artifact `loop-check` (the upload runs even when the check fails; it is `continue-on-error`).
+`shorts.yml` has a job `loop` with `needs: shorts` that calls it, so it starts after the Shorts are rendered. Remove that job to skip the check. Like `srt.yml`, it runs the script of the **`kit/` submodule**
+(not the `@tag` of the reusable workflows) and stops with a clear message when the submodule is too old. The check renders its own stills, so it does not reuse the MP4 of the shorts job.
+
+**An existing video repo picks it up** (needs a kit tag that contains `scripts/loop_check.mjs`, see below):
+1. Move the submodule and the workflow pins to the new tag: `git -C kit fetch --tags && git -C kit checkout <new-tag> && git add kit`, and change `@reuse-v1` to `@<new-tag>` in `.github/workflows/*.yml`.
+2. Run `node kit/scripts/kit_init.mjs . --tag <new-tag>`. It creates `.github/workflows/loop-check.yml` and `loop.config.json` and **keeps** every file that already exists, so an old `shorts.yml` stays as it is;
+   the command prints the `loop` job to add under `jobs:` of `shorts.yml`.
+3. Add `"check:loop": "node kit/scripts/loop_check.mjs"` to `package.json`.
+4. Run the `Loop check` workflow by hand once (Actions tab, `workflow_dispatch`), and read the artifact `loop-check`.
+
+**Kit tag (a maintainer step, not done in this change).** `scripts/new-video.mjs` and `scripts/kit_init.mjs` default to `--tag reuse-v1`, and `reuse-v1` does not contain the loop check. After this change is on
+`main` (together with the SRT export if that is not tagged yet), create a new tag (for example `reuse-v2`) on the commit that has it and change the default in both scripts (`opt('--tag', 'reuse-v1')`) to that tag.
+Until then, new repos must be made with `--tag <new-tag>` and the submodule must point at a commit that has `scripts/loop_check.mjs`. No tag was created or moved by this work.

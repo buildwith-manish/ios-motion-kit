@@ -73,3 +73,36 @@ Changed:
 - `README.md`, `docs/ci-reuse.md`, `templates/video/README.md`, `templates/video/CLAUDE.md`: usage
 
 Not changed: any composition, component or animation; `src/kit/**`; `reusable-*.yml`; the other scripts; `package.json` of the kit.
+
+## Step 5: template hook-up (done)
+
+- `templates/video/.github/workflows/loop-check.yml`: `workflow_dispatch` (optional `id`) and `workflow_call`; checkout with `submodules: recursive` and `KIT_TOKEN`; stops with a clear message when `kit/scripts/loop_check.mjs` is missing; `npm ci` (+ `npm ci --prefix kit`); runs the check; uploads `loop_report.json`, `*_loop.png` and the frames as artifact `loop-check` (also when the check fails, `continue-on-error`).
+- `templates/video/.github/workflows/shorts.yml`: job `loop` (`needs: shorts`, calls `./.github/workflows/loop-check.yml`, `secrets: inherit`).
+- `scripts/new-video.mjs`: `check:loop` script. `scripts/kit_init.mjs`: copies `loop.config.json` (the workflow was already covered by the `.github` rule) and prints the job to add when an existing `shorts.yml` does not call `loop-check.yml`.
+- `tests/kit/loopCheckScaffold.test.ts`: 7 tests (new files appear, existing files and edited config are kept, hint for an old `shorts.yml`, tag filled in).
+
+## Step 6: docs and tag note (done)
+
+Usage in `README.md`, `docs/ci-reuse.md` ("Loop check", including how an existing repo picks it up), `templates/video/README.md` and `templates/video/CLAUDE.md`.
+
+**Kit tag: not created, not moved.** A new tag (for example `reuse-v2`) must be created on a commit that has the loop check, and the default `--tag` in `scripts/new-video.mjs` and `scripts/kit_init.mjs` (`opt('--tag', 'reuse-v1')`) must be changed to it. Until then, new repos need `--tag <new-tag>` and a `kit/` submodule pointing at a commit with `scripts/loop_check.mjs`.
+
+## Built and checked
+
+Checked locally (Node 20, `npx vitest run tests/kit/loopCheck`: 70 tests, all passed; nothing rendered):
+- `scripts/loop_check_lib.mjs`: `loopPeriods`, `isLoopSafe`, `compareFrames`, region naming, threshold rule (25 unit tests, including floating-point durations such as 14.999).
+- `scripts/loop_check.mjs` and `scripts/loop_check_png.mjs`: argument parsing, config validation messages, composition selection, report and image writing, exit codes, tested against a fake `remotion` that renders nothing.
+- `templates/video/loop.config.json` equals the CLI defaults.
+- Scaffold output of `new-video.mjs` and `kit_init.mjs`: new files appear, existing files are kept, the `check:loop` script, the `loop` job in `shorts.yml`, the hint for an old `shorts.yml`.
+- The SRT scaffold tests still pass.
+
+## Not verified
+
+- **Nothing ran in GitHub Actions yet.** `loop-check.yml`, the `loop` job in `shorts.yml` and the real `remotion compositions` / `remotion still` calls have never run on a real render. So no clip is claimed to loop cleanly.
+- The output format of `remotion compositions` (parsed by the CLI) was read from the pinned `@remotion/cli` sources, not run.
+- Chromium start-up, the cache key and the runtime of three stills per composition on `ubuntu-latest`.
+- The artifact upload paths (`out/loop-check/...`) and the `always()` upload condition on a failing run.
+- That a scaffold's `shorts.yml` placeholder ids (`My-Short-1`, `My-Short-2`) are replaced by real ones before the `loop` job is expected to pass.
+- The tag note: a new kit tag and the changed defaults are still to be done by the maintainer.
+- A pass only means the last frame matches the first within the threshold. It does not prove the motion is smooth, and audio is not checked.
+- The type check of the kit (`tsc`) was not run for this change.
