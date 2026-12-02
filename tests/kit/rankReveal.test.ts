@@ -344,4 +344,27 @@ describe('rank countdown polish: one tint, readable chip, hierarchy', () => {
     expect(markup).toContain('rgba(207,214,222,0.12)');
     expect(markup).not.toMatch(/legend/i);
   });
+  it('camera push: at full scale every edge of the block, so the title and the rail too, is inside the title-safe area', () => {
+    for (const canvas of [CANVAS.landscape30, CANVAS.vertical30]) {
+      for (const n of [3, 5, 10]) {
+        const theme = createTheme({canvas});
+        const scene = {...base, items: items(n), rail: true} as RankingSceneData;
+        const L = rankRevealLayout(theme, scene, resolveRankReveal(scene));
+        const safe = safeRect(theme, 'title');
+        const cx = L.box.left + L.box.width / 2;
+        const cy = L.box.top + L.box.height / 2;
+        const left = cx - (L.box.width * RANK_PUSH_TO) / 2;
+        const right = cx + (L.box.width * RANK_PUSH_TO) / 2;
+        const top = cy - (L.box.height * RANK_PUSH_TO) / 2;
+        const bottom = cy + (L.box.height * RANK_PUSH_TO) / 2;
+        expect(left).toBeGreaterThanOrEqual(safe.left - 1e-6);
+        expect(top).toBeGreaterThanOrEqual(safe.top - 1e-6);
+        expect(right).toBeLessThanOrEqual(safe.left + safe.width + 1e-6);
+        expect(bottom).toBeLessThanOrEqual(safe.top + safe.height + 1e-6);
+        // the title sits at the top-left of the block: its pushed corner stays inside too
+        expect(cx + (L.box.left - cx) * RANK_PUSH_TO).toBeGreaterThanOrEqual(safe.left - 1e-6);
+        expect(cy + (L.box.top + L.headerH - L.titleH - cy) * RANK_PUSH_TO).toBeGreaterThanOrEqual(safe.top - 1e-6);
+      }
+    }
+  });
 });

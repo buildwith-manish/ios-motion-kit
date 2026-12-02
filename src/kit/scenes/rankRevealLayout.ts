@@ -6,7 +6,7 @@ import {numberSize} from '../text/numberSize';
 import {safeRect, space, unit} from '../tokens';
 import type {Theme} from '../tokens';
 import {stateRow} from './regionData';
-import type {RankReveal} from './rankReveal';
+import {RANK_PUSH_TO, type RankReveal} from './rankReveal';
 import type {RankCountdownItem} from './types';
 
 /** Design px kept free in the header band for a CountdownRail (its default top-right corner): 560 long plus its end circles, 64 high. */
@@ -39,6 +39,8 @@ export const rankCityText = (item: RankCountdownItem): string | undefined => {
 };
 
 export interface RankRevealLayout {
+  /** Where the whole block sits (canvas px): the title-safe rect shrunk about its centre by RANK_PUSH_TO, so the camera push never moves any edge outside the safe area. */
+  box: {left: number; top: number; width: number; height: number};
   portrait: boolean;
   gap: number;
   /** Header band: title (left in landscape, under the rail row in portrait) and the rail's reserved corner. */
@@ -86,7 +88,10 @@ type LayoutScene = {title: string};
 
 export const rankRevealLayout = (theme: Theme, scene: LayoutScene, rv: RankReveal): RankRevealLayout => {
   const u = unit(theme);
-  const safe = safeRect(theme, 'title');
+  const full = safeRect(theme, 'title');
+  // The camera push (scale up to RANK_PUSH_TO about the block's centre) must keep every edge inside the safe area: lay out in the rect that scales to exactly the safe rect.
+  const safe = {width: full.width / RANK_PUSH_TO, height: full.height / RANK_PUSH_TO};
+  const box = {left: full.left + (full.width - safe.width) / 2, top: full.top + (full.height - safe.height) / 2, width: safe.width, height: safe.height};
   const portrait = theme.canvas.height > theme.canvas.width;
   const gap = space(theme, 6);
   const colGap = space(theme, 3);
@@ -144,7 +149,7 @@ export const rankRevealLayout = (theme: Theme, scene: LayoutScene, rv: RankRevea
   const valueFont = numberSize(widest, innerW, {min: 40 * u, max: Math.max(40 * u, Math.min(innerH * 0.24, (portrait ? 110 : 150) * u)), metrics: bold});
 
   return {
-    portrait, gap, headerH, railW, railH, titleW, titleFont: titleFit.fontSize, titleH, mainH,
+    box, portrait, gap, headerH, railW, railH, titleW, titleFont: titleFit.fontSize, titleH, mainH,
     heroW, heroH, heroPad, rankFont, nameFont: nameFit.fontSize, nameLines: nameFit.layout.lines.length, valueFont, hasShape, shapeW, shapeH,
     listW, listH, listPad, listOffset, rowH, rowGap, pitch, rowFont, rowChipW, rowPad, rowValueW, rowNameW, rowIcon, colGap,
     totalH: headerH + gap + mainH, safeH: safe.height,

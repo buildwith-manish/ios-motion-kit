@@ -8,7 +8,7 @@ import {TILE_GRID_CELLS, tileGridLayout} from '../map/tileGridLayout';
 import {CountdownRail} from '../production/CountdownRail';
 import {formatNumber} from '../text/format';
 import {buildRollSegments, rollValueAt} from '../text/numberRoll';
-import {radius, safeRect, space, textStyle, unit} from '../tokens';
+import {radius, space, textStyle, unit} from '../tokens';
 import type {Theme} from '../tokens';
 import {rgba} from '../tokens/color';
 import {rankHeroMotion, rankRevealMotion, rankTimeline, resolveRankReveal, type RankedItem} from './rankReveal';
@@ -74,7 +74,6 @@ const RankShape: React.FC<{theme: Theme; ranked: RankedItem; L: RankRevealLayout
 export const RankRevealScene: React.FC<SceneTemplateProps & {scene: RankingSceneData}> = ({frame, start, theme, scene}) => {
   const u = unit(theme);
   const time = frame / theme.canvas.fps;
-  const safe = safeRect(theme, 'title');
   const rv = resolveRankReveal(scene);
   const L = rankRevealLayout(theme, scene, rv);
   const tl = rankTimeline(rv.count, start, scene.timing);
@@ -161,7 +160,7 @@ export const RankRevealScene: React.FC<SceneTemplateProps & {scene: RankingScene
   ) : null;
 
   return (
-    <div style={{position: 'absolute', left: safe.left, top: safe.top, width: safe.width, height: safe.height, boxSizing: 'border-box', display: 'flex', flexDirection: 'column', gap: L.gap, transform: `scale(${m.camera})`, transformOrigin: L.portrait ? `${safe.width / 2}px ${L.headerH + L.gap + L.heroH / 2}px` : `${L.heroW / 2}px ${L.headerH + L.gap + L.heroH / 2}px`}}>
+    <div style={{position: 'absolute', left: L.box.left, top: L.box.top, width: L.box.width, height: L.box.height, boxSizing: 'border-box', display: 'flex', flexDirection: 'column', gap: L.gap, transform: `scale(${m.camera})`, transformOrigin: '50% 50%'}}>
       <div style={{position: 'relative', height: L.headerH, flex: 'none'}}>
         <div data-kit-role="secondary" style={{position: 'absolute', left: 0, bottom: 0, width: L.titleW, opacity: m.title, transform: `translateY(${(1 - m.title) * 18 * u + m.idle.title * 2 * u}px)`}}>
           <div style={{...textStyle(theme, 'title', {weight: 'bold'}), fontSize: L.titleFont, lineHeight: 1.06, maxWidth: '100%'}}>{scene.title}</div>
