@@ -4,6 +4,7 @@ import {validateMapScene} from './mapSceneValidation';
 import {validateChartScene} from './chartSceneValidation';
 import {validateValueChange} from './valueShift';
 import {validateVersus} from './versus';
+import {validateRankReveal} from './rankReveal';
 import {validateMoney} from './money';
 
 const finitePositive = (value: number, label: string): void => {
@@ -30,6 +31,7 @@ export const layoutSceneSequence = (
     validateChartScene(scene);
     validateValueChange(scene);
     validateVersus(scene);
+    validateRankReveal(scene);
     validateMoney(scene);
     return scene.duration;
   });

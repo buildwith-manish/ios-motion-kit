@@ -51,7 +51,7 @@ const comparison = (theme: Theme, frame: number, start: number, s: ComparisonSce
 
 const ranking = (theme: Theme, frame: number, start: number, s: RankingSceneData) => (g: LayoutGeometry): SlotContent => ({
   title: titleText(theme, s.title, g),
-  hero: <Ticker frame={frame} data={s.data.map((step) => ({...step, at: step.at + start + 0.45}))} width={g.hero.width / unit(theme)} rowHeight={72} highlight={s.highlight} theme={theme} style={{maxWidth: '100%'}} />,
+  hero: <Ticker frame={frame} data={(s.data ?? []).map((step) => ({...step, at: step.at + start + 0.45}))} width={g.hero.width / unit(theme)} rowHeight={72} highlight={s.highlight} theme={theme} style={{maxWidth: '100%'}} />,
 });
 
 const needed = (theme: Theme, frame: number, start: number, s: NeededVsEarnedSceneData) => (g: LayoutGeometry): SlotContent => ({
@@ -69,7 +69,7 @@ export const renderLaidOutScene = (theme: Theme, frame: number, start: number, s
     case 'hook': case 'takeaway': content = hookLike(theme, scene); break;
     case 'stat': content = stat(theme, frame, start, scene); break;
     case 'comparison': content = comparison(theme, frame, start, scene); break;
-    case 'ranking': content = ranking(theme, frame, start, scene); break;
+    case 'ranking': if (scene.items) return null; content = ranking(theme, frame, start, scene); break;
     case 'neededVsEarned': content = needed(theme, frame, start, scene); break;
     default: return null;
   }

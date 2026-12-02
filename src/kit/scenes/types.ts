@@ -13,6 +13,7 @@ import type {DataManifest} from '../data/manifest';
 import type {EmphasisFocus} from '../charts/emphasis';
 import type {ObjectOptions, PhotoSource, PlateOptions} from '../photos/types';
 import type {BakedCityId, HighlightRegionInput, MapLevel} from './regionData';
+import type {IconName} from '../icons';
 
 export interface SceneTransition {
   kind?: TransitionKind;
@@ -65,13 +66,38 @@ export interface StatSceneData extends SceneBase {
   choreo?: boolean;
 }
 
+/** Where a ranked item is: a US state (USPS code, FIPS or name; drawn as a locator on the US tile map) or a city (name, optional state; drawn as a pin chip). */
+export type RankRegion = string | {city: string; state?: string};
+
+/** One item of the ranked countdown. `value` decides the rank; `icon` is a kit icon name. */
+export interface RankItem {
+  id: string;
+  name: string;
+  value: number;
+  icon?: IconName;
+  region?: RankRegion;
+}
+
+/**
+ * The ranking scene has two forms. With `data` (timed Ticker steps) it is the original list and renders exactly as before.
+ * With `items` it is the ranked countdown: the top `count` items revealed one at a time from last place up to #1.
+ */
 export interface RankingSceneData extends SceneBase {
   type: 'ranking';
   title: string;
-  data: readonly TickerStep[];
+  /** Original form: timed ranked lists for the Ticker. Omit when `items` is given. */
+  data?: readonly TickerStep[];
   highlight?: string;
   /** Opt-in choreography (staggered enter). Default off. */
   choreo?: boolean;
+  /** Countdown form: 3 to 10 items. Rank is decided by `value` (see `better`), not by the order given. */
+  items?: readonly RankItem[];
+  /** Countdown form: how many of the top items to reveal, 3 to 10 and at most `items.length`. Default: all of `items`. */
+  count?: number;
+  /** Countdown form: which end of `value` ranks first. Default 'higher'. */
+  better?: 'higher' | 'lower';
+  /** Countdown form: preset name or spec (kit/text/format) for the values. Default 'int'. */
+  format?: FormatPresetName | FormatSpec;
 }
 
 export interface ComparisonSceneData extends SceneBase {

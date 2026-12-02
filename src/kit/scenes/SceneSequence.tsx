@@ -101,7 +101,7 @@ const SceneTemplateBody: React.FC<{frame: number; theme: Theme; placement: Scene
     case 'stat':
       return <StatCard frame={frame} start={start} theme={theme} label={scene.label} value={scene.value} from={scene.from} format={scene.format} prefix={scene.prefix} suffix={scene.suffix} decimals={scene.decimals} delta={scene.delta} choreo={scene.choreo} />;
     case 'ranking':
-      return <Ranking frame={frame} start={start} theme={theme} title={scene.title} data={scene.data} highlight={scene.highlight} choreo={scene.choreo} />;
+      return <Ranking frame={frame} start={start} theme={theme} title={scene.title} data={scene.data ?? []} highlight={scene.highlight} choreo={scene.choreo} />;
     case 'comparison':
       return <Comparison frame={frame} start={start} theme={theme} title={scene.title} left={scene.left} right={scene.right} format={scene.format} prefix={scene.prefix} suffix={scene.suffix} decimals={scene.decimals} />;
     case 'waterfall':
