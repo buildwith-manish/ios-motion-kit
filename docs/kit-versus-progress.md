@@ -46,7 +46,23 @@ files keep working. Follows the pattern of `docs/kit-value-shift-progress.md` (v
 - **Demo** (`VersusDemo.tsx`, `versusSample.json`): `Kit-Versus-Demo`, `Kit-Versus-Demo-Vertical`, each a 3-row scene then an 8-row scene (made-up numbers, fictional cities). Registered in `SceneDemo.tsx` (import plus one element line).
 
 ## Built and checked
-(filled in after the Actions run)
+- Steps 1 to 6 are on `main`, one commit per step, prefix `kit-versus:`. `typecheck`, `kit-main-ci` and `kit-pr` passed on the step 6 push.
+- Workflow `kit-versus` (manual) ran on Actions (run 46827655867). All 16 stills rendered (3-row and 8-row scenes, landscape and vertical, frames enter / rows / result / done).
+- Seconds per frame (software GL, 2 workers, 90-frame clip incl. encode), budget 1.5 s at 1080p:
+
+| size | 3 rows | 8 rows |
+|---|---|---|
+| 1920x1080 | 0.30 | 0.31 |
+| 3840x2160 (`--scale=2`) | 1.29 | 1.51 |
+| 1080x1920 | 0.25 | 0.29 |
+| 2160x3840 | 1.13 | 1.32 |
+
+  1080p is well inside the budget. 4K is report-only, as specified.
+- The reusable `qa` job (contrast, safe area, layout, `layout_fail: false`) finished green.
+- The first run failed only in the preview-copy step (`convert` is not on the runner), so no JPGs were committed. Fixed by using ffmpeg (commit "step 6 fix previews step").
 
 ## Not verified
-(filled in after the Actions run)
+- **Nobody has looked at a rendered still.** The stills exist only in the run's artifact (`kit-versus`); the preview JPGs were not committed because of the failure above. So the look (emphasis and dimming, the hero result moment, no overflow at 3 and 8 rows) is not confirmed by eye. Re-run `kit-versus` from the Actions tab, then check `docs/previews/kit-versus`.
+- The per-check numbers of the `qa` job (contrast ratios, safe-area and layout-lint findings) were not read; only the job's green status is known.
+- Motion (stagger, drift, idle loop) is not checked beyond the pure-function tests; no video was watched.
+- The workflow was not re-run after the ffmpeg fix.
