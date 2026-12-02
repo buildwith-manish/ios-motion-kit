@@ -12,8 +12,9 @@ const measure = (tier: GlassTierName, role: (typeof ROLES)[number]) => {
   const css = midnight.colors.text[role];
   const fg = parseColor(css).rgb;
   return backdropsOf(midnight).map((b) => {
-    const behind = glassOver(midnight, tier, b.rgb) as Rgb;
-    const shown = over(fg, 1, behind) as Rgb;
+    const behindRgb = glassOver(midnight, tier, b.rgb);
+    const behind = behindRgb as Rgb;
+    const shown = over(fg, 1, behindRgb) as Rgb;
     // A solid block of glyph pixels (the declared colour fully covers the backdrop).
     const pixels: GlyphPixel[] = Array.from({length: 16}, () => ({shown, behind}));
     return {backdrop: b.label, m: measureTextContrast(pixels, `rgb(${fg.join(', ')})`, 1)};

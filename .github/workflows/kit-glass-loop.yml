@@ -1,0 +1,72 @@
+# Glass over real map/chart backdrops and the loop helpers: before/after stills (PNG artifact + small JPG previews in docs/previews),
+# seconds per frame, and a pixel seam check of the 10 s loop scene. Manual only.
+name: kit-glass-loop
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: kit-glass-loop
+  cancel-in-progress: false
+jobs:
+  stills:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+      - run: npm ci
+      - run: npm run kit:fetch-data # baked map data is not in git
+      - run: command -v ffmpeg || (sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg)
+      - name: BEFORE tree = the commit just before step 1 (a58fd1f), plus the backdrop demo files
+        run: |
+          git worktree add ../before a58fd1f
+          cp src/kit/demo/GlassBackdropsDemo.tsx src/kit/demo/glassBackdropsEntry.tsx ../before/src/kit/demo/
+          ln -s "$PWD/node_modules" ../before/node_modules
+          cp -r public/. ../before/public/ 2>/dev/null || true
+      - name: Stills, seconds per frame, loop seam
+        id: report
+        continue-on-error: true
+        run: |
+          set -o pipefail
+          mkdir -p out/kit-glass-loop
+          npx --yes tsx scripts/kit_glass_loop_report.mts --out=out/kit-glass-loop --before-root=../before --budget=1.5 2>&1 | tee out/kit-glass-loop/report.log
+      - name: Small JPG previews and timings into docs/previews
+        if: always()
+        run: |
+          D=docs/previews/kit-glass-loop
+          mkdir -p "$D"
+          for f in out/kit-glass-loop/*.png; do
+            [ -f "$f" ] || continue
+            b=$(basename "$f" .png)
+            W=960
+            case "$b" in *Vertical*) W=540 ;; esac
+            ffmpeg -y -loglevel error -i "$f" -vf "scale=$W:-2" -q:v 5 "$D/$b.jpg"
+          done
+          cp out/kit-glass-loop/perf.md out/kit-glass-loop/perf.json "$D/" 2>/dev/null || true
+          node scripts/kit_size_guard.mjs
+      - name: Commit previews to main
+        if: always()
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add docs/previews/kit-glass-loop
+          if git diff --cached --quiet; then echo "nothing to commit"; exit 0; fi
+          git commit -m "kit-glass-loop: stills and timings from Actions [skip ci]"
+          git pull --rebase origin main
+          git push origin HEAD:main
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: kit-glass-loop
+          path: out/kit-glass-loop
+          retention-days: 14
+          if-no-files-found: warn
+      - name: Fail if the report step failed or is over budget
+        if: steps.report.outcome == 'failure'
+        run: exit 1
