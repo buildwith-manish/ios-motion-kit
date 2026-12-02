@@ -149,17 +149,44 @@ export interface ValueChangeAdjustment {
   amount: number;
 }
 
-export interface VersusSide {label: string; value: number; lines?: readonly string[]}
+export interface VersusSide {
+  label: string;
+  /** The single-metric value. Required without `rows`; ignored when `rows` is given. */
+  value?: number;
+  lines?: readonly string[];
+  /** Short code (1 to 3 letters, e.g. "TX" or "AUS") drawn as a trademark-free tile beside the name. */
+  flag?: string;
+  /** Place name drawn as a map-pin chip under the name, e.g. "Austin, Texas". */
+  pin?: string;
+}
+
+/** One comparison row of a multi-row versus scene: a label with a number for each side. */
+export interface VersusRow {
+  id: string;
+  label: string;
+  a: number;
+  b: number;
+  /** Which side wins this row. Default: the scene's `better`, else 'higher'. */
+  better?: 'higher' | 'lower';
+  /** Preset name or spec for this row's numbers. Default: the scene's `format`, else 'int'. */
+  format?: FormatPresetName | FormatSpec;
+}
 
 export interface VersusSceneData extends SceneBase {
   type: 'versus';
   title: string;
   a: VersusSide;
   b: VersusSide;
-  /** Which side wins. Default 'higher'. */
+  /** 3 to 8 rows (rent, tax, take-home pay, ...). Omitted: the single-metric versus, which compares `a.value` with `b.value`. */
+  rows?: readonly VersusRow[];
+  /** Overall result of a rows scene: 'rows' (default) counts rows won ("A wins 5 of 7 rows"); 'total' compares the sums and needs every row to share one format and direction. */
+  overall?: 'rows' | 'total';
+  /** Template for the overall line when there is a winner. `{winner}`, `{wins}` (rows the winner won), `{rows}`, `{margin}` (total mode). Default: "{winner} wins {wins} of {rows} rows", or in total mode "{winner} wins by {margin}". */
+  overallText?: string;
+  /** Which side wins a single metric, and the default for rows that set no `better`. Default 'higher'. */
   better?: 'higher' | 'lower';
   format?: FormatPresetName | FormatSpec;
-  /** Text before the margin. Default 'wins by'; the winner's label is put first. */
+  /** Single metric: text before the margin. Default 'wins by'; the winner's label is put first. */
   winsBy?: string;
   tieText?: string;
   choreo?: boolean;

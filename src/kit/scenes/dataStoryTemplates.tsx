@@ -133,8 +133,8 @@ export const VersusScene: React.FC<SceneProps<VersusSceneData>> = ({frame, start
   const time = frame / theme.canvas.fps;
   const portrait = theme.canvas.height > theme.canvas.width;
   const font = Math.max(36, 36 * u);
-  const verdict = resolveVerdict(scene.a.value, scene.b.value, scene.better);
-  const spec = consistentFormat([scene.a.value, scene.b.value, ...(verdict.margin ? [verdict.margin] : [])], scene.format ?? 'int');
+  const verdict = resolveVerdict(scene.a.value as number, scene.b.value as number, scene.better);
+  const spec = consistentFormat([scene.a.value as number, scene.b.value as number, ...(verdict.margin ? [verdict.margin] : [])], scene.format ?? 'int');
   const rollAt = start + 0.7;
   const [out, incoming] = handoff(rollAt + 1.1, rollAt + 1.35);
   const decided = Math.max(0, Math.min(1, out.progress(time)));
@@ -147,7 +147,7 @@ export const VersusScene: React.FC<SceneProps<VersusSceneData>> = ({frame, start
       <div style={{flex: '1 1 0', alignSelf: 'stretch', display: 'flex', ...choreoStyle(item, time)}}>
         <Glass tier="card" theme={theme} kitRole={wins || (verdict.winner === 'tie' && key === 'a') ? 'hero' : 'secondary'} style={{flex: 1, minWidth: 0, boxSizing: 'border-box', padding: space(theme, 6), borderRadius: radius(theme, 'xl'), textAlign: 'center', opacity: loses ? 1 - 0.35 * decided : 1, boxShadow: wins ? `inset 0 0 0 ${3 * u}px ${rgba(theme.colors.accent, decided)}` : undefined}}>
           <div style={{...textStyle(theme, 'body', {color: 'secondary', weight: 'bold'}), fontSize: font}}>{side.label}</div>
-          <NumberText frame={frame} start={rollAt} duration={0.9} theme={theme} to={side.value} format={spec} fontSize={80 * u} />
+          <NumberText frame={frame} start={rollAt} duration={0.9} theme={theme} to={side.value as number} format={spec} fontSize={80 * u} />
           {side.lines?.map((line) => <div key={line} style={{...textStyle(theme, 'body', {color: 'secondary'}), fontSize: font}}>{line}</div>)}
         </Glass>
       </div>
