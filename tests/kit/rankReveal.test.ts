@@ -1,7 +1,7 @@
 import React from 'react';
 import {renderToStaticMarkup} from 'react-dom/server';
 import {describe, expect, it} from 'vitest';
-import {CANVAS, createTheme, safeRect, unit} from '../../src/kit/tokens';
+import {CANVAS, createTheme, safeRect, space, unit} from '../../src/kit/tokens';
 import type {Canvas} from '../../src/kit/tokens/types';
 import {rankDemoScenes} from '../../src/kit/scenes/RankDemo';
 import {RankRevealScene, RANK_DIM_TO} from '../../src/kit/scenes/rankRevealScene';
@@ -319,5 +319,29 @@ describe('rank countdown polish: one tint, readable chip, hierarchy', () => {
     const theme = createTheme({canvas: CANVAS.landscape30});
     expect(emphasisFloor(theme, RANK_DIM_TO)).toBeGreaterThanOrEqual(0.55);
     expect(RANK_DIM_TO).toBeGreaterThanOrEqual(0.55);
+  });
+  it('rows have the same padding left and right: the amount ends as far from the edge as the rank circle starts', () => {
+    for (const canvas of [CANVAS.landscape30, CANVAS.vertical30]) {
+      for (const n of [3, 5, 10]) {
+        const theme = createTheme({canvas});
+        const scene = {...base, items: items(n).map((x, i) => ({...x, icon: i === 0 ? 'map-pin' : undefined})), format: {decimals: 1}} as RankingSceneData;
+        const L = rankRevealLayout(theme, scene, resolveRankReveal(scene));
+        const used = 2 * L.rowPad + L.rowChipW + L.rowNameW + L.rowValueW + (L.rowIcon ? L.rowIcon + L.colGap : 0) + 2 * L.colGap;
+        expect(used).toBeCloseTo(L.listW - 2 * L.listPad, 6);
+        expect(L.rowPad).toBeGreaterThanOrEqual(space(theme, 4) - 1e-9);
+      }
+    }
+  });
+  it('state map: the current tile is accent with an onAccent label, the other tiles are very faint, and there is no legend', () => {
+    const theme = createTheme({canvas: CANVAS.landscape30});
+    const st = {...base, items: items(3).map((x, i) => (i === 2 ? {...x, region: 'TX'} : x))} as RankingSceneData;
+    const markup = renderToStaticMarkup(React.createElement(RankRevealScene, {frame: Math.round((rankTimeline(3).hero + 1.2) * 30), start: 0, theme, scene: st}));
+    const tile = [...markup.matchAll(/<div style="([^"]*)">TX<\/div>/g)].map((m) => m[1]);
+    expect(tile).toHaveLength(1);
+    expect(tile[0]).toContain(`background:${theme.colors.accent}`);
+    expect(tile[0]).toContain(`color:${theme.colors.onAccent}`);
+    expect(tile[0]).toMatch(/scale\(2\.[4-5]/);
+    expect(markup).toContain('rgba(207,214,222,0.12)');
+    expect(markup).not.toMatch(/legend/i);
   });
 });

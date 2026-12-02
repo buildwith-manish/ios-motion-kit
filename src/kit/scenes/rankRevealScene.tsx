@@ -37,12 +37,12 @@ const RankShape: React.FC<{theme: Theme; ranked: RankedItem; L: RankRevealLayout
       <div style={box}>
         {grid.tiles.map((t) => {
           const on = t.id === code;
-          return <div key={t.id} style={{position: 'absolute', left: t.x, top: t.y, width: t.size, height: t.size, borderRadius: t.size * 0.24, background: on ? 'transparent' : rgba(theme.colors.text.tertiary, 0.3)}} />;
+          return <div key={t.id} style={{position: 'absolute', left: t.x, top: t.y, width: t.size, height: t.size, borderRadius: t.size * 0.24, background: on ? 'transparent' : rgba(theme.colors.text.tertiary, 0.12)}} />;
         })}
         {grid.tiles.filter((t) => t.id === code).map((t) => {
-          const s = 1.9 + 0.1 * p;
+          const s = 2.4 + 0.1 * p;
           return (
-            <div key={`on-${t.id}`} style={{position: 'absolute', left: t.x, top: t.y, width: t.size, height: t.size, borderRadius: t.size * 0.24, background: theme.colors.accent, color: theme.colors.onAccent, display: 'flex', alignItems: 'center', justifyContent: 'center', transform: `scale(${s})`, ...textStyle(theme, 'caption', {weight: 'bold'}), fontSize: (28 * u) / s, lineHeight: 1}}>{code}</div>
+            <div key={`on-${t.id}`} style={{position: 'absolute', left: t.x, top: t.y, width: t.size, height: t.size, borderRadius: t.size * 0.24, background: theme.colors.accent, display: 'flex', alignItems: 'center', justifyContent: 'center', transform: `scale(${s})`, ...textStyle(theme, 'caption', {weight: 'bold'}), color: theme.colors.onAccent, fontSize: (28 * u) / s, lineHeight: 1}}>{code}</div>
           );
         })}
       </div>
@@ -141,8 +141,8 @@ export const RankRevealScene: React.FC<SceneTemplateProps & {scene: RankingScene
     const topRing = t === 0 ? ring(m.ring) : undefined;
     return (
       <div key={s.id} style={{position: 'absolute', left: 0, top: 0, width: L.listW - 2 * L.listPad, height: L.rowH, transform: `translateY(${s.slot * L.pitch}px)`, opacity: s.opacity * rowOpacity(rank), zIndex: 10 - rank}}>
-        <div style={{transform: `translateY(${m.idle.rows[rank - 1] * 2.5 * u}px)`, display: 'flex', alignItems: 'center', gap: L.colGap, height: '100%', boxSizing: 'border-box', padding: `0 ${space(theme, 3)}px 0 ${(L.rowH - chip) / 2}px`, borderRadius: radius(theme, 'xl'), background: rgba(theme.colors.text.primary, t === 3 ? 0.07 : 0.15), boxShadow: topRing}}>
-          <div style={{width: chip, height: chip, flex: 'none', borderRadius: '50%', display: 'flex', alignItems: 'center', justifyContent: 'center', background: t === 0 ? theme.colors.accent : theme.glass.chip.fillFrom, border: t === 0 ? undefined : `${Math.max(2, 2 * theme.glass.chip.rimWidthPx) * u}px solid ${theme.glass.chip.rimFrom}`, boxSizing: 'border-box', ...textStyle(theme, 'number', {weight: 'bold', tabular: true}), color: t === 0 ? theme.colors.onAccent : theme.colors.text.primary, fontSize: L.rowFont * textScale, lineHeight: 1}}>{rank}</div>
+        <div style={{transform: `translateY(${m.idle.rows[rank - 1] * 2.5 * u}px)`, display: 'flex', alignItems: 'center', gap: L.colGap, height: '100%', boxSizing: 'border-box', padding: `0 ${L.rowPad}px`, borderRadius: radius(theme, 'xl'), background: rgba(theme.colors.text.primary, t === 3 ? 0.07 : 0.15), boxShadow: topRing}}>
+          <div style={{width: chip, height: chip, flex: 'none', margin: `0 ${(L.rowChipW - chip) / 2}px`, borderRadius: '50%', display: 'flex', alignItems: 'center', justifyContent: 'center', background: t === 0 ? theme.colors.accent : theme.glass.chip.fillFrom, border: t === 0 ? undefined : `${Math.max(2, 2 * theme.glass.chip.rimWidthPx) * u}px solid ${theme.glass.chip.rimFrom}`, boxSizing: 'border-box', ...textStyle(theme, 'number', {weight: 'bold', tabular: true}), color: t === 0 ? theme.colors.onAccent : theme.colors.text.primary, fontSize: L.rowFont * textScale, lineHeight: 1}}>{rank}</div>
           {item.icon && <Icon name={item.icon} size={L.rowIcon} tone="secondary" theme={theme} />}
           <div style={{...textStyle(theme, 'body', {weight: t < 3 ? 'bold' : 'regular', color: rowColor}), fontSize: L.rowFont * textScale, lineHeight: 1.1, width: L.rowNameW, flex: 'none', ...clip}}>{item.name}</div>
           <div style={{...textStyle(theme, 'body', {weight: t < 3 ? 'bold' : 'regular', tabular: true, color: rowColor}), fontSize: L.rowFont * textScale, lineHeight: 1.1, width: L.rowValueW, flex: 'none', textAlign: 'right', whiteSpace: 'nowrap'}}>{formatNumber(s.value, rv.spec)}</div>

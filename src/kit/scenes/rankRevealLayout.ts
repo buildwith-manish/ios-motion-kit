@@ -71,6 +71,8 @@ export interface RankRevealLayout {
   pitch: number;
   rowFont: number;
   rowChipW: number;
+  /** Left and right padding of a row (the same on both sides, so amounts sit as far from the edge as the rank circle does). */
+  rowPad: number;
   rowValueW: number;
   rowNameW: number;
   rowIcon: number;
@@ -125,10 +127,9 @@ export const rankRevealLayout = (theme: Theme, scene: LayoutScene, rv: RankRevea
   const heroW = portrait ? safe.width : Math.floor((safe.width - gap) * 0.5);
   const listW = portrait ? safe.width : safe.width - gap - heroW;
   const heroH = portrait ? mainH - gap - listH : mainH;
-  // The row has a left pad of (rowH - chip) / 2 and a right pad of space(3): the name column leaves room for both, so values stay inside the row.
-  const rowPadL = (rowH + rowChipW) / 2 - rowChipW;
-  const rowPadR = space(theme, 3);
-  const rowNameW = Math.max(0, listW - 2 * listPad - rowPadL - rowPadR - rowChipW - rowValueW - (rowIcon ? rowIcon + colGap : 0) - 2 * colGap);
+  // A row has the same padding left and right. The rank circle sits centred in a slot of the widest chip, so every tier lines up and the amount ends `rowPad` from the edge.
+  const rowPad = space(theme, 4);
+  const rowNameW = Math.max(0, listW - 2 * listPad - 2 * rowPad - rowChipW - rowValueW - (rowIcon ? rowIcon + colGap : 0) - 2 * colGap);
 
   // Hero: rank number and shape on top, name, value. Fractions of the inner height share the card.
   const heroPad = space(theme, portrait ? 6 : 8);
@@ -145,7 +146,7 @@ export const rankRevealLayout = (theme: Theme, scene: LayoutScene, rv: RankRevea
   return {
     portrait, gap, headerH, railW, railH, titleW, titleFont: titleFit.fontSize, titleH, mainH,
     heroW, heroH, heroPad, rankFont, nameFont: nameFit.fontSize, nameLines: nameFit.layout.lines.length, valueFont, hasShape, shapeW, shapeH,
-    listW, listH, listPad, listOffset, rowH, rowGap, pitch, rowFont, rowChipW, rowValueW, rowNameW, rowIcon, colGap,
+    listW, listH, listPad, listOffset, rowH, rowGap, pitch, rowFont, rowChipW, rowPad, rowValueW, rowNameW, rowIcon, colGap,
     totalH: headerH + gap + mainH, safeH: safe.height,
   };
 };
