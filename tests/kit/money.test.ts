@@ -2,6 +2,7 @@ import React from 'react';
 import {renderToStaticMarkup} from 'react-dom/server';
 import {describe, expect, it} from 'vitest';
 import {BreakdownScene} from '../../src/kit/scenes/dataStoryTemplates';
+import {moneyDemoScenes} from '../../src/kit/scenes/MoneyDemo';
 import {CANVAS, createTheme, safeRect, unit} from '../../src/kit/tokens';
 import {DATA_STORY_DEMO_SCENES} from '../../src/kit/scenes/DataStoryDemo';
 import {MAX_MONEY_PARTS, MONEY_CAMERA_TO, MONEY_STYLES, moneyColors, moneyFromBreakdown, moneyFromWaterfall, moneyLayout, moneyListEntries, moneyModel, moneyMotion, moneySceneOf, moneyTimeline, REST_ID, validateMoney} from '../../src/kit/scenes/money';
@@ -155,5 +156,17 @@ describe('money motion', () => {
   it('requires enough duration to hold the result', () => {
     expect(() => check({duration: 3})).toThrow(/duration 3 s is too short; needs at least/);
     expect(() => check({duration: 6, parts: parts(8), gross: 9000})).not.toThrow();
+  });
+});
+
+describe('money demo', () => {
+  it('renders the same data in all three styles, and every dataset is valid', () => {
+    for (const dataset of ['sample', 'two', 'eight'] as const) {
+      const scenes = moneyDemoScenes(dataset) as MoneyBreakdownSceneData[];
+      expect(scenes.map((s) => s.style)).toEqual(['waterfall', 'donut', 'stacked']);
+      expect(new Set(scenes.map((s) => JSON.stringify([s.title, s.gross, s.total, s.parts]))).size).toBe(1);
+      expect(() => layoutSceneSequence(scenes)).not.toThrow();
+    }
+    expect(moneyModel(moneyDemoScenes()[0] as MoneyBreakdownSceneData).left).toBe(970);
   });
 });

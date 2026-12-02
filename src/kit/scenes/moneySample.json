@@ -1,0 +1,42 @@
+{
+  "note": "Made-up numbers. `sample` is the demo data; `two` and `eight` are the smallest and largest part counts, rendered as review stills.",
+  "duration": 8,
+  "sample": {
+    "title": "Can one paycheck cover rent?",
+    "gross": 4200,
+    "format": "usd",
+    "highlight": "rent",
+    "parts": [
+      {"id": "tax", "label": "Tax", "amount": 780},
+      {"id": "rent", "label": "Rent", "amount": 1650},
+      {"id": "bills", "label": "Bills", "amount": 420},
+      {"id": "food", "label": "Groceries", "amount": 380},
+      {"id": "save", "label": "Savings", "amount": 300, "kind": "keep"}
+    ]
+  },
+  "two": {
+    "title": "What a $60K salary keeps",
+    "total": 60000,
+    "format": "usd",
+    "parts": [
+      {"id": "fed", "label": "Federal tax", "amount": 5200},
+      {"id": "fica", "label": "Payroll tax", "amount": 4590}
+    ]
+  },
+  "eight": {
+    "title": "A tight monthly budget, line by line",
+    "gross": 5000,
+    "format": "usd",
+    "highlight": "childcare",
+    "parts": [
+      {"id": "tax", "label": "Federal and state tax", "amount": 940},
+      {"id": "rent", "label": "Rent", "amount": 1600},
+      {"id": "childcare", "label": "Childcare", "amount": 820},
+      {"id": "car", "label": "Car payment and insurance", "amount": 460},
+      {"id": "food", "label": "Groceries", "amount": 430},
+      {"id": "health", "label": "Health insurance", "amount": 260},
+      {"id": "phone", "label": "Phone and internet", "amount": 140},
+      {"id": "emergency", "label": "Emergency fund", "amount": 150, "kind": "keep"}
+    ]
+  }
+}
