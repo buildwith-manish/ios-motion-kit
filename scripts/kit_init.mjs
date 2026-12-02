@@ -1,4 +1,5 @@
-// Scaffolds the CI files of a new video repo that uses this kit as a git submodule.
+// Scaffolds the CI files of a new video repo that uses this kit as a git submodule (and adds them to an existing one): the .github workflows
+// (including srt.yml), data.manifest.json and srt.config.json. Existing files are never overwritten.
 //   node scripts/kit_init.mjs <target-dir> [--tag reuse-v1] [--kit-url https://github.com/buildwith-manish/ios-motion-kit.git]
 import {cpSync, existsSync, mkdirSync, readdirSync, readFileSync, statSync, writeFileSync} from 'node:fs';
 import path from 'node:path';
@@ -17,11 +18,21 @@ const walk = (dir) => readdirSync(dir).flatMap((n) => (statSync(path.join(dir, n
 let written = 0;
 for (const f of walk(src)) {
   const rel = path.relative(src, f); const out = path.join(dest, rel);
-  if (!rel.startsWith('.github') && rel !== 'data.manifest.json') continue; // the rest of the template is for scripts/new-video.mjs
+  if (!rel.startsWith('.github') && rel !== 'data.manifest.json' && rel !== 'srt.config.json') continue; // the rest of the template is for scripts/new-video.mjs
   if (existsSync(out)) { console.log(`kept     ${rel}`); continue; }
   mkdirSync(path.dirname(out), {recursive: true});
   writeFileSync(out, readFileSync(f, 'utf8').replaceAll('__KIT_TAG__', tag)); written++;
   console.log(`created  ${rel}`);
+}
+// An existing render.yml is kept, so it does not call the new SRT workflow yet: say what to add.
+const renderYml = path.join(dest, '.github', 'workflows', 'render.yml');
+if (existsSync(renderYml) && !readFileSync(renderYml, 'utf8').includes('srt.yml')) {
+  console.log(`\nSRT subtitles: .github/workflows/render.yml already exists and was kept, so it does not run the SRT export before the render. To add it, put this job above \`render:\` and add \`needs: srt\` to the render job:
+  srt:
+    permissions: { contents: read }
+    uses: ./.github/workflows/srt.yml
+    secrets: inherit
+Local renders: add "export:srt": "node kit/scripts/export_srt.mjs" to package.json scripts and run it before your render command. Needs a kit tag that contains scripts/export_srt.mjs (docs/ci-reuse.md, "SRT subtitles").`);
 }
 const gm = path.join(dest, '.gitmodules');
 if (!existsSync(gm)) writeFileSync(gm, `[submodule "kit"]\n\tpath = kit\n\turl = ${kitUrl}\n`);

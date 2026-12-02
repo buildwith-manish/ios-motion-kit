@@ -8,7 +8,7 @@
 // written by kit:cues-import, the same words in the shape <Caption> takes). Formats read: cues.json ({words: [{w, start, end}]}),
 // timed json ({words: [{text, start, end}]}) or a plain array of either. All times are seconds.
 // Exit codes: 0 ok (or skipped), 1 the input is missing, empty or invalid, 2 bad usage.
-import {existsSync, mkdirSync, readFileSync, writeFileSync} from 'node:fs';
+import {existsSync, mkdirSync, readFileSync, realpathSync, writeFileSync} from 'node:fs';
 import path from 'node:path';
 import {pathToFileURL} from 'node:url';
 import {DEFAULTS, compareCaptionText, compareCueStarts, cuesToSrt, cuesToVtt, formatTimecode, validateSubtitles, wordsToCues} from './srt_lib.mjs';
@@ -209,4 +209,6 @@ export const run = (argv, root = process.cwd()) => {
   }
 };
 
-if (process.argv[1] && import.meta.url === pathToFileURL(path.resolve(process.argv[1])).href) process.exit(run(process.argv.slice(2)));
+// Run only as a script, also when kit/ is reached through a symlink (import.meta.url is the real path, argv[1] may not be).
+const isMain = (() => { try { return Boolean(process.argv[1]) && import.meta.url === pathToFileURL(realpathSync(process.argv[1])).href; } catch { return false; } })();
+if (isMain) process.exit(run(process.argv.slice(2)));

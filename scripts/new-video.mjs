@@ -64,7 +64,9 @@ const pkg = {
     dev: 'remotion studio src/index.ts --port=3000 --ipv4 --no-open',
     typecheck: 'tsc --noEmit',
     still: `remotion still src/index.ts ${comp} out/still.png --frame=60`,
-    render: `remotion render src/index.ts ${comp} out/video.mp4`,
+    // SRT first (a repo with no caption source yet skips it; an invalid one stops the render), then the video. kit/docs/ci-reuse.md, "SRT subtitles".
+    'export:srt': 'node kit/scripts/export_srt.mjs',
+    render: `node kit/scripts/export_srt.mjs --if-present && remotion render src/index.ts ${comp} out/video.mp4`,
     ...toolScripts,
   },
   dependencies: kitPkg.dependencies,
