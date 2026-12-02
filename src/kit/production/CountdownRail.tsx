@@ -25,13 +25,15 @@ export interface CountdownRailProps {
   exitAt?: number;
   /** Place at the top-right of the title-safe area (default true). False: the caller positions it. */
   corner?: boolean;
+  /** 'accent' (default): every reached circle is mint. 'glass': neutral glass discs with a rim outline, only the lit circle uses the accent. */
+  variant?: 'accent' | 'glass';
   style?: React.CSSProperties;
 }
 
 const DEFAULT_NUMBERS = [10, 9, 8, 7, 6, 5, 4, 3, 2, 1] as const;
 
 /** A persistent ranking-countdown rail (#N..#1). One equal gap between circles; the active circle grows as the previous one shrinks, so the length never changes. */
-export const CountdownRail: React.FC<CountdownRailProps> = ({frame, theme, current, at, prev, numbers = DEFAULT_NUMBERS, orientation = 'horizontal', length, dur = 0.6, exitAt, corner = true, style}) => {
+export const CountdownRail: React.FC<CountdownRailProps> = ({frame, theme, current, at, prev, numbers = DEFAULT_NUMBERS, orientation = 'horizontal', length, dur = 0.6, exitAt, corner = true, variant = 'accent', style}) => {
   const u = unit(theme);
   const time = frame / theme.canvas.fps;
   const horizontal = orientation === 'horizontal';
@@ -44,6 +46,8 @@ export const CountdownRail: React.FC<CountdownRailProps> = ({frame, theme, curre
   const exit = exitAt === undefined ? 0 : clampUnit(iosSpring(time - exitAt, 0.4));
   const safe = safeRect(theme, 'title');
   const place = (m: number, sz: number): React.CSSProperties => (horizontal ? {left: m, top: (active - sz) / 2, width: sz, height: sz} : {top: m, left: (active - sz) / 2, width: sz, height: sz});
+  const glass = variant === 'glass';
+  const rim = theme.glass.chip;
   const pinned: React.CSSProperties = corner ? {position: 'absolute', top: safe.top, right: safe.right} : {position: 'relative'};
   return (
     <div data-kit-role="rail" style={{...pinned, width: horizontal ? lay.span : active, height: horizontal ? active : lay.span, opacity: enter * (1 - exit), ...style}}>
@@ -54,13 +58,20 @@ export const CountdownRail: React.FC<CountdownRailProps> = ({frame, theme, curre
         return (
           <React.Fragment key={`c${v}`}>
             <div style={{position: 'absolute', ...along(0, lay.gap), background: rgba(theme.colors.text.tertiary, 0.45), borderRadius: lineW / 2}} />
-            {fill > 0 && <div style={{position: 'absolute', ...along(0, lay.gap * fill), background: theme.colors.accent, borderRadius: lineW / 2}} />}
+            {fill > 0 && <div style={{position: 'absolute', ...along(0, lay.gap * fill), background: glass ? theme.colors.text.secondary : theme.colors.accent, borderRadius: lineW / 2}} />}
           </React.Fragment>
         );
       })}
       {numbers.map((v, i) => {
         const s = lay.activity[i];
         const reached = clampUnit(pos - i + 1);
+        if (glass) {
+          const lit = s > 0.5;
+          // Neutral glass disc: the tier's fill, an outline in the glass rim colour, the number in primary text. The lit circle is the only accent.
+          return (
+            <div key={v} style={{position: 'absolute', ...place(lay.starts[i], lay.sizes[i]), borderRadius: '50%', boxSizing: 'border-box', display: 'flex', alignItems: 'center', justifyContent: 'center', background: lit ? theme.colors.accent : rim.fillFrom, border: `${Math.max(2, 2 * rim.rimWidthPx) * u}px solid ${lit ? theme.colors.accent : rim.rimFrom}`, boxShadow: s > 0.8 ? `0 0 ${18 * u}px ${rgba(theme.colors.accent, 0.5)}` : undefined, ...textStyle(theme, 'number', {weight: 'bold'}), color: lit ? theme.colors.onAccent : theme.colors.text.primary, fontSize: (22 + 10 * s) * u, lineHeight: 1}}>{v}</div>
+          );
+        }
         return (
           <div key={v} style={{position: 'absolute', ...place(lay.starts[i], lay.sizes[i]), borderRadius: '50%', boxSizing: 'border-box', display: 'flex', alignItems: 'center', justifyContent: 'center', background: s > 0.5 ? theme.colors.accent : rgba(theme.colors.accent, 0.1 + 0.15 * reached), border: `${3 * u}px solid ${s > 0 || reached > 0.5 ? theme.colors.accent : rgba(theme.colors.text.tertiary, 0.6)}`, color: s > 0.5 ? theme.colors.onAccent : reached > 0.5 ? theme.colors.text.primary : theme.colors.text.secondary, boxShadow: s > 0.8 ? `0 0 ${18 * u}px ${rgba(theme.colors.accent, 0.5)}` : undefined, ...textStyle(theme, 'number', {weight: 'bold'}), fontSize: (22 + 10 * s) * u, lineHeight: 1}}>{v}</div>
         );

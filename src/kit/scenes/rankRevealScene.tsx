@@ -52,7 +52,7 @@ const RankShape: React.FC<{theme: Theme; ranked: RankedItem; L: RankRevealLayout
     return (
       <div style={{...box, display: 'flex', alignItems: 'center', justifyContent: 'center'}}>
         <Glass tier="chip" theme={theme} style={{display: 'inline-flex', alignItems: 'center', gap: space(theme, 2), maxWidth: '100%', boxSizing: 'border-box', padding: `${space(theme, 2)}px ${space(theme, 4)}px`, borderRadius: radius(theme, 'pill')}}>
-          <Icon name="map-pin" size={32 * u} tone="accent" theme={theme} />
+          <Icon name="map-pin" size={32 * u} tone="primary" theme={theme} />
           <span style={{...textStyle(theme, 'body', {weight: 'bold'}), fontSize: 28 * u, lineHeight: 1.15, ...clip}}>{rankCityText(item)}</span>
         </Glass>
       </div>
@@ -63,7 +63,7 @@ const RankShape: React.FC<{theme: Theme; ranked: RankedItem; L: RankRevealLayout
     return (
       <div style={{...box, display: 'flex', alignItems: 'center', justifyContent: 'center'}}>
         <Glass tier="chip" theme={theme} style={{width: side, height: side, display: 'flex', alignItems: 'center', justifyContent: 'center', borderRadius: radius(theme, 'xxl')}}>
-          <Icon name={item.icon as NonNullable<typeof item.icon>} size={side * 0.56} tone="accent" theme={theme} />
+          <Icon name={item.icon as NonNullable<typeof item.icon>} size={side * 0.56} tone="primary" theme={theme} />
         </Glass>
       </div>
     );
@@ -109,11 +109,11 @@ export const RankRevealScene: React.FC<SceneTemplateProps & {scene: RankingScene
     return (
       <div key={ranked.item.id} style={{position: 'absolute', left: L.heroPad, top: L.heroPad, right: L.heroPad, bottom: L.heroPad, display: 'flex', flexDirection: 'column', justifyContent: 'space-between', opacity: visible}}>
         <div style={{display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: L.gap}}>
-          <div style={{...textStyle(theme, 'number', {weight: 'bold', tabular: true}), fontSize: L.rankFont, lineHeight: 1, color: ranked.rank <= 3 ? theme.colors.accent : theme.colors.text.primary, opacity: Math.min(1, h.rank * 1.6), transform: `scale(${(0.8 + 0.2 * h.rank) * (1 + 0.05 * h.pulse) * (1 + (idleOn ? 0.006 * m.idle.rank : 0))})`, transformOrigin: 'left center', whiteSpace: 'nowrap'}}>#{ranked.rank}</div>
+          <div style={{...textStyle(theme, 'number', {weight: 'bold', tabular: true}), fontSize: L.rankFont, lineHeight: 1, color: theme.colors.text.primary, opacity: Math.min(1, h.rank * 1.6), transform: `scale(${(0.8 + 0.2 * h.rank) * (1 + 0.05 * h.pulse) * (1 + (idleOn ? 0.006 * m.idle.rank : 0))})`, transformOrigin: 'left center', whiteSpace: 'nowrap'}}>#{ranked.rank}</div>
           {L.hasShape && <div style={{transform: `translateY(${idleOn ? m.idle.shape * 3 * u : 0}px)`}}><RankShape theme={theme} ranked={ranked} L={L} p={h.shape} /></div>}
         </div>
         <div style={{display: 'flex', alignItems: 'center', gap: space(theme, 3), opacity: h.name, transform: `translateY(${(1 - h.name) * 22 * u}px)`}}>
-          {ranked.item.icon && rankShapeKind(ranked.item) !== 'icon' && <Icon name={ranked.item.icon} size={L.nameFont} tone="accent" theme={theme} />}
+          {ranked.item.icon && rankShapeKind(ranked.item) !== 'icon' && <Icon name={ranked.item.icon} size={L.nameFont} tone="primary" theme={theme} />}
           <div style={{...textStyle(theme, 'body', {weight: 'bold'}), fontSize: L.nameFont, lineHeight: 1.1, minWidth: 0, overflowWrap: 'anywhere'}}>{ranked.item.name}</div>
         </div>
         <div style={{...textStyle(theme, 'number', {weight: 'bold', tabular: true}), fontSize: L.valueFont, lineHeight: 1, opacity: h.value, transform: `translateY(${(1 - h.value) * 22 * u + (idleOn ? m.idle.value * 2.5 * u : 0)}px)`, whiteSpace: 'nowrap'}}>{value}</div>
@@ -135,12 +135,12 @@ export const RankRevealScene: React.FC<SceneTemplateProps & {scene: RankingScene
     const t = tier(rank);
     const chip = L.rowH * RANK_SCALE.chip[t];
     const textScale = RANK_SCALE.text[t];
-    const topRing = t === 0 ? ring(m.ring) : t < 3 ? `inset 0 0 0 ${2 * u}px ${rgba(theme.colors.accent, t === 1 ? 0.6 : 0.4)}` : undefined;
+    const topRing = t === 0 ? ring(m.ring) : undefined;
     return (
       <div key={s.id} style={{position: 'absolute', left: 0, top: 0, width: L.listW - 2 * L.listPad, height: L.rowH, transform: `translateY(${s.slot * L.pitch}px)`, opacity: s.opacity * rowOpacity(rank), zIndex: 10 - rank}}>
         <div style={{transform: `translateY(${m.idle.rows[rank - 1] * 2.5 * u}px)`, display: 'flex', alignItems: 'center', gap: L.colGap, height: '100%', boxSizing: 'border-box', padding: `0 ${space(theme, 3)}px 0 ${(L.rowH - chip) / 2}px`, borderRadius: radius(theme, 'xl'), background: rgba(theme.colors.text.primary, t === 3 ? 0.06 : 0.1), boxShadow: topRing}}>
-          <div style={{width: chip, height: chip, flex: 'none', borderRadius: '50%', display: 'flex', alignItems: 'center', justifyContent: 'center', background: t === 0 ? theme.colors.accent : t < 3 ? rgba(theme.colors.accent, 0.24) : rgba(theme.colors.text.primary, 0.12), color: t === 0 ? theme.colors.onAccent : theme.colors.text.primary, ...textStyle(theme, 'number', {weight: 'bold', tabular: true}), fontSize: L.rowFont * textScale, lineHeight: 1}}>{rank}</div>
-          {item.icon && <Icon name={item.icon} size={L.rowIcon} tone={t < 3 ? 'accent' : 'secondary'} theme={theme} />}
+          <div style={{width: chip, height: chip, flex: 'none', borderRadius: '50%', display: 'flex', alignItems: 'center', justifyContent: 'center', background: t === 0 ? theme.colors.accent : theme.glass.chip.fillFrom, border: t === 0 ? undefined : `${Math.max(2, 2 * theme.glass.chip.rimWidthPx) * u}px solid ${theme.glass.chip.rimFrom}`, boxSizing: 'border-box', color: t === 0 ? theme.colors.onAccent : theme.colors.text.primary, ...textStyle(theme, 'number', {weight: 'bold', tabular: true}), fontSize: L.rowFont * textScale, lineHeight: 1}}>{rank}</div>
+          {item.icon && <Icon name={item.icon} size={L.rowIcon} tone="secondary" theme={theme} />}
           <div style={{...textStyle(theme, 'body', {weight: 'bold'}), fontSize: L.rowFont * textScale, lineHeight: 1.1, width: L.rowNameW, flex: 'none', ...clip}}>{item.name}</div>
           <div style={{...textStyle(theme, 'body', {weight: 'bold', tabular: true}), fontSize: L.rowFont * textScale, lineHeight: 1.1, width: L.rowValueW, flex: 'none', textAlign: 'right', whiteSpace: 'nowrap'}}>{formatNumber(s.value, rv.spec)}</div>
         </div>
@@ -153,7 +153,7 @@ export const RankRevealScene: React.FC<SceneTemplateProps & {scene: RankingScene
   const railCur = Math.max(0, cur);
   const rail = scene.rail ? (
     <div style={{position: 'absolute', top: 0, right: 0, width: L.railW, height: L.railH}}>
-      <CountdownRail frame={frame} theme={theme} numbers={railNumbers} current={rv.revealOrder[railCur].rank} at={tl.reveals[railCur]} prev={railCur > 0 ? rv.revealOrder[railCur - 1].rank : undefined} corner={false} style={{position: 'absolute', right: 0, top: 0}} />
+      <CountdownRail frame={frame} theme={theme} variant="glass" numbers={railNumbers} current={rv.revealOrder[railCur].rank} at={tl.reveals[railCur]} prev={railCur > 0 ? rv.revealOrder[railCur - 1].rank : undefined} corner={false} style={{position: 'absolute', right: 0, top: 0}} />
     </div>
   ) : null;
 
