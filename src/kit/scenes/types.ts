@@ -128,7 +128,25 @@ export interface ValueChangeSceneData extends SceneBase {
   deltaMode?: 'percent' | 'absolute';
   /** Lower is better: a drop takes the positive colour. */
   invert?: boolean;
+  /** Where the amount is adjusted, e.g. "Hubballi, Karnataka" or "these 5 states". Shown in the subtitle and on the pin chip. */
+  place?: string;
+  /** Why it changes, e.g. "after rent and income tax", "in 2026 dollars". Shown in the subtitle. */
+  reason?: string;
+  /** Replaces the subtitle built from `reason` and `place`. */
+  subtitle?: string;
+  /** Pin chip with the place name under the title. Default: on when `place` is set. */
+  pin?: boolean;
+  /** Framing line under the change chip. `{from}`, `{to}` and `{delta}` are replaced with the formatted numbers (`{delta}` is the size of the change, no sign). */
+  worth?: string;
+  /** 1-3 labelled steps that explain the change. `amount` is signed, in the same units as `from` / `to`; a negative amount is a loss. They need not add up to `to - from`. */
+  adjustments?: readonly ValueChangeAdjustment[];
   choreo?: boolean;
+}
+
+export interface ValueChangeAdjustment {
+  label: string;
+  /** Signed change this step makes, in the units of `from` / `to`. */
+  amount: number;
 }
 
 export interface VersusSide {label: string; value: number; lines?: readonly string[]}

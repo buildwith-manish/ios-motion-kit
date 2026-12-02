@@ -2,6 +2,7 @@ import type {SceneDefinition, ScenePlacement, SceneSequenceLayout, SceneSequence
 import {TRANSITION_KINDS} from '../transitions/types';
 import {validateMapScene} from './mapSceneValidation';
 import {validateChartScene} from './chartSceneValidation';
+import {validateValueChange} from './valueShift';
 
 const finitePositive = (value: number, label: string): void => {
   if (!Number.isFinite(value) || value <= 0) throw new RangeError(`${label} must be finite and positive`);
@@ -25,6 +26,7 @@ export const layoutSceneSequence = (
     finitePositive(scene.duration, `Scene "${scene.id}" duration`);
     validateMapScene(scene);
     validateChartScene(scene);
+    validateValueChange(scene);
     return scene.duration;
   });
 
