@@ -6,7 +6,7 @@ import type {Canvas} from '../../src/kit/tokens/types';
 import {RankRevealScene} from '../../src/kit/scenes/rankRevealScene';
 import {rankRevealLayout} from '../../src/kit/scenes/rankRevealLayout';
 import {layoutSceneSequence} from '../../src/kit/scenes/sequence';
-import {isRankReveal, MAX_RANK_ITEMS, rankTimeline, resolveRankReveal, validateRankReveal} from '../../src/kit/scenes/rankReveal';
+import {isRankReveal, MAX_RANK_ITEMS, RANK_HOLD, RANK_PUSH_TO, rankHeroMotion, rankRevealMotion, rankRowIdle, rankTimeline, resolveRankReveal, validateRankReveal} from '../../src/kit/scenes/rankReveal';
 import type {RankingSceneData, SceneDefinition} from '../../src/kit/scenes/types';
 
 const items = (n: number) => Array.from({length: n}, (_, i) => ({id: `i${i}`, name: `Item ${i}`, value: 100 + i * 10}));
@@ -162,5 +162,100 @@ describe('rank countdown source uses tokens only', () => {
       expect(src.match(/#[0-9a-fA-F]{3,8}\b(?![^\n]*\/\/)/g)?.filter((m) => !/^#(\{|\d+$)/.test(m)) ?? [], f).toEqual([]);
       expect(/\b(rgb|hsl)a?\(\s*\d/.test(src), f).toBe(false);
     }
+  });
+});
+
+describe('rank countdown timing', () => {
+  const onBeat = (t: number, beat: number) => Math.abs(t / beat - Math.round(t / beat)) < 1e-9;
+  it('puts every reveal on the beat grid, last place first, #1 last', () => {
+    for (const timing of [undefined, 'steady', 'quick', 'dramatic', {beat: 0.4, every: 2, lead: 3, heroPause: 2}] as const) {
+      const tl = rankTimeline(7, 0, timing);
+      expect(tl.reveals).toHaveLength(7);
+      tl.reveals.forEach((t, i) => {
+        expect(onBeat(t, tl.beat)).toBe(true);
+        if (i) expect(t).toBeGreaterThan(tl.reveals[i - 1]);
+      });
+      expect(tl.hero).toBe(tl.reveals[6]);
+      expect(tl.end).toBeGreaterThan(tl.hero);
+    }
+  });
+  it('counts from the scene start', () => {
+    const a = rankTimeline(5, 0, 'quick');
+    const b = rankTimeline(5, 10, 'quick');
+    b.reveals.forEach((t, i) => expect(t - 10).toBeCloseTo(a.reveals[i], 9));
+  });
+  it('presets differ: quick < steady < dramatic', () => {
+    const span = (p: 'quick' | 'steady' | 'dramatic') => rankTimeline(10, 0, p).end;
+    expect(span('quick')).toBeLessThan(span('steady'));
+    expect(span('steady')).toBeLessThan(span('dramatic'));
+  });
+  it('gives #1 a longer pause than the other steps', () => {
+    const tl = rankTimeline(5, 0, {beat: 0.5, every: 2, lead: 2, heroPause: 2});
+    expect(tl.reveals[4] - tl.reveals[3]).toBeCloseTo(2, 9);
+    expect(tl.reveals[3] - tl.reveals[2]).toBeCloseTo(1, 9);
+  });
+  it('validates timing and names the field', () => {
+    expect(() => check({timing: 'quick'})).not.toThrow();
+    expect(() => check({timing: {beat: 0.5, every: 2}})).not.toThrow();
+    expect(() => check({timing: 'slowest'})).toThrow(/timing "slowest" is not a preset/);
+    expect(() => check({timing: {beat: 0.1}})).toThrow(/timing\.beat is seconds per beat/);
+    expect(() => check({timing: {every: 0}})).toThrow(/timing\.every/);
+    expect(() => check({timing: {every: 1.5}})).toThrow(/timing\.every/);
+    expect(() => check({timing: {lead: 0}})).toThrow(/timing\.lead/);
+    expect(() => check({timing: {heroPause: 9}})).toThrow(/timing\.heroPause/);
+    expect(() => check({timing: {beat: 0.25, lead: 2}})).toThrow(/at least 0.8 s/);
+    expect(() => check({timing: 7})).toThrow(/timing must be a preset name/);
+  });
+  it('rejects a duration that is too short, with the minimum', () => {
+    const need = rankTimeline(5, 0).end + RANK_HOLD;
+    expect(() => check({duration: need})).not.toThrow();
+    expect(() => check({duration: need - 0.5})).toThrow(new RegExp(`needs at least ${need.toFixed(2)} s`));
+    expect(() => check({duration: 5, count: 4, timing: 'quick'})).toThrow(/too short for 4 reveals/);
+  });
+  it('countdown-only timing is rejected on the original form', () => {
+    expect(() => validateRankReveal({id: 'o', type: 'ranking', duration: 6, title: 'T', data: [], timing: 'quick'} as unknown as SceneDefinition)).toThrow(/timing needs items/);
+  });
+});
+
+describe('rank countdown motion (pure)', () => {
+  const m = (t: number) => rankRevealMotion(t, 0, 20, 5);
+  const tl = rankTimeline(5, 0);
+  it('is a pure function of time', () => {
+    expect(JSON.stringify(m(7.3))).toBe(JSON.stringify(m(7.3)));
+  });
+  it('enters in order: title, hero card, list card', () => {
+    const t = tl.cards + 0.1;
+    expect(m(t).heroCard).toBeGreaterThan(m(t).listCard);
+    expect(m(0.3).title).toBeGreaterThan(m(0.3).heroCard);
+  });
+  it('dims the other rows and lands the #1 ring only after #1 is revealed', () => {
+    expect(m(tl.hero - 0.5).dim).toBe(0);
+    expect(m(tl.hero - 0.5).ring).toBe(0);
+    expect(m(tl.hero + 1.5).dim).toBeGreaterThan(0.99);
+    expect(m(tl.hero + 1.5).ring).toBeGreaterThan(0.9);
+    expect(Math.max(...[0.1, 0.2, 0.3, 0.4].map((d) => m(tl.hero + d).pulse))).toBeGreaterThan(0.1);
+  });
+  it('pushes the camera slowly from #1 to the end of the scene, never beyond RANK_PUSH_TO', () => {
+    expect(m(tl.hero - 1).camera).toBe(1);
+    expect(m(tl.hero + 1).camera).toBeGreaterThan(1);
+    expect(m(tl.hero + 1).camera).toBeLessThan(m(19).camera);
+    for (const t of [0, 5, 12, 19.9, 40]) expect(m(t).camera).toBeLessThanOrEqual(RANK_PUSH_TO + 1e-12);
+    expect(m(40).camera).toBeCloseTo(RANK_PUSH_TO, 6);
+  });
+  it('idle loop: still before landing, then every row moves on its own period and phase', () => {
+    expect(m(0.5).idle.rows.every((v) => v === 0)).toBe(true);
+    const late = m(tl.end + 3.37).idle;
+    const vals = late.rows.map((v) => Math.round(v * 1e6));
+    expect(new Set(vals).size).toBe(vals.length);
+    const pairs = Array.from({length: 5}, (_, i) => rankRowIdle(i + 1).join('/'));
+    expect(new Set(pairs).size).toBe(5);
+    expect(late.rows.every((v) => Math.abs(v) <= 1)).toBe(true);
+  });
+  it('hero motion: value rolls longer for #1, entrances run name, shape, value in order', () => {
+    expect(rankHeroMotion(5, 5, true).rollFor).toBeGreaterThan(rankHeroMotion(5, 5, false).rollFor);
+    const h = rankHeroMotion(5.2, 5, false);
+    expect(h.name).toBeGreaterThan(h.shape);
+    expect(h.shape).toBeGreaterThan(h.value);
+    expect(rankHeroMotion(4.9, 5, true)).toMatchObject({rank: 0, name: 0, value: 0, pulse: 0});
   });
 });

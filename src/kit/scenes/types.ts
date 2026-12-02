@@ -69,6 +69,19 @@ export interface StatSceneData extends SceneBase {
 /** Where a ranked item is: a US state (USPS code, FIPS or name; drawn as a locator on the US tile map) or a city (name, optional state; drawn as a pin chip). */
 export type RankRegion = string | {city: string; state?: string};
 
+/** Reveal rhythm of the countdown. All times are in seconds; `every`, `lead` and `heroPause` count beats. */
+export type RankTimingPreset = 'steady' | 'quick' | 'dramatic';
+export interface RankTimingSpec {
+  /** Seconds per beat (0.25 to 2). Every reveal lands on a multiple of it, counted from the scene start. Default 0.5 (120 bpm). */
+  beat?: number;
+  /** Beats between two reveals (1 to 8). Default 3. */
+  every?: number;
+  /** Beats before the first reveal (whole number from 1 to 8, and at least 0.8 s). Default 2. */
+  lead?: number;
+  /** Extra beats of silence before #1 (0 to 8). Default 1. */
+  heroPause?: number;
+}
+
 /** One item of the ranked countdown. `value` decides the rank; `icon` is a kit icon name. */
 export interface RankItem {
   id: string;
@@ -98,6 +111,8 @@ export interface RankingSceneData extends SceneBase {
   better?: 'higher' | 'lower';
   /** Countdown form: preset name or spec (kit/text/format) for the values. Default 'int'. */
   format?: FormatPresetName | FormatSpec;
+  /** Countdown form: reveal rhythm, a preset name ('steady' default, 'quick', 'dramatic') or {beat, every, lead, heroPause}. Seconds in, beats counted. */
+  timing?: RankTimingPreset | RankTimingSpec;
   /** Countdown form: draw a CountdownRail (count..1) in the top-right of the header band, lit in step with the reveals. Default off. The band is kept free either way, so a CountdownRail you place yourself at the default corner never overlaps the scene. */
   rail?: boolean;
 }
