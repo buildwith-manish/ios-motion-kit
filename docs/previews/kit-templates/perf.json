@@ -2,112 +2,68 @@
   "budget": 1.5,
   "timings": [
     {
-      "comp": "Kit-Money-Demo",
-      "style": "waterfall",
+      "comp": "Kit-Rank-Demo-10",
       "scale": 1,
       "width": 1920,
       "height": 1080,
       "frames": 90,
-      "secPerFrame": 0.26863333333333334
+      "secPerFrame": 0.38645555555555555
     },
     {
-      "comp": "Kit-Money-Demo",
-      "style": "waterfall",
+      "comp": "Kit-Rank-Demo-10",
       "scale": 2,
       "width": 3840,
       "height": 2160,
       "frames": 90,
-      "secPerFrame": 1.2974
+      "secPerFrame": 1.8993333333333333
     },
     {
-      "comp": "Kit-Money-Demo",
-      "style": "donut",
+      "comp": "Kit-Rank-Demo-5",
       "scale": 1,
       "width": 1920,
       "height": 1080,
       "frames": 90,
-      "secPerFrame": 0.2614888888888889
+      "secPerFrame": 0.43901111111111113
     },
     {
-      "comp": "Kit-Money-Demo",
-      "style": "donut",
+      "comp": "Kit-Rank-Demo-5",
       "scale": 2,
       "width": 3840,
       "height": 2160,
       "frames": 90,
-      "secPerFrame": 1.3170444444444445
+      "secPerFrame": 2.277422222222222
     },
     {
-      "comp": "Kit-Money-Demo",
-      "style": "stacked",
-      "scale": 1,
-      "width": 1920,
-      "height": 1080,
-      "frames": 90,
-      "secPerFrame": 0.2874222222222222
-    },
-    {
-      "comp": "Kit-Money-Demo",
-      "style": "stacked",
-      "scale": 2,
-      "width": 3840,
-      "height": 2160,
-      "frames": 90,
-      "secPerFrame": 1.4809444444444444
-    },
-    {
-      "comp": "Kit-Money-Demo-Vertical",
-      "style": "waterfall",
+      "comp": "Kit-Rank-Demo-10-Vertical",
       "scale": 1,
       "width": 1080,
       "height": 1920,
       "frames": 90,
-      "secPerFrame": 0.23609999999999998
+      "secPerFrame": 0.3422555555555556
     },
     {
-      "comp": "Kit-Money-Demo-Vertical",
-      "style": "waterfall",
+      "comp": "Kit-Rank-Demo-10-Vertical",
       "scale": 2,
       "width": 2160,
       "height": 3840,
       "frames": 90,
-      "secPerFrame": 1.1132333333333333
+      "secPerFrame": 1.6346222222222224
     },
     {
-      "comp": "Kit-Money-Demo-Vertical",
-      "style": "donut",
+      "comp": "Kit-Rank-Demo-5-Vertical",
       "scale": 1,
       "width": 1080,
       "height": 1920,
       "frames": 90,
-      "secPerFrame": 0.2386
+      "secPerFrame": 0.3719333333333333
     },
     {
-      "comp": "Kit-Money-Demo-Vertical",
-      "style": "donut",
+      "comp": "Kit-Rank-Demo-5-Vertical",
       "scale": 2,
       "width": 2160,
       "height": 3840,
       "frames": 90,
-      "secPerFrame": 1.1002888888888889
-    },
-    {
-      "comp": "Kit-Money-Demo-Vertical",
-      "style": "stacked",
-      "scale": 1,
-      "width": 1080,
-      "height": 1920,
-      "frames": 90,
-      "secPerFrame": 0.25401111111111113
-    },
-    {
-      "comp": "Kit-Money-Demo-Vertical",
-      "style": "stacked",
-      "scale": 2,
-      "width": 2160,
-      "height": 3840,
-      "frames": 90,
-      "secPerFrame": 1.2685
+      "secPerFrame": 1.8110555555555556
     }
   ],
   "failures": []
