@@ -27,6 +27,26 @@ jobs:
           set -o pipefail
           mkdir -p out/kit-rank
           npx --yes tsx scripts/kit_rank_report.mts --out=out/kit-rank --budget=1.5 2>&1 | tee out/kit-rank/report.log
+      - name: Contrast and safe-area findings as small JSON (so they can be read from the repo)
+        if: always()
+        continue-on-error: true
+        run: |
+          mkdir -p out/kit-rank/qa
+          C='Kit-Rank-Demo-10,Kit-Rank-Demo-5,Kit-Rank-Demo-10-Vertical,Kit-Rank-Demo-5-Vertical'
+          node scripts/kit_contrast_check.mjs --comp "$C" --entry src/kit/scenes/entry.tsx --times 2,6,9,11 --no-images --no-fail --out out/kit-rank/qa/contrast || true
+          node scripts/kit_safe_area_check.mjs --comp "$C" --entry src/kit/scenes/entry.tsx --times 2,6,9,11 --no-images --no-fail --out out/kit-rank/qa/safe-area || true
+          find out/kit-rank/qa -name '*.json' | head
+          node -e "
+          const fs=require('fs'),path=require('path');
+          const out={};
+          const walk=(d)=>fs.readdirSync(d,{withFileTypes:true}).flatMap((e)=>e.isDirectory()?walk(path.join(d,e.name)):[path.join(d,e.name)]);
+          for (const f of walk('out/kit-rank/qa').filter((f)=>f.endsWith('.json'))) {
+            const j=JSON.parse(fs.readFileSync(f,'utf8'));
+            out[path.relative('out/kit-rank/qa',f)]={settings:j.settings,compositions:(j.compositions||[]).map((c)=>({...c,findings:(c.findings||[]).filter((x)=>x.status===undefined||x.status==='fail').slice(0,40)}))};
+          }
+          fs.mkdirSync('docs/previews/kit-templates',{recursive:true});
+          fs.writeFileSync('docs/previews/kit-templates/kit-rank-qa.json',JSON.stringify(out,null,1));
+          "
       - name: Small JPG previews and timings into docs/previews (the 4K PNGs stay in the artifact)
         if: always()
         run: |

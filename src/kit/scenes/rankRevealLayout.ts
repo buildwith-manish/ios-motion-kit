@@ -109,7 +109,7 @@ export const rankRevealLayout = (theme: Theme, scene: LayoutScene, rv: RankRevea
   const listCap = portrait ? mainH - heroMin - gap : mainH;
   const rowFloor = portrait ? 46 * u : 56 * u;
   const rowFit = (listCap - 2 * listPad - (n - 1) * rowGap) / n;
-  const rowH = Math.max(rowFloor, Math.min((portrait ? 76 : 132) * u, rowFit));
+  const rowH = Math.max(rowFloor, Math.min((portrait ? 96 : 132) * u, rowFit));
   const pitch = rowH + rowGap;
   const content = n * pitch - rowGap;
   const listH = portrait ? 2 * listPad + content : mainH;
@@ -125,7 +125,10 @@ export const rankRevealLayout = (theme: Theme, scene: LayoutScene, rv: RankRevea
   const heroW = portrait ? safe.width : Math.floor((safe.width - gap) * 0.5);
   const listW = portrait ? safe.width : safe.width - gap - heroW;
   const heroH = portrait ? mainH - gap - listH : mainH;
-  const rowNameW = Math.max(0, listW - 2 * listPad - rowChipW - rowValueW - (rowIcon ? rowIcon + colGap : 0) - 2 * colGap);
+  // The row has a left pad of (rowH - chip) / 2 and a right pad of space(3): the name column leaves room for both, so values stay inside the row.
+  const rowPadL = (rowH + rowChipW) / 2 - rowChipW;
+  const rowPadR = space(theme, 3);
+  const rowNameW = Math.max(0, listW - 2 * listPad - rowPadL - rowPadR - rowChipW - rowValueW - (rowIcon ? rowIcon + colGap : 0) - 2 * colGap);
 
   // Hero: rank number and shape on top, name, value. Fractions of the inner height share the card.
   const heroPad = space(theme, portrait ? 6 : 8);
