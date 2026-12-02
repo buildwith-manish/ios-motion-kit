@@ -4,7 +4,7 @@ import {describe, expect, it} from 'vitest';
 import {BreakdownScene} from '../../src/kit/scenes/dataStoryTemplates';
 import {CANVAS, createTheme, safeRect, unit} from '../../src/kit/tokens';
 import {DATA_STORY_DEMO_SCENES} from '../../src/kit/scenes/DataStoryDemo';
-import {MAX_MONEY_PARTS, MONEY_CAMERA_TO, MONEY_STYLES, moneyColors, moneyFromBreakdown, moneyFromWaterfall, moneyLayout, moneyModel, moneySceneOf, REST_ID, validateMoney} from '../../src/kit/scenes/money';
+import {MAX_MONEY_PARTS, MONEY_CAMERA_TO, MONEY_STYLES, moneyColors, moneyFromBreakdown, moneyFromWaterfall, moneyLayout, moneyListEntries, moneyModel, moneyMotion, moneySceneOf, moneyTimeline, REST_ID, validateMoney} from '../../src/kit/scenes/money';
 import {layoutSceneSequence} from '../../src/kit/scenes/sequence';
 import type {BreakdownSceneData, MoneyBreakdownSceneData, SceneDefinition, WaterfallSceneData} from '../../src/kit/scenes/types';
 
@@ -122,5 +122,38 @@ describe('money scene', () => {
   it('renders old data with a style through the same scene', () => {
     const scene = {...old('breakdown'), style: 'donut'} as unknown as MoneyBreakdownSceneData;
     expect(render(themes[0], scene)).toContain('of 1,000');
+  });
+});
+
+describe('money motion', () => {
+  const m = moneyModel({...base, highlight: 'rent'});
+  const at = (t: number) => moneyMotion(t, 0, 8, m);
+  const tl = moneyTimeline(moneyListEntries(m).length);
+
+  it('staggers the entries, then lands the hero and the highlight', () => {
+    expect(tl.items.every((v, i) => i === 0 || Math.abs(v - tl.items[i - 1] - 0.28) < 1e-9)).toBe(true);
+    expect(at(0).items.every((v) => v === 0)).toBe(true);
+    const mid = at(tl.items[2]);
+    expect(mid.items[0]).toBeGreaterThan(mid.items[1]);
+    expect(mid.items[2]).toBe(0);
+    expect([mid.hero, mid.highlight]).toEqual([0, 0]);
+    const done = at(7.5);
+    expect(done.hero).toBeCloseTo(1, 3);
+    expect(done.highlight).toBeCloseTo(1, 3);
+  });
+  it('pushes the camera slowly within its limit and idles each element on its own offset', () => {
+    expect(at(0).camera).toBe(1);
+    expect(at(4).camera).toBeGreaterThan(1);
+    expect(at(99).camera).toBeCloseTo(MONEY_CAMERA_TO);
+    const idle = at(7);
+    expect(new Set([...idle.idle.items, idle.idle.hero].map((v) => v.toFixed(4))).size).toBe(idle.idle.items.length + 1);
+    expect([...idle.idle.items, idle.idle.hero].every((v) => Math.abs(v) <= 1)).toBe(true);
+  });
+  it('is a pure function of time', () => {
+    expect(at(3.21)).toMatchObject({items: at(3.21).items, camera: at(3.21).camera});
+  });
+  it('requires enough duration to hold the result', () => {
+    expect(() => check({duration: 3})).toThrow(/duration 3 s is too short; needs at least/);
+    expect(() => check({duration: 6, parts: parts(8), gross: 9000})).not.toThrow();
   });
 });

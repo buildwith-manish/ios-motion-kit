@@ -145,10 +145,13 @@ export const MoneyScene: React.FC<SceneTemplateProps & {scene: MoneyBreakdownSce
             {chart}
           </Glass>
         </div>
-        <div style={{width: L.heroW, height: L.heroH, flex: 'none', opacity: Math.min(1, hero), transform: `translateY(${(1 - hero) * 32 * u + motion.idle.hero * 3 * u}px) scale(${(0.94 + 0.06 * hero) * (1 + 0.04 * motion.pulse)})`}}>
+        <div style={{width: L.heroW, height: L.heroH, flex: 'none', opacity: Math.min(1, hero), transform: `translateY(${(1 - hero) * 32 * u + motion.idle.hero * 3 * u}px) scale(${0.94 + 0.06 * Math.min(1, hero)})`}}>
           <Glass tier="card" theme={theme} kitRole="hero" style={{boxSizing: 'border-box', width: '100%', height: '100%', padding: `${space(theme, 4)}px ${L.pad}px`, borderRadius: radius(theme, 'xxl'), display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: space(theme, 2), textAlign: 'center', boxShadow: `inset 0 0 0 ${3 * u}px ${rgba(toneColor(theme, 'positive'), Math.min(1, hero))}`}}>
             <div style={{...textStyle(theme, 'body', {color: 'secondary', weight: 'bold'}), fontSize: L.heroCaptionFont, lineHeight: 1.15, maxWidth: '100%', overflowWrap: 'anywhere'}}>{model.leftLabel}</div>
-            <NumberText frame={frame} start={motion.timeline.hero} duration={motion.timeline.rollFor} theme={theme} from={model.total} to={model.left} format={model.spec} fontSize={L.heroFont} />
+            {/* The landing pulse is on the figure only, so the card never grows past the safe area. */}
+            <div style={{transform: `scale(${1 + 0.06 * motion.pulse})`}}>
+              <NumberText frame={frame} start={motion.timeline.hero} duration={motion.timeline.rollFor} theme={theme} from={model.total} to={model.left} format={model.spec} fontSize={L.heroFont} />
+            </div>
             <div style={{...textStyle(theme, 'body', {color: 'secondary'}), fontSize: L.heroSubFont, lineHeight: 1.15}}>{share} of {formatNumber(model.total, model.spec)}</div>
           </Glass>
         </div>

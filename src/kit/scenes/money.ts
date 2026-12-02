@@ -8,6 +8,8 @@ import {numberSize} from '../text/numberSize';
 import {safeRect, space, unit} from '../tokens';
 import type {Theme} from '../tokens';
 import {rgba} from '../tokens/color';
+import {emphasize, iosEase, iosSpring, SPRING, SPRING_PRESETS} from '../motion';
+import {idleShift} from './valueShift';
 import type {BreakdownSceneData, MoneyBreakdownSceneData, MoneyPart, MoneyStyle, SceneDefinition, WaterfallSceneData} from './types';
 
 export const MONEY_STYLES: readonly MoneyStyle[] = ['waterfall', 'donut', 'stacked'];
@@ -179,10 +181,16 @@ export const moneyModel = (s: MoneyBreakdownSceneData): MoneyModel => {
 /** Called from layoutSceneSequence, so bad data fails before any frame renders. Old data without `style` is not checked here. */
 export const validateMoney = (scene: SceneDefinition): void => {
   const money = moneySceneOf(scene);
-  if (money) validateMoneyData(money);
+  if (!money) return;
+  const model = moneyModel(money);
+  const needed = moneyTimeline(moneyListEntries(model).length).end + MONEY_HOLD;
+  if (finite(money.duration) && money.duration < needed - 1e-9) bad(money, `duration ${money.duration} s is too short; needs at least ${needed.toFixed(2)} s`);
 };
 
 /* ---------- layout (pure, canvas px) ---------- */
+
+/** Largest idle offset, design px; kept free above and below the layout. */
+export const MONEY_IDLE_PX = 4;
 
 /** Scale the slow camera push ends at. The layout is that much smaller than the title-safe area, so nothing leaves it. */
 export const MONEY_CAMERA_TO = 1.025;
@@ -254,7 +262,7 @@ export const moneyLayout = (theme: Theme, m: MoneyModel): MoneyLayout => {
   const safe = safeRect(theme, 'title');
   const portrait = theme.canvas.height > theme.canvas.width;
   const width = safe.width / MONEY_CAMERA_TO;
-  const height = safe.height / MONEY_CAMERA_TO;
+  const height = safe.height / MONEY_CAMERA_TO - 2 * MONEY_IDLE_PX * u;
   const gap = space(theme, 6);
   const pad = space(theme, portrait ? 6 : 8);
   const minFont = 28 * u;
@@ -362,14 +370,41 @@ export interface MoneyMotion {
   idle: {items: number[]; hero: number};
 }
 
+export const MONEY_STAGGER = 0.28;
+export const MONEY_ROLL_FOR = 0.9;
+/** Seconds the finished scene must hold after the hero number lands. */
+export const MONEY_HOLD = 1;
+
 export const moneyTimeline = (count: number, start = 0): MoneyTimeline => {
-  const items = Array.from({length: count}, (_, i) => start + i * 0);
-  return {items, hero: start, rollFor: 0.9, end: start + 0.9};
+  const items = Array.from({length: count}, (_, i) => start + 0.8 + i * MONEY_STAGGER);
+  const hero = (items[count - 1] ?? start + 0.8) + 0.45;
+  return {items, hero, rollFor: MONEY_ROLL_FOR, end: hero + MONEY_ROLL_FOR};
 };
 
-/** Everything settled; the springs, camera push and idle loop come next. */
-export const moneyMotion = (_time: number, start: number, _duration: number, m: MoneyModel): MoneyMotion => {
+/** Idle loop [period, offset] in seconds: every entry and the hero have their own. */
+export const moneyIdle = (i: number): readonly [number, number] => [3.8 + 0.4 * (i % 5), 0.3 + 0.7 * i];
+export const MONEY_HERO_IDLE = [5.2, 1.9] as const;
+
+const clamp01 = (n: number): number => Math.max(0, Math.min(1, n));
+
+/** Every animated value of the scene at one moment, as pure numbers. */
+export const moneyMotion = (time: number, start: number, duration: number, m: MoneyModel): MoneyMotion => {
   const timeline = moneyTimeline(moneyListEntries(m).length, start);
-  const items = timeline.items.map(() => 1);
-  return {timeline, title: 1, card: 1, items, highlight: 1, hero: 1, pulse: 0, camera: 1, idle: {items: items.map(() => 0), hero: 0}};
+  const spring = (at: number, response: number): number => clamp01(iosSpring(time - at, response));
+  return {
+    timeline,
+    title: spring(start + 0.05, SPRING.SMOOTH),
+    card: spring(start + 0.25, SPRING.GENTLE),
+    // A little bounce: rows drop in and settle. Bars and sectors clamp it to their final size.
+    items: timeline.items.map((at) => Math.max(0, iosSpring(time - at, SPRING.GENTLE, {bounce: 0.12}))),
+    highlight: spring(timeline.end, SPRING.SMOOTH),
+    hero: Math.max(0, iosSpring(time - timeline.hero, SPRING_PRESETS.hero.response, {bounce: SPRING_PRESETS.hero.bounce})),
+    pulse: Math.max(0, emphasize(timeline.end).progress(time)),
+    camera: 1 + (MONEY_CAMERA_TO - 1) * iosEase(clamp01((time - start) / duration)),
+    // Each part starts idling only after it has landed, so nothing jumps.
+    idle: {
+      items: timeline.items.map((at, i) => idleShift(time, at + 0.7, moneyIdle(i)[0], moneyIdle(i)[1])),
+      hero: idleShift(time, timeline.end, MONEY_HERO_IDLE[0], MONEY_HERO_IDLE[1]),
+    },
+  };
 };
