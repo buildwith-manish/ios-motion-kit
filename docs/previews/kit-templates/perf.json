@@ -1,0 +1,114 @@
+{
+  "budget": 1.5,
+  "timings": [
+    {
+      "comp": "Kit-Money-Demo",
+      "style": "waterfall",
+      "scale": 1,
+      "width": 1920,
+      "height": 1080,
+      "frames": 90,
+      "secPerFrame": 0.3042666666666667
+    },
+    {
+      "comp": "Kit-Money-Demo",
+      "style": "waterfall",
+      "scale": 2,
+      "width": 3840,
+      "height": 2160,
+      "frames": 90,
+      "secPerFrame": 1.4551333333333332
+    },
+    {
+      "comp": "Kit-Money-Demo",
+      "style": "donut",
+      "scale": 1,
+      "width": 1920,
+      "height": 1080,
+      "frames": 90,
+      "secPerFrame": 0.27955555555555556
+    },
+    {
+      "comp": "Kit-Money-Demo",
+      "style": "donut",
+      "scale": 2,
+      "width": 3840,
+      "height": 2160,
+      "frames": 90,
+      "secPerFrame": 1.3519
+    },
+    {
+      "comp": "Kit-Money-Demo",
+      "style": "stacked",
+      "scale": 1,
+      "width": 1920,
+      "height": 1080,
+      "frames": 90,
+      "secPerFrame": 0.309
+    },
+    {
+      "comp": "Kit-Money-Demo",
+      "style": "stacked",
+      "scale": 2,
+      "width": 3840,
+      "height": 2160,
+      "frames": 90,
+      "secPerFrame": 1.5128777777777778
+    },
+    {
+      "comp": "Kit-Money-Demo-Vertical",
+      "style": "waterfall",
+      "scale": 1,
+      "width": 1080,
+      "height": 1920,
+      "frames": 90,
+      "secPerFrame": 0.2532666666666667
+    },
+    {
+      "comp": "Kit-Money-Demo-Vertical",
+      "style": "waterfall",
+      "scale": 2,
+      "width": 2160,
+      "height": 3840,
+      "frames": 90,
+      "secPerFrame": 1.277511111111111
+    },
+    {
+      "comp": "Kit-Money-Demo-Vertical",
+      "style": "donut",
+      "scale": 1,
+      "width": 1080,
+      "height": 1920,
+      "frames": 90,
+      "secPerFrame": 0.2534666666666667
+    },
+    {
+      "comp": "Kit-Money-Demo-Vertical",
+      "style": "donut",
+      "scale": 2,
+      "width": 2160,
+      "height": 3840,
+      "frames": 90,
+      "secPerFrame": 1.1534777777777778
+    },
+    {
+      "comp": "Kit-Money-Demo-Vertical",
+      "style": "stacked",
+      "scale": 1,
+      "width": 1080,
+      "height": 1920,
+      "frames": 90,
+      "secPerFrame": 0.2536333333333334
+    },
+    {
+      "comp": "Kit-Money-Demo-Vertical",
+      "style": "stacked",
+      "scale": 2,
+      "width": 2160,
+      "height": 3840,
+      "frames": 90,
+      "secPerFrame": 1.2598333333333334
+    }
+  ],
+  "failures": []
+}
