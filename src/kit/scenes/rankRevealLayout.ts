@@ -7,7 +7,7 @@ import {safeRect, space, unit} from '../tokens';
 import type {Theme} from '../tokens';
 import {stateRow} from './regionData';
 import type {RankReveal} from './rankReveal';
-import type {RankItem} from './types';
+import type {RankCountdownItem} from './types';
 
 /** Design px kept free in the header band for a CountdownRail (its default top-right corner): 560 long plus its end circles, 64 high. */
 export const RAIL_RESERVE_W = 600;
@@ -20,17 +20,17 @@ export const RANK_SCALE = {chip: [0.94, 0.88, 0.84, 0.78], text: [1.12, 1.06, 1.
 export type RankShapeKind = 'state' | 'city' | 'icon' | 'none';
 
 /** What the hero draws for an item: its region (a state locator, or a city pin chip) wins over its icon. */
-export const rankShapeKind = (item: RankItem): RankShapeKind => {
+export const rankShapeKind = (item: RankCountdownItem): RankShapeKind => {
   const r = item.region;
   if (r !== undefined) return typeof r === 'string' && stateRow(r) ? 'state' : 'city';
   return item.icon ? 'icon' : 'none';
 };
 
 /** The USPS code of a state region, or undefined. */
-export const rankStateCode = (item: RankItem): string | undefined => (typeof item.region === 'string' ? stateRow(item.region)?.usps : undefined);
+export const rankStateCode = (item: RankCountdownItem): string | undefined => (typeof item.region === 'string' ? stateRow(item.region)?.usps : undefined);
 
 /** Text under a city pin: "Austin, TX" or "Austin". */
-export const rankCityText = (item: RankItem): string | undefined => {
+export const rankCityText = (item: RankCountdownItem): string | undefined => {
   const r = item.region;
   if (r === undefined) return undefined;
   if (typeof r === 'string') return undefined;

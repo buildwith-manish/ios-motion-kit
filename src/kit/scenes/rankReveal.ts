@@ -5,7 +5,7 @@ import {FORMAT_PRESETS, type FormatPresetName, type FormatSpec} from '../text/fo
 import {stateRow} from './regionData';
 import {iosEase, SPRING, emphasize, iosSpring} from '../motion';
 import {idleShift} from './valueShift';
-import type {RankItem, RankTimingPreset, RankTimingSpec, RankingSceneData, SceneDefinition} from './types';
+import type {RankCountdownItem, RankTimingPreset, RankTimingSpec, RankingSceneData, SceneDefinition} from './types';
 
 export const MIN_RANK_ITEMS = 3;
 export const MAX_RANK_ITEMS = 10;
@@ -37,7 +37,7 @@ export const validateRankReveal = (scene: SceneDefinition): void => {
     bad(s, `items needs ${MIN_RANK_ITEMS} to ${MAX_RANK_ITEMS} entries (got ${Array.isArray(items) ? items.length : typeof items})`);
   }
   const ids = new Set<string>();
-  items.forEach((it: RankItem, i: number) => {
+  items.forEach((it: RankCountdownItem, i: number) => {
     if (typeof it !== 'object' || it === null) bad(s, `items[${i}] must be an object`);
     if (!text(it.id)) bad(s, `items[${i}].id is required`);
     if (ids.has(it.id)) bad(s, `items[${i}].id "${it.id}" is used twice; item ids must be unique`);
@@ -66,7 +66,7 @@ export const validateRankReveal = (scene: SceneDefinition): void => {
 };
 
 export interface RankedItem {
-  item: RankItem;
+  item: RankCountdownItem;
   /** Final rank, 1 = first place. */
   rank: number;
 }

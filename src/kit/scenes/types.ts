@@ -83,7 +83,7 @@ export interface RankTimingSpec {
 }
 
 /** One item of the ranked countdown. `value` decides the rank; `icon` is a kit icon name. */
-export interface RankItem {
+export interface RankCountdownItem {
   id: string;
   name: string;
   value: number;
@@ -104,7 +104,7 @@ export interface RankingSceneData extends SceneBase {
   /** Opt-in choreography (staggered enter). Default off. */
   choreo?: boolean;
   /** Countdown form: 3 to 10 items. Rank is decided by `value` (see `better`), not by the order given. */
-  items?: readonly RankItem[];
+  items?: readonly RankCountdownItem[];
   /** Countdown form: how many of the top items to reveal, 3 to 10 and at most `items.length`. Default: all of `items`. */
   count?: number;
   /** Countdown form: which end of `value` ranks first. Default 'higher'. */

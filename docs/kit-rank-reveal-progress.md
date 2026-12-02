@@ -39,7 +39,15 @@ is absent the scene renders exactly as today. Follows the pattern of `docs/kit-v
 validation called from `layoutSceneSequence`, separate scene file, demo plus sample JSON, Actions workflow and report script.
 
 ## Built and checked
-(filled in at step 6)
+Checked in the sandbox (no rendering):
+- `tsc --noEmit`: clean. It was run twice: the first run found that `RankItem` clashed with the existing chart export from `kit/charts`, so the countdown item type is now `RankCountdownItem` (the JSON shape `{id, name, value, icon?, region?}` is unchanged).
+- `vitest run tests/kit/rankReveal.test.ts`: 38 tests pass (validation errors, ranking and `count`, timing on the beat grid, motion as pure functions of time, both demo datasets validate).
+- Types and validation (step 2): `items` (3 to 10), `count`, `better`, `format`, `timing`, `rail`; the original `data: TickerStep[]` form still validates and `layoutSceneSequence` accepts it.
+- Scene, motion, demo (steps 3 to 5) are in `rankRevealScene.tsx`, `rankRevealLayout.ts`, `rankReveal.ts`, `RankDemo.tsx`, `rankSample.json` (made-up numbers; a 10-item state countdown and a 5-item icon countdown, each landscape and vertical).
+- Added for step 6: `scripts/kit_rank_report.mts` and `.github/workflows/kit-rank.yml` (workflow_dispatch: stills mid / #1 landing / settled, settled at 4K, seconds per frame at 1080p and 4K, 1.5 s budget at 1080p, plus the shared QA job).
 
 ## Not verified
-(filled in at step 6)
+- Every visual claim: nothing has been rendered yet. The look of the #1 hero, the top-3 styling, the dim, the state shapes, the 9:16 layout and the CountdownRail position are unchecked until a still from Actions has been looked at.
+- Seconds per frame at 1080p and 4K, and the 1.5 s budget.
+- Contrast on glass and safe areas at 1920x1080 and 1080x1920 (the QA job is part of the same workflow).
+- Whether the rail overlaps the title in a rendered frame.
