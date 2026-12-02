@@ -1,6 +1,12 @@
+import React from 'react';
+import {renderToStaticMarkup} from 'react-dom/server';
 import {describe, expect, it} from 'vitest';
+import {CANVAS, createTheme, safeRect, unit} from '../../src/kit/tokens';
+import type {Canvas} from '../../src/kit/tokens/types';
+import {RankRevealScene} from '../../src/kit/scenes/rankRevealScene';
+import {rankRevealLayout} from '../../src/kit/scenes/rankRevealLayout';
 import {layoutSceneSequence} from '../../src/kit/scenes/sequence';
-import {isRankReveal, MAX_RANK_ITEMS, resolveRankReveal, validateRankReveal} from '../../src/kit/scenes/rankReveal';
+import {isRankReveal, MAX_RANK_ITEMS, rankTimeline, resolveRankReveal, validateRankReveal} from '../../src/kit/scenes/rankReveal';
 import type {RankingSceneData, SceneDefinition} from '../../src/kit/scenes/types';
 
 const items = (n: number) => Array.from({length: n}, (_, i) => ({id: `i${i}`, name: `Item ${i}`, value: 100 + i * 10}));
@@ -92,5 +98,69 @@ describe('resolveRankReveal', () => {
     const copy = JSON.stringify(input);
     resolveRankReveal({items: input});
     expect(JSON.stringify(input)).toBe(copy);
+  });
+});
+
+describe('rank countdown layout', () => {
+  const long = (n: number) => Array.from({length: n}, (_, i) => ({id: `i${i}`, name: i % 3 === 0 ? 'A very long item name that has to be fitted or cut' : `Item ${i}`, value: 1000 + i * 137.5, icon: i % 2 ? 'map-pin' : undefined, region: i === 0 ? 'Texas' : i === 1 ? {city: 'Austin', state: 'TX'} : undefined}));
+  for (const [label, canvas] of [['16:9', CANVAS.landscape30], ['9:16', CANVAS.vertical30]] as const) {
+    for (const n of [3, 5, 10]) {
+      it(`${label}, ${n} items: header and main fit the title-safe area, rows stay at the text floor`, () => {
+        const theme = createTheme({canvas});
+        const scene = {...base, items: long(n), format: {decimals: 1}} as RankingSceneData;
+        const L = rankRevealLayout(theme, scene, resolveRankReveal(scene));
+        expect(L.totalH).toBeLessThanOrEqual(L.safeH + 1e-6);
+        expect(L.rowFont).toBeGreaterThanOrEqual(28 * unit(theme) - 1e-6);
+        expect(L.rowNameW).toBeGreaterThan(0);
+        expect(L.heroH).toBeGreaterThan(0);
+        expect(L.listOffset).toBeGreaterThanOrEqual(0);
+        if (L.portrait) expect(L.heroH + L.gap + L.listH).toBeLessThanOrEqual(L.mainH + 1e-6);
+      });
+    }
+  }
+  it('keeps the header band free for the CountdownRail corner', () => {
+    const theme = createTheme({canvas: CANVAS.landscape30});
+    const scene = {...base, items: items(5)} as RankingSceneData;
+    const L = rankRevealLayout(theme, scene, resolveRankReveal(scene));
+    expect(L.titleW + L.gap + L.railW).toBeLessThanOrEqual(safeRect(theme, 'title').width + 1e-6);
+    expect(L.headerH).toBeGreaterThanOrEqual(L.railH);
+  });
+});
+
+describe('RankRevealScene render smoke (markup only)', () => {
+  const html = (canvas: Canvas, scene: RankingSceneData, t: number) => {
+    const theme = createTheme({canvas});
+    return renderToStaticMarkup(React.createElement(RankRevealScene, {frame: Math.round(t * canvas.fps), start: 0, theme, scene}));
+  };
+  const scene = {...base, items: items(5), rail: true} as RankingSceneData;
+  const tl = rankTimeline(5);
+  for (const canvas of [CANVAS.landscape30, CANVAS.vertical30]) {
+    it(`renders before, during and after the reveals at ${canvas.width}x${canvas.height}`, () => {
+      for (const t of [0, tl.reveals[0] + 0.5, tl.reveals[2] + 0.1, tl.hero + 0.3, tl.end + 2]) expect(() => html(canvas, scene, t)).not.toThrow();
+      const first = html(canvas, scene, tl.reveals[0] + 1.2);
+      expect(first).toContain('#5');
+      expect(first).toContain('Item 0');
+      const last = html(canvas, scene, tl.end + 1);
+      expect(last).toContain('#1');
+      expect(last).toContain('Item 4');
+    });
+  }
+  it('draws a state locator for a state region and a pin chip for a city', () => {
+    const state = {...base, items: items(3).map((x, i) => (i === 2 ? {...x, region: 'TX'} : x))} as RankingSceneData;
+    const tlx = rankTimeline(3);
+    expect(html(CANVAS.landscape30, state, tlx.hero + 1.2)).toContain('>TX<');
+    const city = {...base, items: items(3).map((x, i) => (i === 2 ? {...x, region: {city: 'Austin', state: 'TX'}} : x))} as RankingSceneData;
+    expect(html(CANVAS.landscape30, city, tlx.hero + 1.2)).toContain('Austin, TX');
+  });
+});
+
+describe('rank countdown source uses tokens only', () => {
+  it('has no hard-coded colours in the scene, layout or helper files', async () => {
+    const {readFileSync} = await import('node:fs');
+    for (const f of ['rankRevealScene.tsx', 'rankRevealLayout.ts', 'rankReveal.ts']) {
+      const src = readFileSync(`src/kit/scenes/${f}`, 'utf8');
+      expect(src.match(/#[0-9a-fA-F]{3,8}\b(?![^\n]*\/\/)/g)?.filter((m) => !/^#(\{|\d+$)/.test(m)) ?? [], f).toEqual([]);
+      expect(/\b(rgb|hsl)a?\(\s*\d/.test(src), f).toBe(false);
+    }
   });
 });

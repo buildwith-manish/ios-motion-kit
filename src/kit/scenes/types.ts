@@ -98,6 +98,8 @@ export interface RankingSceneData extends SceneBase {
   better?: 'higher' | 'lower';
   /** Countdown form: preset name or spec (kit/text/format) for the values. Default 'int'. */
   format?: FormatPresetName | FormatSpec;
+  /** Countdown form: draw a CountdownRail (count..1) in the top-right of the header band, lit in step with the reveals. Default off. The band is kept free either way, so a CountdownRail you place yourself at the default corner never overlaps the scene. */
+  rail?: boolean;
 }
 
 export interface ComparisonSceneData extends SceneBase {

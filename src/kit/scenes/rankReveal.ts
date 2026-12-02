@@ -26,7 +26,7 @@ export const validateRankReveal = (scene: SceneDefinition): void => {
   if (scene.type !== 'ranking') return;
   const s = scene as RankingSceneData;
   if (s.items === undefined) {
-    for (const key of ['count', 'better', 'format'] as const) if (s[key] !== undefined) bad(s, `${key} needs items (the countdown form)`);
+    for (const key of ['count', 'better', 'format', 'rail'] as const) if (s[key] !== undefined) bad(s, `${key} needs items (the countdown form)`);
     return;
   }
   if (!text(s.title)) bad(s, 'title is required');
@@ -58,6 +58,7 @@ export const validateRankReveal = (scene: SceneDefinition): void => {
     if (s.count > items.length) bad(s, `count ${s.count} is more than the ${items.length} items given`);
   }
   if (s.better !== undefined && s.better !== 'higher' && s.better !== 'lower') bad(s, `better must be "higher" or "lower" (got ${JSON.stringify(s.better)})`);
+  if (s.rail !== undefined && typeof s.rail !== 'boolean') bad(s, 'rail must be true or false');
   if (badFormat(s.format)) bad(s, `format must be a preset name (${Object.keys(FORMAT_PRESETS).join(', ')}) or a format object (got ${JSON.stringify(s.format)})`);
 };
 
@@ -85,4 +86,31 @@ export const resolveRankReveal = (s: Pick<RankingSceneData, 'items' | 'count' | 
   const count = s.count ?? items.length;
   const ranked = sorted.slice(0, count).map((x, k) => ({item: x.item, rank: k + 1}));
   return {ranked, revealOrder: [...ranked].reverse(), spec: consistentFormat(ranked.map((r) => r.item.value), s.format ?? 'int'), count};
+};
+
+/** Seconds between two reveals in the basic timing; step 4 replaces this with timing presets. */
+export const RANK_STEP = 1.8;
+/** Seconds the first reveal waits after the scene starts (title and cards enter first). */
+export const RANK_LEAD = 1.0;
+/** Seconds a value takes to roll up; the #1 value takes RANK_HERO_ROLL_FOR. */
+export const RANK_ROLL_FOR = 0.9;
+export const RANK_HERO_ROLL_FOR = 1.6;
+/** Seconds the finished scene holds after the #1 value has rolled up. */
+export const RANK_HOLD = 1.2;
+
+export interface RankTimeline {
+  /** Absolute second each item is revealed, in reveal order (last place first, #1 last). */
+  reveals: number[];
+  /** Second the hero and list cards enter. */
+  cards: number;
+  /** Second the #1 hero moment begins (the last reveal). */
+  hero: number;
+  /** Second everything has landed (the #1 value has finished rolling). */
+  end: number;
+}
+
+export const rankTimeline = (count: number, start = 0): RankTimeline => {
+  const reveals = Array.from({length: count}, (_, i) => start + RANK_LEAD + i * RANK_STEP);
+  const hero = reveals[count - 1] ?? start + RANK_LEAD;
+  return {reveals, cards: start + RANK_LEAD - 0.4, hero, end: hero + 0.15 + RANK_HERO_ROLL_FOR};
 };

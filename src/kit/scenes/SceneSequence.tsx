@@ -22,6 +22,7 @@ import {ChoroplethScene, FlyToCityScene, RegionHighlightScene, StateMapScene, Ti
 import {ChartHeadlineScene} from './chartTemplates';
 import {DeviceScene} from './deviceTemplate';
 import {IntroScene} from './introTemplate';
+import {RankRevealScene} from './rankRevealScene';
 import {BreakdownScene, LongRankingScene, MethodScene, RankChangeScene, RecapScene, StepChartScene, ValueChangeScene, VersusScene, WaterfallScene} from './dataStoryTemplates';
 import {ChapterCard} from '../production/ChapterCard';
 import {DisclaimerCard} from '../production/DisclaimerCard';
@@ -101,6 +102,7 @@ const SceneTemplateBody: React.FC<{frame: number; theme: Theme; placement: Scene
     case 'stat':
       return <StatCard frame={frame} start={start} theme={theme} label={scene.label} value={scene.value} from={scene.from} format={scene.format} prefix={scene.prefix} suffix={scene.suffix} decimals={scene.decimals} delta={scene.delta} choreo={scene.choreo} />;
     case 'ranking':
+      if (scene.items) return <RankRevealScene frame={frame} start={start} theme={theme} scene={scene} />;
       return <Ranking frame={frame} start={start} theme={theme} title={scene.title} data={scene.data ?? []} highlight={scene.highlight} choreo={scene.choreo} />;
     case 'comparison':
       return <Comparison frame={frame} start={start} theme={theme} title={scene.title} left={scene.left} right={scene.right} format={scene.format} prefix={scene.prefix} suffix={scene.suffix} decimals={scene.decimals} />;
