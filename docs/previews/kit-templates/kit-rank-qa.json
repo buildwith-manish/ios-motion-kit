@@ -1,0 +1,323 @@
+{
+ "contrast/contrast.json": {
+  "settings": {
+   "required": 4.5,
+   "minOpacity": 0.35,
+   "maxBlur": 0.5,
+   "minVisible": 0.6,
+   "minSamples": 2
+  },
+  "compositions": [
+   {
+    "id": "Kit-Rank-Demo-10",
+    "width": 1920,
+    "height": 1080,
+    "sampledFrames": 4,
+    "textRunsMeasured": 46,
+    "skippedObservations": {
+     "faint": 12,
+     "blurred": 0,
+     "clipped": 0,
+     "notPainted": 0
+    },
+    "findings": [],
+    "image": null
+   },
+   {
+    "id": "Kit-Rank-Demo-5",
+    "width": 1920,
+    "height": 1080,
+    "sampledFrames": 4,
+    "textRunsMeasured": 22,
+    "skippedObservations": {
+     "faint": 9,
+     "blurred": 0,
+     "clipped": 0,
+     "notPainted": 0
+    },
+    "findings": [
+     {
+      "key": "div:23/div:0/div:0/div:0/div:1/div:0/div:0/div:0/div:1/div:0/div:1/div:1/div:0/div:0/div:0/div:0",
+      "firstTime": 9,
+      "lastTime": 11,
+      "samples": 2,
+      "worstTime": 9,
+      "worst": {
+       "text": "1",
+       "fontSize": 50,
+       "large": true,
+       "opacity": 1,
+       "ratio": 1.3553129212543351,
+       "median": 1.3553129212543351,
+       "background": "#22fabf",
+       "foreground": "#ffffff",
+       "method": "declared",
+       "pixels": 525
+      },
+      "stableSamples": 2,
+      "status": "fail"
+     },
+     {
+      "key": "div:23/div:0/div:0/div:0/div:1/div:0/div:0/div:0/div:1/div:0/div:1/div:1/div:0/div:1/div:0/div:0",
+      "firstTime": 9,
+      "lastTime": 11,
+      "samples": 2,
+      "worstTime": 11,
+      "worst": {
+       "text": "2",
+       "fontSize": 48,
+       "large": true,
+       "opacity": 0.55,
+       "ratio": 4.327454046936906,
+       "median": 4.378944129465905,
+       "background": "#185580",
+       "foreground": "#b1c6de",
+       "method": "rendered",
+       "pixels": 527
+      },
+      "stableSamples": 2,
+      "status": "fail"
+     }
+    ],
+    "image": null
+   },
+   {
+    "id": "Kit-Rank-Demo-10-Vertical",
+    "width": 1080,
+    "height": 1920,
+    "sampledFrames": 4,
+    "textRunsMeasured": 46,
+    "skippedObservations": {
+     "faint": 12,
+     "blurred": 0,
+     "clipped": 0,
+     "notPainted": 0
+    },
+    "findings": [],
+    "image": null
+   },
+   {
+    "id": "Kit-Rank-Demo-5-Vertical",
+    "width": 1080,
+    "height": 1920,
+    "sampledFrames": 4,
+    "textRunsMeasured": 22,
+    "skippedObservations": {
+     "faint": 9,
+     "blurred": 0,
+     "clipped": 0,
+     "notPainted": 0
+    },
+    "findings": [
+     {
+      "key": "div:23/div:0/div:0/div:0/div:1/div:0/div:0/div:0/div:1/div:0/div:1/div:1/div:0/div:0/div:0/div:0",
+      "firstTime": 9,
+      "lastTime": 11,
+      "samples": 2,
+      "worstTime": 9,
+      "worst": {
+       "text": "1",
+       "fontSize": 46,
+       "large": true,
+       "opacity": 1,
+       "ratio": 1.4263870878463627,
+       "median": 1.4389536710538462,
+       "background": "#21f3ba",
+       "foreground": "#ffffff",
+       "method": "declared",
+       "pixels": 427
+      },
+      "stableSamples": 2,
+      "status": "fail"
+     },
+     {
+      "key": "div:23/div:0/div:0/div:0/div:1/div:0/div:0/div:0/div:1/div:0/div:1/div:1/div:0/div:1/div:0/div:0",
+      "firstTime": 9,
+      "lastTime": 11,
+      "samples": 2,
+      "worstTime": 11,
+      "worst": {
+       "text": "2",
+       "fontSize": 44,
+       "large": true,
+       "opacity": 0.55,
+       "ratio": 3.9054701592588943,
+       "median": 4.043223388086055,
+       "background": "#174b69",
+       "foreground": "#97aebc",
+       "method": "declared",
+       "pixels": 447
+      },
+      "stableSamples": 2,
+      "status": "fail"
+     },
+     {
+      "key": "div:23/div:0/div:0/div:0/div:1/div:0/div:0/div:0/div:1/div:0/div:1/div:1/div:0/div:2/div:0/div:0",
+      "firstTime": 9,
+      "lastTime": 11,
+      "samples": 2,
+      "worstTime": 9,
+      "worst": {
+       "text": "3",
+       "fontSize": 42,
+       "large": true,
+       "opacity": 0.55,
+       "ratio": 4.0599869822855394,
+       "median": 4.099355486064962,
+       "background": "#174a65",
+       "foreground": "#97aeba",
+       "method": "declared",
+       "pixels": 453
+      },
+      "stableSamples": 2,
+      "status": "fail"
+     }
+    ],
+    "image": null
+   }
+  ]
+ },
+ "safe-area/safe-area.json": {
+  "settings": {
+   "kind": "title",
+   "tolerance": 2,
+   "minOpacity": 0.5
+  },
+  "compositions": [
+   {
+    "id": "Kit-Rank-Demo-10",
+    "width": 1920,
+    "height": 1080,
+    "safeArea": {
+     "kind": "title",
+     "rect": {
+      "top": 54,
+      "right": 96,
+      "bottom": 54,
+      "left": 96,
+      "width": 1728,
+      "height": 972
+     },
+     "themeName": "midnight",
+     "fromProps": false
+    },
+    "sampledFrames": 4,
+    "findings": [],
+    "image": null
+   },
+   {
+    "id": "Kit-Rank-Demo-5",
+    "width": 1920,
+    "height": 1080,
+    "safeArea": {
+     "kind": "title",
+     "rect": {
+      "top": 54,
+      "right": 96,
+      "bottom": 54,
+      "left": 96,
+      "width": 1728,
+      "height": 972
+     },
+     "themeName": "midnight",
+     "fromProps": false
+    },
+    "sampledFrames": 4,
+    "findings": [
+     {
+      "key": "text|div:23/div:0/div:0/div:0/div:1/div:0/div:0/div:0/div:1/div:0/div:0/div:0/div:0",
+      "firstTime": 9,
+      "lastTime": 11,
+      "samples": 2,
+      "worstTime": 11,
+      "worst": {
+       "type": "text",
+       "label": "Where the monthly paycheck goes",
+       "box": {
+        "left": 86,
+        "top": 49,
+        "right": 1119,
+        "bottom": 109
+       },
+       "overshoot": {
+        "left": 10,
+        "top": 5,
+        "right": 0,
+        "bottom": 0
+       },
+       "worstPx": 10
+      }
+     }
+    ],
+    "image": null
+   },
+   {
+    "id": "Kit-Rank-Demo-10-Vertical",
+    "width": 1080,
+    "height": 1920,
+    "safeArea": {
+     "kind": "title",
+     "rect": {
+      "top": 192,
+      "right": 64.8,
+      "bottom": 422.4,
+      "left": 64.8,
+      "width": 950.4000000000001,
+      "height": 1305.6
+     },
+     "themeName": "midnight",
+     "fromProps": false
+    },
+    "sampledFrames": 4,
+    "findings": [],
+    "image": null
+   },
+   {
+    "id": "Kit-Rank-Demo-5-Vertical",
+    "width": 1080,
+    "height": 1920,
+    "safeArea": {
+     "kind": "title",
+     "rect": {
+      "top": 192,
+      "right": 64.8,
+      "bottom": 422.4,
+      "left": 64.8,
+      "width": 950.4000000000001,
+      "height": 1305.6
+     },
+     "themeName": "midnight",
+     "fromProps": false
+    },
+    "sampledFrames": 4,
+    "findings": [
+     {
+      "key": "text|div:23/div:0/div:0/div:0/div:1/div:0/div:0/div:0/div:1/div:0/div:0/div:0/div:0",
+      "firstTime": 9,
+      "lastTime": 11,
+      "samples": 2,
+      "worstTime": 11,
+      "worst": {
+       "type": "text",
+       "label": "Where the monthly paycheck goes",
+       "box": {
+        "left": 54,
+        "top": 264,
+        "right": 846,
+        "bottom": 311
+       },
+       "overshoot": {
+        "left": 10.799999999999997,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+       },
+       "worstPx": 10.799999999999997
+      }
+     }
+    ],
+    "image": null
+   }
+  ]
+ }
+}
