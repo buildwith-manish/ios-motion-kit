@@ -1,0 +1,33 @@
+{
+  "note": "Made-up numbers and a fictional city, for the Kit-ValueShift demo only.",
+  "scenes": [
+    {
+      "id": "vs-city-loss", "type": "valueChange", "duration": 7, "cameraMove": "slowPush",
+      "title": "What $50K is worth after adjusting", "label": "Yearly value", "from": 50000, "to": 43800, "format": "usdCompact",
+      "place": "Riverton", "reason": "After rent, income tax and commuting",
+      "worth": "That is {delta} less buying power than the headline salary.",
+      "adjustments": [
+        {"label": "Rent", "amount": -3400},
+        {"label": "Income tax", "amount": -2100},
+        {"label": "Commuting", "amount": -700}
+      ]
+    },
+    {
+      "id": "vs-states-gain", "type": "valueChange", "duration": 7, "cameraMove": "slowPush",
+      "title": "What $100K is worth in these states", "label": "Yearly value", "from": 100000, "to": 115000, "format": "usdCompact",
+      "place": "Four lower-cost states", "reason": "After cost-of-living adjustment",
+      "worth": "{from} here buys what {to} buys in a high-cost city.",
+      "adjustments": [
+        {"label": "Lower rent", "amount": 9000},
+        {"label": "Lower tax", "amount": 4500},
+        {"label": "Cheaper groceries", "amount": 1500}
+      ]
+    },
+    {
+      "id": "vs-rent-invert", "type": "valueChange", "duration": 6, "cameraMove": "slowPush",
+      "title": "Rent after the cap", "label": "Monthly rent", "from": 2400, "to": 2150, "format": "usd", "invert": true, "deltaMode": "absolute",
+      "place": "Riverton", "reason": "After a rent cap",
+      "worth": "Saves {delta} a month."
+    }
+  ]
+}

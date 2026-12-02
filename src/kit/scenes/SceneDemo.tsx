@@ -7,6 +7,7 @@ import {sceneSequenceFrames} from './sequence';
 import type {SceneDefinition} from './types';
 import {KitChartHeadlineCompositions} from './ChartHeadlineDemo';
 import {KitDataStoryCompositions} from './DataStoryDemo';
+import {KitValueShiftCompositions} from './ValueShiftDemo';
 
 export const SCENE_DEMO_SCENES: readonly SceneDefinition[] = [
   {
@@ -195,5 +196,6 @@ export const KitSceneCompositions: React.FC = () => (
   <Composition id="Kit-StateMap-Demo-Vertical" component={StateMapDemoFrame} defaultProps={{canvas: CANVAS.vertical30}} durationInFrames={STATE_MAP_FRAMES} width={CANVAS.vertical30.width} height={CANVAS.vertical30.height} fps={CANVAS.vertical30.fps} />
   <KitChartHeadlineCompositions />
   <KitDataStoryCompositions />
+  <KitValueShiftCompositions />
   </>
 );

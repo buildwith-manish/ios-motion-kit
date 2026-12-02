@@ -71,13 +71,38 @@ Topic-agnostic: every label, value, unit and format comes from the scene data. D
 |---|---|---|
 | `longRanking` | `rows [{id,label,value}]` (20-60, in rank order), `highlight?`, `format?` | scrolls to the highlight; 8 rows max (6 landscape) |
 | `breakdown` | `parts [{id,label,value}]`, `labelMode? percent|value`, `highlight?` | stacked bar + chip legend |
-| `valueChange` | `label`, `from`, `to`, `format?`, `deltaMode?`, `invert?` | one rolling hero number, delta chip, pulse on landing |
+| `valueChange` | `label`, `from`, `to`, `format?`, `deltaMode?`, `invert?`, and the optional `place`, `reason`, `subtitle`, `pin`, `worth`, `adjustments` (below) | one rolling hero number, delta chip, pulse on landing |
 | `versus` | `a`/`b` `{label,value,lines?}`, `better?`, `winsBy?`, `tieText?` | winner ringed, verdict pill; ties handled (`resolveVerdict`) |
 | `rankChange` | `stages`, `items [{id,label,ranks}]`, `highlight?` | bump chart |
 | `stepChart` | `tiers [{from,value}]`, `xMax`, `xFormat?`, `format?` | tiered / threshold values |
 | `recap` | `rows` (rank order), `top?`, `startRank?`, `format?` | top-N glass list for endings (8 portrait, 6 landscape) |
 | `method` | `title`, `bullets`, `source?`, `asOf?` | methodology / source card |
 | `waterfall` | `startValue`, `steps [{id,label,delta}]`, `end?`, `format?`, `highlight?`, `choreo?` | gains positive, drops negative, end bar accent |
+
+### `valueChange`: what an amount is worth after adjusting
+All new fields are optional; a data file without them renders exactly as before.
+
+```json
+{"id": "city", "type": "valueChange", "duration": 7, "cameraMove": "slowPush",
+ "title": "What $50K is worth after adjusting", "label": "Yearly value", "from": 50000, "to": 43800, "format": "usdCompact",
+ "place": "Riverton", "reason": "After rent, income tax and commuting",
+ "worth": "That is {delta} less buying power than the headline salary.",
+ "adjustments": [{"label": "Rent", "amount": -3400}, {"label": "Income tax", "amount": -2100}, {"label": "Commuting", "amount": -700}]}
+```
+
+| field | meaning |
+|---|---|
+| `place`, `reason` | subtitle "reason · place" under the title; `place` also gives a pin chip (`pin: false` hides it) |
+| `subtitle` | replaces the built subtitle |
+| `worth` | framing line under the chip; `{from}`, `{to}`, `{delta}` become formatted numbers (`{delta}` has no sign) |
+| `adjustments` | 1-3 `{label, amount}` rows, signed in the units of `from` / `to` (negative = loss, coloured by the theme; `invert` flips). They need not add up to `to - from` |
+
+Gains and losses take the theme's positive / negative colours; `invert: true` (lower is better) flips them. Bad data (`NaN`, missing
+numbers, 0 or 4+ adjustments, blank text, a duration too short for the parts) throws a `RangeError` naming the scene and the field from
+`layoutSceneSequence`, before any frame renders. Motion on scenes that use the new fields: title block, pin, label and number spring in one
+after another (`choreo` defaults to on), the number rolls (the hero moment), the chip, worth line and rows follow on springs, then a light idle
+loop moves each element on its own period and phase. Add `cameraMove: "slowPush"` for the slow camera push (existing scene option).
+Demo: `Kit-ValueShift-Demo`, `Kit-ValueShift-Demo-Vertical` (`ValueShiftDemo.tsx`, data `valueShiftSample.json`, made-up numbers). Pure helpers: `valueShift.ts`.
 
 ## Motion options on any scene (visual-flex P5)
 
