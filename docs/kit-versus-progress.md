@@ -39,8 +39,14 @@ Steps 2 to 6 of the task, all additive and optional: `rows[]` is a new optional 
 files keep working. Follows the pattern of `docs/kit-value-shift-progress.md` (validation in a pure module called from
 `layoutSceneSequence`, demo + sample JSON, Actions workflow and report script).
 
+## Steps 2 to 5 (what was built)
+- **Types and validation** (`types.ts`, `versus.ts`): `rows[] {id, label, a, b, better?, format?}`, `a`/`b` get optional `flag` and `pin`, scene gets `overall` (`rows` | `total`) and `overallText`. `validateVersus` runs from `layoutSceneSequence` and throws a `RangeError` naming scene, row and field (count outside 3 to 8, non-finite numbers, duplicate ids, bad direction or format, `total` over mixed formats, duration too short). Single-metric data files are unchanged.
+- **Scene** (`versusRows.tsx`, delegated from `VersusScene` when `rows` is present): per-row winner (bold number on an accent chip; loser dims to the theme's contrast-checked floor), overall card, `versusRowsLayout` (pure, from the font width tables) fits 3 to 8 rows at 16:9 and 9:16.
+- **Motion** (`versusMotion`, pure): title, sides and rows spring in one after another, numbers roll, each winner is decided, the overall card lands as the hero moment with a pulse and a ring on the winning side, slow drift (3 px, 1 %), idle loop with a period and phase per element.
+- **Demo** (`VersusDemo.tsx`, `versusSample.json`): `Kit-Versus-Demo`, `Kit-Versus-Demo-Vertical`, each a 3-row scene then an 8-row scene (made-up numbers, fictional cities). Registered in `SceneDemo.tsx` (import plus one element line).
+
 ## Built and checked
-(filled in at step 6)
+(filled in after the Actions run)
 
 ## Not verified
-(filled in at step 6)
+(filled in after the Actions run)
