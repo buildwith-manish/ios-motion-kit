@@ -3,6 +3,7 @@ import {renderToStaticMarkup} from 'react-dom/server';
 import {describe, expect, it} from 'vitest';
 import {CANVAS, createTheme, safeRect, unit} from '../../src/kit/tokens';
 import type {Canvas} from '../../src/kit/tokens/types';
+import {rankDemoScenes} from '../../src/kit/scenes/RankDemo';
 import {RankRevealScene} from '../../src/kit/scenes/rankRevealScene';
 import {rankRevealLayout} from '../../src/kit/scenes/rankRevealLayout';
 import {layoutSceneSequence} from '../../src/kit/scenes/sequence';
@@ -257,5 +258,16 @@ describe('rank countdown motion (pure)', () => {
     expect(h.name).toBeGreaterThan(h.shape);
     expect(h.shape).toBeGreaterThan(h.value);
     expect(rankHeroMotion(4.9, 5, true)).toMatchObject({rank: 0, name: 0, value: 0, pulse: 0});
+  });
+});
+
+describe('rank demo', () => {
+  it('both sample datasets are valid and have the expected item counts', () => {
+    for (const [dataset, n] of [['ten', 10], ['five', 5]] as const) {
+      const scenes = rankDemoScenes(dataset);
+      expect(() => layoutSceneSequence(scenes)).not.toThrow();
+      expect(resolveRankReveal(scenes[0] as RankingSceneData).count).toBe(n);
+      expect(resolveRankReveal(scenes[0] as RankingSceneData).ranked[0].rank).toBe(1);
+    }
   });
 });

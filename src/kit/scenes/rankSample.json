@@ -1,0 +1,36 @@
+{
+  "note": "Made-up numbers. `ten` is the full countdown with a state shape per item; `five` is the short one with an icon per item.",
+  "ten": {
+    "title": "Priciest states for a weekly grocery run",
+    "format": "usd",
+    "duration": 19,
+    "timing": "steady",
+    "rail": true,
+    "items": [
+      {"id": "hi", "name": "Hawaii", "value": 212, "region": "HI"},
+      {"id": "ak", "name": "Alaska", "value": 196, "region": "AK"},
+      {"id": "ca", "name": "California", "value": 181, "region": "CA"},
+      {"id": "ma", "name": "Massachusetts", "value": 174, "region": "MA"},
+      {"id": "ny", "name": "New York", "value": 168, "region": "NY"},
+      {"id": "wa", "name": "Washington", "value": 161, "region": "WA"},
+      {"id": "nj", "name": "New Jersey", "value": 157, "region": "NJ"},
+      {"id": "co", "name": "Colorado", "value": 149, "region": "CO"},
+      {"id": "ct", "name": "Connecticut", "value": 143, "region": "CT"},
+      {"id": "or", "name": "Oregon", "value": 138, "region": "OR"}
+    ]
+  },
+  "five": {
+    "title": "Where the monthly paycheck goes",
+    "format": "usd",
+    "duration": 12,
+    "timing": "steady",
+    "count": 5,
+    "items": [
+      {"id": "rent", "name": "Rent", "value": 1650, "icon": "house"},
+      {"id": "car", "name": "Car", "value": 610, "icon": "car"},
+      {"id": "food", "name": "Groceries", "value": 480, "icon": "wallet"},
+      {"id": "care", "name": "Health", "value": 340, "icon": "heart-pulse"},
+      {"id": "fun", "name": "Fun", "value": 220, "icon": "star"}
+    ]
+  }
+}
