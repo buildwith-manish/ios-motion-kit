@@ -10,3 +10,9 @@ jobs:
       comps: '["My-Short-1","My-Short-2"]'
       entry: src/index.ts
     secrets: inherit
+  # After the shorts are rendered: does each one loop (last frame into first frame)? Settings: loop.config.json. Remove this job to skip the check.
+  loop:
+    needs: shorts
+    permissions: { contents: read }
+    uses: ./.github/workflows/loop-check.yml
+    secrets: inherit

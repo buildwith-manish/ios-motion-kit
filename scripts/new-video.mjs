@@ -67,6 +67,8 @@ const pkg = {
     // SRT first (a repo with no caption source yet skips it; an invalid one stops the render), then the video. kit/docs/ci-reuse.md, "SRT subtitles".
     'export:srt': 'node kit/scripts/export_srt.mjs',
     render: `node kit/scripts/export_srt.mjs --if-present && remotion render src/index.ts ${comp} out/video.mp4`,
+    // Loop check on rendered stills (first, last, one before last); settings in loop.config.json. kit/docs/ci-reuse.md, "Loop check".
+    'check:loop': 'node kit/scripts/loop_check.mjs',
     ...toolScripts,
   },
   dependencies: kitPkg.dependencies,
