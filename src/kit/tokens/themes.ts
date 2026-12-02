@@ -71,8 +71,11 @@ export const midnight: Theme = {
   glass: buildGlassTiers({
     fill: '#FFFFFF', fillFromGain: 1, fillToGain: 1,
     underlay: '#050E1D', underlayAlpha: 0.34,
-    // Per-tier alphas tuned so white text on glass over the lightest orb backdrop is no harder than on bare canvas.
-    tierUnderlayAlpha: {card: 0.38, pill: 0.44, chip: 0.33, sheet: 0.51},
+    // Tiers form a lightness ladder chip > pill > card > sheet (each step >= 1.08:1 luminance contrast over every worst-case backdrop,
+    // was 1.004 where the orbs are brightest). Chip stays the lightest tier: it is the limiting one for text contrast on the orbs, so
+    // separation only ever darkens the others. Underlay alpha rises and fill gain falls down the ladder.
+    tierUnderlayAlpha: {chip: 0.33, pill: 0.34, card: 0.4, sheet: 0.56},
+    tierFillGain: {chip: 1, pill: 0.55, card: 0.35, sheet: 0.08},
     highlight: '#FFFFFF', rimGain: 1, insetGain: 1,
     ink: '#000000', inkGain: 1,
     shimmer: '#FFFFFF', shimmerAlpha: 0.4,

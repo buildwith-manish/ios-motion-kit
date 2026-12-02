@@ -13,6 +13,8 @@ export interface GlassRecipe {
   underlayAlpha: number;
   /** Absolute underlay alpha per tier; overrides `underlayAlpha * tier multiplier` for the tiers listed. Tuned so text passes over the worst-case backdrops. */
   tierUnderlayAlpha?: Partial<Record<GlassTierName, number>>;
+  /** Per-tier multiplier on both fill alphas (default 1). Lets a theme push tiers apart in lightness without touching the shared shapes. */
+  tierFillGain?: Partial<Record<GlassTierName, number>>;
   /** Rim and inset-highlight colour; gains scale their alphas. */
   highlight: string;
   rimGain: number;
@@ -56,8 +58,8 @@ export const buildGlassTiers = (r: GlassRecipe): Record<GlassTierName, GlassTier
     const shadow = (v: [number, number, number]): ShadowSpec => ({x: 0, y: v[0], blur: v[1], spread: 0, color: rgba(r.ink, v[2] * r.inkGain)});
     out[name] = {
       underlay: rgba(r.underlay, r.tierUnderlayAlpha?.[name] ?? r.underlayAlpha * s.underlayMul),
-      fillFrom: rgba(r.fill, s.fill[0] * r.fillFromGain),
-      fillTo: rgba(r.fill, s.fill[1] * r.fillToGain),
+      fillFrom: rgba(r.fill, s.fill[0] * r.fillFromGain * (r.tierFillGain?.[name] ?? 1)),
+      fillTo: rgba(r.fill, s.fill[1] * r.fillToGain * (r.tierFillGain?.[name] ?? 1)),
       blurPx: s.blurPx,
       saturatePct: s.saturatePct,
       rimFrom: rgba(r.highlight, s.rim[0] * r.rimGain),
