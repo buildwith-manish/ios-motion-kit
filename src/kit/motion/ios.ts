@@ -188,6 +188,39 @@ export const microEvent = (time: number, cadenceSeconds: number = 2.5, pulseSeco
   return clamp01(1 - iosSpring(phase - half, response) / norm);
 };
 
+/**
+ * Seconds to shift element `index` by so a group does not move in lockstep. With `count` the offsets are spread evenly over
+ * one `periodSeconds` cycle (index/count of the period); without it they follow the golden ratio, which never clumps however
+ * many elements there are. Adding the offset to `time` keeps every function here periodic, so loops stay clean.
+ * @example heartbeat(t + phaseOffset(i, 2, cards.length), 2)
+ */
+export const phaseOffset = (index: number, periodSeconds: number, count?: number): number => {
+  if (count !== undefined && count > 0) return (periodSeconds * (((index % count) + count) % count)) / count;
+  const g = (index * 0.6180339887498949) % 1;
+  return periodSeconds * (g < 0 ? g + 1 : g);
+};
+
+/**
+ * idleDrift() for element `index` of a group: same period, own phase.
+ * @example const x = idleDriftAt(frame / fps, i, 24, items.length) * 40;
+ */
+export const idleDriftAt = (time: number, index: number, periodSeconds: number = 24, count?: number): number =>
+  idleDrift(time + phaseOffset(index, periodSeconds, count), periodSeconds);
+
+/**
+ * heartbeat() for element `index` of a group: same period and amplitude, own phase.
+ * @example transform: `scale(${heartbeatAt(frame / fps, i, 2, 0.015, items.length)})`
+ */
+export const heartbeatAt = (time: number, index: number, periodSeconds: number = 2, amplitude: number = 0.015, count?: number): number =>
+  heartbeat(time + phaseOffset(index, periodSeconds, count), periodSeconds, amplitude);
+
+/**
+ * microEvent() for element `index` of a group: same cadence and pulse, own phase (the pulses fire one after another).
+ * @example const glow = microEventAt(frame / fps, i, 2.5, 0.3, items.length);
+ */
+export const microEventAt = (time: number, index: number, cadenceSeconds: number = 2.5, pulseSeconds: number = 0.3, count?: number): number =>
+  microEvent(time + phaseOffset(index, cadenceSeconds, count), cadenceSeconds, pulseSeconds);
+
 /** Design frame rate that directional-blur lengths were tuned against (30 fps). */
 const BLUR_DESIGN_FPS = 30;
 

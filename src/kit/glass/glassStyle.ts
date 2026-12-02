@@ -71,3 +71,19 @@ export const shimmerState = (time: number, at: number, duration: number = 0.3): 
   const p = clamp01(elapsed / duration);
   return {x: p * 120, opacity: Math.sin(Math.PI * p)};
 };
+
+/**
+ * Looping shimmer: the one-shot sweep of shimmerState() repeated every `every` seconds, shifted by `phase` seconds so
+ * each element sweeps at its own moment. A pure function of time and periodic in `every`, so a clip whose length is a whole
+ * number of `every` seconds loops with no seam (check it with loopLengthCheck / loopSeam in qa).
+ * @param time seconds
+ * @param every seconds between sweep starts; must be longer than `duration` (otherwise the band never rests)
+ * @param duration sweep length in seconds (default 0.3)
+ * @param phase seconds this element is shifted by (default 0); use phaseOffset() to spread a group
+ * @example const s = shimmerLoopState(frame / fps, 3, 0.3, phaseOffset(i, 3, items.length));
+ */
+export const shimmerLoopState = (time: number, every: number, duration: number = 0.3, phase: number = 0): ShimmerState => {
+  if (!(every > 0)) return {x: -20, opacity: 0};
+  const local = (((time - phase) % every) + every) % every;
+  return shimmerState(local, 0, duration);
+};

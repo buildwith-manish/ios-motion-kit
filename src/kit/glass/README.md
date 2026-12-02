@@ -46,3 +46,7 @@ The Apple "Liquid Glass" feel for **hero cards only** (one to three per frame, n
 Extra props: `lightAngle` (compass deg the light comes from, default 315, may animate per frame), `position` (omit for no tint). Pure helpers: `liquidStyle(theme, radius?, {lightAngle, position, strength})`, `tintFor`.
 
 **Cost.** One backdrop blur like `card` (20px instead of 24px) plus five extra absolutely positioned layers (three behind the content, the rim above) made of gradients, box-shadows and thin masked rings. CI job `Glass perf` renders the same still set with no glass, `card` and `liquid` under software GL (swangle) and prints ms/frame in the log summary (target liquid <= 1.3x card, net of the glass-free scene); measured: 1.06x card per still (283 vs 268 ms, 3 hero cards at 1080p), about 1.4x card for the glass part alone (50.6 vs 35.2 ms); details in docs/progress/liquid-glass.md. Keep it to hero cards. Like all glass, it needs a backdrop root-free ancestor (see caveat above).
+
+## Looping shimmer
+
+`shimmerState` plays once. For ambient loops use `shimmerLoopState(time, every, duration?, phase?)` (same `{x, opacity}`, repeated every `every` seconds, shifted by `phase`), or on `<Glass>` the props `shimmerEvery` (+ `shimmerPhase`), which override `shimmerAt`. Give each element its own `phaseOffset(i, every, count)` so they do not sweep together. A clip loops cleanly when its length is a whole number of `every` seconds (check with `loopLengthCheck` / `loopSeam` from `qa`).

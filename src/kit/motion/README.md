@@ -29,3 +29,7 @@ const hero = iosSpring(t - 1, SPRING_PRESETS.hero.response, {bounce: SPRING_PRES
 | `springWithVelocity(v0, opts)`, `sampleSpring(m, t)`, `retarget(m, t, to?)` | Spring that keeps velocity; retargeting is continuous in position and velocity. |
 
 Scene templates `stat` and `ranking` accept `choreo: true` (default off) to stagger their elements with `enterStack`.
+
+## Per-element phase (loops)
+
+`idleDrift`, `heartbeat` and `microEvent` all start at phase 0, so a group moves in lockstep. `phaseOffset(index, periodSeconds, count?)` gives each element its own shift (even spread with `count`, golden-ratio spread without), and `idleDriftAt`, `heartbeatAt`, `microEventAt` apply it: `heartbeatAt(t, i, 2, 0.015, items.length)`. The offset only shifts time, so the functions stay periodic; keep the clip length a whole number of every period (`loopLengthCheck` in `qa`).

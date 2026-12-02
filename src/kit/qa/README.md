@@ -141,3 +141,9 @@ the rail / footer strips, no overlapping elements, delta chips one at a time. Si
 `scripts/kit_layout_lint_rules.mjs` (unit tests in `tests/kit/layoutLint.test.ts`). `reusable-qa.yml` runs it (`layout_fail: false` = report only).
 
 **Scene budget** (same script, warn by default): per sampled frame, counted by `data-kit-role`: hero 1, secondary 3, rail 1, footer 1, simultaneous effects 2 (blur, parallax, 3D, glow, morph: read from computed style or `data-kit-effect="blur parallax 3d glow morph"`), text blocks 6 (a block = one `data-kit-role` element, or one untagged parent); untagged text blocks are listed as info. Limits are in `budget` in the config; the log has a per-scene table and `::notice` lines. A count equal to its limit passes. Warnings fail only with `--strict` (or `"strict": true`; `reusable-qa.yml` input `layout_strict`); `--no-fail` still wins. Pure code and tests: `budgetFrame` / `worstBudget` in `kit_layout_lint_rules.mjs`, `tests/kit/layoutLint.test.ts`.
+
+## Loop checks and glass backdrop checks (pure)
+
+- `loopLengthCheck(periodsSeconds, durationSeconds, fps)`: is the clip a whole number of cycles of every loop period? Returns per-period cycles and leftover frames, and `suggestedFrames` (the next length that loops).
+- `loopSeam(sample, frames, tolerance?)`: samples an animation state vector at frame 0, the last frame and the frame after it; `clean` when frame `frames` equals frame 0. Also reports the `jump` at the seam against the `typicalStep` inside the clip.
+- `glassRetention(theme, tier, a, b)`: share (log contrast) of a backdrop feature that survives behind a glass tier; < ~0.5 means the glass reads as a flat box. `mapChartFeatures(theme)` lists the map and chart features to test.

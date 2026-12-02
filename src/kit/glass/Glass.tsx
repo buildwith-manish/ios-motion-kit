@@ -2,7 +2,7 @@ import React from 'react';
 import type {CSSProperties, ReactNode} from 'react';
 import {useTheme} from '../tokens/ThemeProvider';
 import type {GlassTierProp, RadiusKey, Theme} from '../tokens/types';
-import {glassStyle, shimmerState} from './glassStyle';
+import {glassStyle, shimmerLoopState, shimmerState} from './glassStyle';
 import {liquidStyle, type GlassPosition} from './liquid';
 
 /** Props for <Glass>. */
@@ -15,6 +15,10 @@ export interface GlassProps {
   shimmerAt?: number;
   /** Shimmer length in seconds. Default 0.3. */
   shimmerDuration?: number;
+  /** Loop the sweep: seconds between sweep starts (needs `frame`). Overrides the one-shot `shimmerAt`. */
+  shimmerEvery?: number;
+  /** With `shimmerEvery`: seconds this element's sweep is shifted by (see phaseOffset). Default 0. */
+  shimmerPhase?: number;
   /** Radius override: a theme key or px. Default is the tier's radius. */
   radius?: RadiusKey | number;
   width?: number | string;
@@ -53,7 +57,7 @@ export interface GlassProps {
  *   </Glass>
  * </ThemeProvider>
  */
-export const Glass: React.FC<GlassProps> = ({tier = 'card', frame, shimmerAt, shimmerDuration = 0.3, radius, width, height, theme, style, className, kitRole, lightAngle, position, children}) => {
+export const Glass: React.FC<GlassProps> = ({tier = 'card', frame, shimmerAt, shimmerDuration = 0.3, shimmerEvery, shimmerPhase = 0, radius, width, height, theme, style, className, kitRole, lightAngle, position, children}) => {
   const ctx = useTheme();
   const th = theme ?? ctx;
   const liquid = tier === 'liquid' ? liquidStyle(th, radius, {lightAngle, position}) : null;
@@ -61,7 +65,9 @@ export const Glass: React.FC<GlassProps> = ({tier = 'card', frame, shimmerAt, sh
   const g = liquid ? {surface: liquid.surface, rim: liquid.rim} : glassStyle(th, base, radius);
   const spec = th.glass[base];
 
-  const sh = frame !== undefined && shimmerAt !== undefined ? shimmerState(frame / th.canvas.fps, shimmerAt, shimmerDuration) : null;
+  const sh = frame === undefined ? null
+    : shimmerEvery !== undefined ? shimmerLoopState(frame / th.canvas.fps, shimmerEvery, shimmerDuration, shimmerPhase)
+    : shimmerAt !== undefined ? shimmerState(frame / th.canvas.fps, shimmerAt, shimmerDuration) : null;
 
   return (
     <div className={className} data-kit-role={kitRole} style={{position: 'relative', width, height, overflow: 'hidden', ...g.surface, ...style}}>
