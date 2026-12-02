@@ -1,0 +1,652 @@
+{
+  "label": "before",
+  "note": "seconds per still on a reused browser (no launch cost), software GL, GitHub-hosted runner; median of repeats (3 at 1080p, 2 at 4K). 4K = --scale=2.",
+  "fps": 30,
+  "duration": 2.5,
+  "medianSecondsPerFrame": {
+    "1080p": 0.62,
+    "4k": 1.03
+  },
+  "results": [
+    {
+      "case": "A-3",
+      "shape": "Landscape",
+      "moment": "enter",
+      "seconds": 0.2,
+      "size": "1080p",
+      "secondsPerFrame": 0.62
+    },
+    {
+      "case": "A-3",
+      "shape": "Landscape",
+      "moment": "settled",
+      "seconds": 0.9,
+      "size": "1080p",
+      "secondsPerFrame": 0.61
+    },
+    {
+      "case": "A-3",
+      "shape": "Landscape",
+      "moment": "leave",
+      "seconds": 2.3,
+      "size": "1080p",
+      "secondsPerFrame": 0.59
+    },
+    {
+      "case": "A-3",
+      "shape": "Landscape",
+      "moment": "settled",
+      "seconds": 0.9,
+      "size": "4k",
+      "secondsPerFrame": 1.02
+    },
+    {
+      "case": "A-3",
+      "shape": "Landscape",
+      "moment": "ring",
+      "seconds": 1.4,
+      "size": "4k",
+      "secondsPerFrame": 1.04
+    },
+    {
+      "case": "A-3",
+      "shape": "Vertical",
+      "moment": "enter",
+      "seconds": 0.2,
+      "size": "1080p",
+      "secondsPerFrame": 0.64
+    },
+    {
+      "case": "A-3",
+      "shape": "Vertical",
+      "moment": "settled",
+      "seconds": 0.9,
+      "size": "1080p",
+      "secondsPerFrame": 0.66
+    },
+    {
+      "case": "A-3",
+      "shape": "Vertical",
+      "moment": "leave",
+      "seconds": 2.3,
+      "size": "1080p",
+      "secondsPerFrame": 0.63
+    },
+    {
+      "case": "A-3",
+      "shape": "Vertical",
+      "moment": "settled",
+      "seconds": 0.9,
+      "size": "4k",
+      "secondsPerFrame": 1.05
+    },
+    {
+      "case": "A-3",
+      "shape": "Vertical",
+      "moment": "ring",
+      "seconds": 1.4,
+      "size": "4k",
+      "secondsPerFrame": 1.05
+    },
+    {
+      "case": "B-5",
+      "shape": "Landscape",
+      "moment": "enter",
+      "seconds": 0.2,
+      "size": "1080p",
+      "secondsPerFrame": 0.63
+    },
+    {
+      "case": "B-5",
+      "shape": "Landscape",
+      "moment": "settled",
+      "seconds": 0.9,
+      "size": "1080p",
+      "secondsPerFrame": 0.64
+    },
+    {
+      "case": "B-5",
+      "shape": "Landscape",
+      "moment": "leave",
+      "seconds": 2.3,
+      "size": "1080p",
+      "secondsPerFrame": 0.62
+    },
+    {
+      "case": "B-5",
+      "shape": "Landscape",
+      "moment": "settled",
+      "seconds": 0.9,
+      "size": "4k",
+      "secondsPerFrame": 1.04
+    },
+    {
+      "case": "B-5",
+      "shape": "Landscape",
+      "moment": "ring",
+      "seconds": 1.4,
+      "size": "4k",
+      "secondsPerFrame": 1.02
+    },
+    {
+      "case": "B-5",
+      "shape": "Vertical",
+      "moment": "enter",
+      "seconds": 0.2,
+      "size": "1080p",
+      "secondsPerFrame": 0.63
+    },
+    {
+      "case": "B-5",
+      "shape": "Vertical",
+      "moment": "settled",
+      "seconds": 0.9,
+      "size": "1080p",
+      "secondsPerFrame": 0.61
+    },
+    {
+      "case": "B-5",
+      "shape": "Vertical",
+      "moment": "leave",
+      "seconds": 2.3,
+      "size": "1080p",
+      "secondsPerFrame": 0.6
+    },
+    {
+      "case": "B-5",
+      "shape": "Vertical",
+      "moment": "settled",
+      "seconds": 0.9,
+      "size": "4k",
+      "secondsPerFrame": 1.03
+    },
+    {
+      "case": "B-5",
+      "shape": "Vertical",
+      "moment": "ring",
+      "seconds": 1.4,
+      "size": "4k",
+      "secondsPerFrame": 1.03
+    },
+    {
+      "case": "C-8",
+      "shape": "Landscape",
+      "moment": "enter",
+      "seconds": 0.2,
+      "size": "1080p",
+      "secondsPerFrame": 0.62
+    },
+    {
+      "case": "C-8",
+      "shape": "Landscape",
+      "moment": "settled",
+      "seconds": 0.9,
+      "size": "1080p",
+      "secondsPerFrame": 0.66
+    },
+    {
+      "case": "C-8",
+      "shape": "Landscape",
+      "moment": "leave",
+      "seconds": 2.3,
+      "size": "1080p",
+      "secondsPerFrame": 0.71
+    },
+    {
+      "case": "C-8",
+      "shape": "Landscape",
+      "moment": "settled",
+      "seconds": 0.9,
+      "size": "4k",
+      "secondsPerFrame": 1.33
+    },
+    {
+      "case": "C-8",
+      "shape": "Landscape",
+      "moment": "ring",
+      "seconds": 1.4,
+      "size": "4k",
+      "secondsPerFrame": 1.1
+    },
+    {
+      "case": "C-8",
+      "shape": "Vertical",
+      "moment": "enter",
+      "seconds": 0.2,
+      "size": "1080p",
+      "secondsPerFrame": 0.63
+    },
+    {
+      "case": "C-8",
+      "shape": "Vertical",
+      "moment": "settled",
+      "seconds": 0.9,
+      "size": "1080p",
+      "secondsPerFrame": 0.63
+    },
+    {
+      "case": "C-8",
+      "shape": "Vertical",
+      "moment": "leave",
+      "seconds": 2.3,
+      "size": "1080p",
+      "secondsPerFrame": 0.62
+    },
+    {
+      "case": "C-8",
+      "shape": "Vertical",
+      "moment": "settled",
+      "seconds": 0.9,
+      "size": "4k",
+      "secondsPerFrame": 1.08
+    },
+    {
+      "case": "C-8",
+      "shape": "Vertical",
+      "moment": "ring",
+      "seconds": 1.4,
+      "size": "4k",
+      "secondsPerFrame": 1.06
+    },
+    {
+      "case": "D-8Long",
+      "shape": "Landscape",
+      "moment": "enter",
+      "seconds": 0.2,
+      "size": "1080p",
+      "secondsPerFrame": 0.6
+    },
+    {
+      "case": "D-8Long",
+      "shape": "Landscape",
+      "moment": "settled",
+      "seconds": 0.9,
+      "size": "1080p",
+      "secondsPerFrame": 0.62
+    },
+    {
+      "case": "D-8Long",
+      "shape": "Landscape",
+      "moment": "leave",
+      "seconds": 2.3,
+      "size": "1080p",
+      "secondsPerFrame": 0.62
+    },
+    {
+      "case": "D-8Long",
+      "shape": "Landscape",
+      "moment": "settled",
+      "seconds": 0.9,
+      "size": "4k",
+      "secondsPerFrame": 1.03
+    },
+    {
+      "case": "D-8Long",
+      "shape": "Landscape",
+      "moment": "ring",
+      "seconds": 1.4,
+      "size": "4k",
+      "secondsPerFrame": 1.02
+    },
+    {
+      "case": "D-8Long",
+      "shape": "Vertical",
+      "moment": "enter",
+      "seconds": 0.2,
+      "size": "1080p",
+      "secondsPerFrame": 0.62
+    },
+    {
+      "case": "D-8Long",
+      "shape": "Vertical",
+      "moment": "settled",
+      "seconds": 0.9,
+      "size": "1080p",
+      "secondsPerFrame": 0.62
+    },
+    {
+      "case": "D-8Long",
+      "shape": "Vertical",
+      "moment": "leave",
+      "seconds": 2.3,
+      "size": "1080p",
+      "secondsPerFrame": 0.63
+    },
+    {
+      "case": "D-8Long",
+      "shape": "Vertical",
+      "moment": "settled",
+      "seconds": 0.9,
+      "size": "4k",
+      "secondsPerFrame": 1.02
+    },
+    {
+      "case": "D-8Long",
+      "shape": "Vertical",
+      "moment": "ring",
+      "seconds": 1.4,
+      "size": "4k",
+      "secondsPerFrame": 1.08
+    },
+    {
+      "case": "E-Map",
+      "shape": "Landscape",
+      "moment": "enter",
+      "seconds": 0.2,
+      "size": "1080p",
+      "secondsPerFrame": 0.64
+    },
+    {
+      "case": "E-Map",
+      "shape": "Landscape",
+      "moment": "settled",
+      "seconds": 0.9,
+      "size": "1080p",
+      "secondsPerFrame": 0.65
+    },
+    {
+      "case": "E-Map",
+      "shape": "Landscape",
+      "moment": "leave",
+      "seconds": 2.3,
+      "size": "1080p",
+      "secondsPerFrame": 0.65
+    },
+    {
+      "case": "E-Map",
+      "shape": "Landscape",
+      "moment": "settled",
+      "seconds": 0.9,
+      "size": "4k",
+      "secondsPerFrame": 0.83
+    },
+    {
+      "case": "E-Map",
+      "shape": "Landscape",
+      "moment": "ring",
+      "seconds": 1.4,
+      "size": "4k",
+      "secondsPerFrame": 0.82
+    },
+    {
+      "case": "E-Map",
+      "shape": "Vertical",
+      "moment": "enter",
+      "seconds": 0.2,
+      "size": "1080p",
+      "secondsPerFrame": 0.63
+    },
+    {
+      "case": "E-Map",
+      "shape": "Vertical",
+      "moment": "settled",
+      "seconds": 0.9,
+      "size": "1080p",
+      "secondsPerFrame": 0.65
+    },
+    {
+      "case": "E-Map",
+      "shape": "Vertical",
+      "moment": "leave",
+      "seconds": 2.3,
+      "size": "1080p",
+      "secondsPerFrame": 0.67
+    },
+    {
+      "case": "E-Map",
+      "shape": "Vertical",
+      "moment": "settled",
+      "seconds": 0.9,
+      "size": "4k",
+      "secondsPerFrame": 0.79
+    },
+    {
+      "case": "E-Map",
+      "shape": "Vertical",
+      "moment": "ring",
+      "seconds": 1.4,
+      "size": "4k",
+      "secondsPerFrame": 0.8
+    },
+    {
+      "case": "E-Chart",
+      "shape": "Landscape",
+      "moment": "enter",
+      "seconds": 0.2,
+      "size": "1080p",
+      "secondsPerFrame": 0.47
+    },
+    {
+      "case": "E-Chart",
+      "shape": "Landscape",
+      "moment": "settled",
+      "seconds": 0.9,
+      "size": "1080p",
+      "secondsPerFrame": 0.49
+    },
+    {
+      "case": "E-Chart",
+      "shape": "Landscape",
+      "moment": "leave",
+      "seconds": 2.3,
+      "size": "1080p",
+      "secondsPerFrame": 0.48
+    },
+    {
+      "case": "E-Chart",
+      "shape": "Landscape",
+      "moment": "settled",
+      "seconds": 0.9,
+      "size": "4k",
+      "secondsPerFrame": 0.63
+    },
+    {
+      "case": "E-Chart",
+      "shape": "Landscape",
+      "moment": "ring",
+      "seconds": 1.4,
+      "size": "4k",
+      "secondsPerFrame": 0.66
+    },
+    {
+      "case": "E-Chart",
+      "shape": "Vertical",
+      "moment": "enter",
+      "seconds": 0.2,
+      "size": "1080p",
+      "secondsPerFrame": 0.47
+    },
+    {
+      "case": "E-Chart",
+      "shape": "Vertical",
+      "moment": "settled",
+      "seconds": 0.9,
+      "size": "1080p",
+      "secondsPerFrame": 0.48
+    },
+    {
+      "case": "E-Chart",
+      "shape": "Vertical",
+      "moment": "leave",
+      "seconds": 2.3,
+      "size": "1080p",
+      "secondsPerFrame": 0.49
+    },
+    {
+      "case": "E-Chart",
+      "shape": "Vertical",
+      "moment": "settled",
+      "seconds": 0.9,
+      "size": "4k",
+      "secondsPerFrame": 0.63
+    },
+    {
+      "case": "E-Chart",
+      "shape": "Vertical",
+      "moment": "ring",
+      "seconds": 1.4,
+      "size": "4k",
+      "secondsPerFrame": 0.63
+    },
+    {
+      "case": "F-First",
+      "shape": "Landscape",
+      "moment": "enter",
+      "seconds": 0.2,
+      "size": "1080p",
+      "secondsPerFrame": 0.6
+    },
+    {
+      "case": "F-First",
+      "shape": "Landscape",
+      "moment": "settled",
+      "seconds": 0.9,
+      "size": "1080p",
+      "secondsPerFrame": 0.58
+    },
+    {
+      "case": "F-First",
+      "shape": "Landscape",
+      "moment": "leave",
+      "seconds": 2.3,
+      "size": "1080p",
+      "secondsPerFrame": 0.6
+    },
+    {
+      "case": "F-First",
+      "shape": "Landscape",
+      "moment": "settled",
+      "seconds": 0.9,
+      "size": "4k",
+      "secondsPerFrame": 1.01
+    },
+    {
+      "case": "F-First",
+      "shape": "Landscape",
+      "moment": "ring",
+      "seconds": 1.4,
+      "size": "4k",
+      "secondsPerFrame": 1.01
+    },
+    {
+      "case": "F-First",
+      "shape": "Vertical",
+      "moment": "enter",
+      "seconds": 0.2,
+      "size": "1080p",
+      "secondsPerFrame": 0.6
+    },
+    {
+      "case": "F-First",
+      "shape": "Vertical",
+      "moment": "settled",
+      "seconds": 0.9,
+      "size": "1080p",
+      "secondsPerFrame": 0.62
+    },
+    {
+      "case": "F-First",
+      "shape": "Vertical",
+      "moment": "leave",
+      "seconds": 2.3,
+      "size": "1080p",
+      "secondsPerFrame": 0.62
+    },
+    {
+      "case": "F-First",
+      "shape": "Vertical",
+      "moment": "settled",
+      "seconds": 0.9,
+      "size": "4k",
+      "secondsPerFrame": 1.02
+    },
+    {
+      "case": "F-First",
+      "shape": "Vertical",
+      "moment": "ring",
+      "seconds": 1.4,
+      "size": "4k",
+      "secondsPerFrame": 1.07
+    },
+    {
+      "case": "F-Last",
+      "shape": "Landscape",
+      "moment": "enter",
+      "seconds": 0.2,
+      "size": "1080p",
+      "secondsPerFrame": 0.62
+    },
+    {
+      "case": "F-Last",
+      "shape": "Landscape",
+      "moment": "settled",
+      "seconds": 0.9,
+      "size": "1080p",
+      "secondsPerFrame": 0.63
+    },
+    {
+      "case": "F-Last",
+      "shape": "Landscape",
+      "moment": "leave",
+      "seconds": 2.3,
+      "size": "1080p",
+      "secondsPerFrame": 0.62
+    },
+    {
+      "case": "F-Last",
+      "shape": "Landscape",
+      "moment": "settled",
+      "seconds": 0.9,
+      "size": "4k",
+      "secondsPerFrame": 1.07
+    },
+    {
+      "case": "F-Last",
+      "shape": "Landscape",
+      "moment": "ring",
+      "seconds": 1.4,
+      "size": "4k",
+      "secondsPerFrame": 1.04
+    },
+    {
+      "case": "F-Last",
+      "shape": "Vertical",
+      "moment": "enter",
+      "seconds": 0.2,
+      "size": "1080p",
+      "secondsPerFrame": 0.72
+    },
+    {
+      "case": "F-Last",
+      "shape": "Vertical",
+      "moment": "settled",
+      "seconds": 0.9,
+      "size": "1080p",
+      "secondsPerFrame": 0.65
+    },
+    {
+      "case": "F-Last",
+      "shape": "Vertical",
+      "moment": "leave",
+      "seconds": 2.3,
+      "size": "1080p",
+      "secondsPerFrame": 0.62
+    },
+    {
+      "case": "F-Last",
+      "shape": "Vertical",
+      "moment": "settled",
+      "seconds": 0.9,
+      "size": "4k",
+      "secondsPerFrame": 1.07
+    },
+    {
+      "case": "F-Last",
+      "shape": "Vertical",
+      "moment": "ring",
+      "seconds": 1.4,
+      "size": "4k",
+      "secondsPerFrame": 1.03
+    }
+  ]
+}
