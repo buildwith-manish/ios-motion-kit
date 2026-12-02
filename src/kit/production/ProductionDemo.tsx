@@ -6,6 +6,7 @@ import {SceneSequence, sceneSequenceFrames, type SceneDefinition} from '../scene
 import {CountdownRail} from './CountdownRail';
 import {LowerThird} from './LowerThird';
 import {SourceFooter} from './SourceFooter';
+import {KitChapterCardCompositions} from './ChapterCardDemo';
 
 const CHAPTERS = [
   {title: 'The method', sub: 'How we measure'},
@@ -42,5 +43,6 @@ export const KitProductionCompositions: React.FC = () => (
   <>
     <Composition id="Kit-Production-Demo" component={ProductionFrame} defaultProps={{canvas: CANVAS.landscape30}} durationInFrames={PRODUCTION_DEMO_DURATION} width={CANVAS.landscape30.width} height={CANVAS.landscape30.height} fps={CANVAS.landscape30.fps} />
     <Composition id="Kit-Production-Demo-Vertical" component={ProductionFrame} defaultProps={{canvas: CANVAS.vertical30}} durationInFrames={sceneSequenceFrames(PRODUCTION_DEMO_SCENES, CANVAS.vertical30.fps)} width={CANVAS.vertical30.width} height={CANVAS.vertical30.height} fps={CANVAS.vertical30.fps} />
+    <KitChapterCardCompositions />
   </>
 );
