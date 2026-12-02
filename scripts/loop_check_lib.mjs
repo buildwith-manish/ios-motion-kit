@@ -128,8 +128,9 @@ export const compareFrames = (imageA, imageB, {threshold = DEFAULTS.pixelThresho
   const totalPixels = width * height;
   const share = (n) => (diffPixels ? n / diffPixels : 0);
   const cellBox = (col, row) => {
-    const xs = Math.floor((col * width) / cols), xe = Math.floor(((col + 1) * width) / cols);
-    const ys = Math.floor((row * height) / rows), ye = Math.floor(((row + 1) * height) / rows);
+    // the same rule as cellIndex: pixel i is in cell floor(i * cells / size), so a cell starts at the first pixel i with i * cells / size >= its index (ceil)
+    const xs = Math.ceil((col * width) / cols), xe = Math.ceil(((col + 1) * width) / cols);
+    const ys = Math.ceil((row * height) / rows), ye = Math.ceil(((row + 1) * height) / rows);
     return {x: xs, y: ys, width: xe - xs, height: ye - ys};
   };
   const cells = [];
@@ -156,15 +157,18 @@ export const compareFrames = (imageA, imageB, {threshold = DEFAULTS.pixelThresho
 };
 
 /**
- * Name where the difference is: the vertical bands top / middle / bottom and the horizontal bands left / right (a difference in the middle column
- * names no horizontal band) that hold at least `minShare` of the differing pixels, biggest first: [{name: 'top', share: 0.72}, {name: 'left', share: 0.65}].
+ * Name where the difference is: the vertical bands top / middle / bottom and the horizontal bands left / right (a difference in the middle column, or one
+ * that spans the whole width, names no horizontal band) that hold at least `minShare` of the differing pixels, biggest first: [{name: 'top', share: 0.72}, {name: 'left', share: 0.65}].
  * Nothing differs -> [].
  */
 export const regionNames = (bands, {minShare = DEFAULTS.minShare} = {}) => {
   if (!bands) return [];
   const total = (bands.top ?? 0) + (bands.middle ?? 0) + (bands.bottom ?? 0);
   if (!(total > 0)) return [];
+  // a difference that fills all three columns (a full-width band) is not "left" and "right": it names no horizontal band
+  const wide = ['left', 'center', 'right'].every((k) => (bands[k] ?? 0) >= minShare - EPS);
   return ['top', 'middle', 'bottom', 'left', 'right']
+    .filter((name) => !(wide && (name === 'left' || name === 'right')))
     .map((name) => ({name, share: bands[name] ?? 0}))
     .filter((b) => b.share >= minShare - EPS)
     .sort((p, q) => q.share - p.share);
@@ -172,3 +176,25 @@ export const regionNames = (bands, {minShare = DEFAULTS.minShare} = {}) => {
 
 /** True when the difference is above the allowed percentage (equal is fine). */
 export const exceedsThreshold = (diffPercent, thresholdPercent = DEFAULTS.thresholdPercent) => diffPercent > thresholdPercent + EPS;
+
+/**
+ * Loop-safe periods of a clip given in frames, allowing the clip to miss a whole number of repeats by up to `frameTolerance` frames
+ * (default 0 = exact, the same list as loopPeriods(frames / fps, minPeriod, {fps})). A period is a whole number of frames p so that n repeats of it
+ * come within `frameTolerance` frames of the clip length. Seconds, shortest first; the whole clip is always included.
+ * 449 frames at 30 fps with a tolerance of 1: 150 frames (5 s) is listed because 3 x 150 = 450 is 1 frame off.
+ */
+export const loopPeriodsWithin = (frames, fps, frameTolerance = 0, minPeriod = DEFAULTS.minPeriod) => {
+  if (!Number.isInteger(frames) || frames < 1) throw new RangeError(`frames must be an integer >= 1 (got ${frames})`);
+  if (typeof fps !== 'number' || !Number.isFinite(fps) || fps <= 0) throw new RangeError(`fps must be a number > 0 (got ${fps})`);
+  if (typeof frameTolerance !== 'number' || !Number.isFinite(frameTolerance) || frameTolerance < 0) throw new RangeError(`frameTolerance must be a number >= 0 (got ${frameTolerance})`);
+  if (typeof minPeriod !== 'number' || !Number.isFinite(minPeriod) || minPeriod <= 0) throw new RangeError(`minPeriod must be a number > 0 (got ${minPeriod})`);
+  if (frameTolerance === 0) return loopPeriods(frames / fps, minPeriod, {fps});
+  const found = new Set();
+  const maxRepeats = Math.max(1, Math.min(frames, Math.floor(frames / fps / minPeriod + 1e-6) + 1));
+  for (let n = 1; n <= maxRepeats; n++) {
+    const p = Math.round(frames / n);
+    if (p < 1 || Math.abs(frames - n * p) > frameTolerance + EPS) continue;
+    if (n === 1 || p / fps + EPS >= minPeriod) found.add(p);
+  }
+  return [...found].sort((a, b) => a - b).map((p) => fix(p / fps));
+};

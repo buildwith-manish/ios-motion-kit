@@ -1,6 +1,6 @@
 import {describe, expect, it} from 'vitest';
 // @ts-expect-error plain ESM script without types
-import {DEFAULTS, compareFrames, exceedsThreshold, isLoopSafe, loopPeriods, regionNames} from '../../scripts/loop_check_lib.mjs';
+import {DEFAULTS, compareFrames, exceedsThreshold, isLoopSafe, loopPeriods, loopPeriodsWithin, regionNames} from '../../scripts/loop_check_lib.mjs';
 
 type Img = {width: number; height: number; data: Uint8Array; channels?: number};
 const solid = (width: number, height: number, rgba: [number, number, number, number] = [20, 30, 40, 255]): Img => {
@@ -146,9 +146,21 @@ describe('compareFrames', () => {
     const middle = compareFrames(a, paint(clone(a), 35, 35, 20, 20, [255, 255, 255, 255]));
     expect(regionNames(middle.bands).map((b: {name: string}) => b.name)).toEqual(['middle']);
     const spread = compareFrames(a, paint(clone(a), 0, 0, 90, 90, [255, 255, 255, 255]));
-    expect(regionNames(spread.bands).map((b: {name: string}) => b.name).sort()).toEqual(['bottom', 'left', 'middle', 'right', 'top']);
+    expect(regionNames(spread.bands).map((b: {name: string}) => b.name).sort()).toEqual(['bottom', 'middle', 'top']); // the whole width: no left / right
+    const band = compareFrames(a, paint(clone(a), 0, 70, 90, 20, [255, 255, 255, 255]));
+    expect(regionNames(band.bands).map((b: {name: string}) => b.name)).toEqual(['bottom']);
     const topAndBottom = paint(paint(clone(a), 40, 0, 10, 10, [255, 255, 255, 255]), 40, 80, 10, 10, [255, 255, 255, 255]);
     expect(regionNames(compareFrames(a, topAndBottom).bands).map((b: {name: string}) => b.name).sort()).toEqual(['bottom', 'top']);
+  });
+  it('grid cells are consistent on sizes that do not divide evenly: areas add up to the frame and no cell is above 100 %', () => {
+    for (const [w, h, cols, rows] of [[54, 96, 8, 14], [1080, 1920, 7, 13], [37, 23, 5, 3], [10, 10, 3, 3], [100, 7, 8, 8]] as const) {
+      const a = solid(w, h);
+      const b = solid(w, h, [255, 255, 255, 255]); // everything differs: every cell is listed with its full area
+      const r = compareFrames(a, b, {gridCols: cols, gridRows: rows, cellMinPercent: 0});
+      expect(r.regions.reduce((s: number, c: {width: number; height: number}) => s + c.width * c.height, 0), `${w}x${h}`).toBe(w * h);
+      for (const c of r.regions) { expect(c.diffPixels).toBe(c.width * c.height); expect(c.percent).toBe(100); }
+      expect(r.regions).toHaveLength(r.grid.cols * r.grid.rows);
+    }
   });
   it('works on RGB frames (3 channels)', () => {
     const rgb = (v: number): Img => ({width: 4, height: 4, channels: 3, data: new Uint8Array(4 * 4 * 3).fill(v)});
@@ -171,5 +183,33 @@ describe('compareFrames', () => {
     expect(Date.now() - t).toBeLessThan(2000);
     expect(r.diffPercent).toBeCloseTo((420 / 1920) * 100, 6);
     expect(regionNames(r.bands)[0].name).toBe('bottom');
+  });
+});
+
+describe('loopPeriodsWithin (periods with a frame tolerance)', () => {
+  it('tolerance 0 is the exact list of whole-frame periods', () => {
+    expect(loopPeriodsWithin(450, 30)).toEqual(loopPeriods(15, 0.5, {fps: 30}));
+    expect(loopPeriodsWithin(450, 30, 0, 2)).toEqual([2.5, 3, 5, 7.5, 15]);
+  });
+  it('a clip one frame short still lists the periods that come within the tolerance', () => {
+    // 449 frames is prime: exactly only the whole clip; with 1 frame of tolerance 3 x 150 frames (5 s) and 5 x 90 and 9 x 50 (1.667 s) count
+    expect(loopPeriodsWithin(449, 30)).toEqual([14.966667]);
+    const within = loopPeriodsWithin(449, 30, 1);
+    expect(within).toContain(5);
+    expect(within).toContain(1.5);
+    expect(within.at(-1)).toBe(14.966667);
+    expect(within).toEqual([...within].sort((a, b) => a - b));
+  });
+  it('every period it returns is loop-safe within the tolerance in seconds', () => {
+    for (const [frames, fps, tol] of [[449, 30, 1], [450, 30, 2], [899, 60, 1], [1799, 30, 2]]) {
+      const duration = frames / fps;
+      for (const p of loopPeriodsWithin(frames, fps, tol)) expect(isLoopSafe(p, duration, tol / fps + 1e-4)).toBe(true); // periods are rounded to 6 decimals; n repeats can add a few microseconds
+    }
+  });
+  it('rejects nonsense', () => {
+    expect(() => loopPeriodsWithin(0, 30)).toThrow(RangeError);
+    expect(() => loopPeriodsWithin(1.5, 30)).toThrow(RangeError);
+    expect(() => loopPeriodsWithin(450, 0)).toThrow(RangeError);
+    expect(() => loopPeriodsWithin(450, 30, -1)).toThrow(RangeError);
   });
 });
