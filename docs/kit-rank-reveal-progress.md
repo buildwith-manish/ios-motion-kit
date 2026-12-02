@@ -4,7 +4,36 @@ Goal: the channel's signature ranked countdown, #10 to #1. Each item has a name,
 state/city map. Driven only by JSON, any topic, 16:9 and 9:16. Work is on `main`; the scene stays `ranking` (no parallel
 scene) and existing `ranking` data files (`data: TickerStep[]`) must keep rendering as before.
 
-## Step 1: audit
+## Polish pass (iOS feel): step 1, reuse audit
+
+Source of every finding below: reading the code and the committed QA/stills of the first build. Nothing is rendered in the sandbox.
+
+### What each item reuses
+| Item | Kit piece reused | Tokens |
+|---|---|---|
+| Accent means only "#1": #1 row ring, #1 hero ring, filled #1 chip | existing `ring()` and chip in `rankRevealScene.tsx` | `colors.accent`, `rgba` |
+| Ranks 2 to 10 list circles: neutral glass disc, thin outline, number in primary | list chip div in `rankRevealScene.tsx` (flat disc, no extra backdrop blur per row) | fill `colors.text.primary` at a white level; outline `theme.glass.chip.rimFrom` (the glass rim colour) at `rimWidthPx`; number `text.primary` |
+| Rail circles 10 to 1: neutral glass discs, lit current circle may use accent | `CountdownRail.tsx`: new optional prop `variant: 'accent' \| 'glass'`, default `'accent'` (unchanged for `ProductionDemo`); the scene passes `'glass'` | same as above; lit circle `accent` + `onAccent`; connector `text.secondary` / `text.tertiary` |
+| Big "#1" in the hero card | hero rank text in the scene | `text.primary` (was accent for ranks 1 to 3) |
+| Readable #1 chip number | chip in the scene | `colors.onAccent` (midnight: #04130D on mint) |
+| Current item / other rows / dim | `emphasisFloor` from `charts/emphasis.ts`, `RANK_DIM_TO` | current row `text.primary`; other rows `text.secondary`; dim target never below `emphasisFloor(theme, RANK_DIM_TO)` |
+| Top 3 by size, weight, brighter glass pill | `RANK_SCALE` (size steps) in the layout, row background | weight `bold` for ranks 1 to 3, `regular` below; row fill `text.primary` at a higher white level for the top 3 |
+| State map: current tile large and bright, others very faint, no legend | `TILE_GRID_CELLS` / `tileGridLayout`, existing locator code in `RankShape` | current tile `accent` fill + `onAccent` label (as asked in step 4); other tiles `text.tertiary` at a low alpha |
+| Row padding: amount gets the same right padding as the left | `rankRevealLayout.ts` (`rowPad`), `space()` | `spacing[4]` for both sides |
+| Camera push vs safe area | `RANK_PUSH_TO`, `safeRect(theme, 'title')` | none |
+| Springs | `SPRING`, `iosSpring`, `iosEase`, `emphasize` from `src/kit/motion`, unchanged | none |
+
+Tokens that I checked exist: `accent`, `onAccent`, `text.primary / secondary / tertiary`, `theme.glass[tier].rimFrom / rimMid / rimWidthPx`, `emphasisFloor`, `karaokeInactiveOpacity`. One interpretation to confirm: the theme has no single flat "glass border colour". The glass outline is the gradient rim (`rimFrom`, `rimMid`, `rimWidthPx`), so the neutral circles take their outline colour from `glass.chip.rimFrom`. No hard-coded colour is added.
+
+### Causes found in the code (not yet fixed at this step)
+- Chip number 1.4:1: the scene sets `color: onAccent` and then spreads `textStyle(theme, 'number', ...)` after it. `textStyle` always sets `color` (default `text.primary`, white), so the spread overrides `onAccent`. White on mint measured 1.36 and 1.43. `CountdownRail` has the same ordering for its lit circle (default variant left as it is, other templates use it).
+- Ranks 2 and 3 at 4.3 and 3.9: rows dim to `RANK_DIM_TO` 0.55 on top of a 0.1 white fill. The floor is a 3:1 floor (`karaokeDim`), but the QA check asks 4.5:1 for text, so 0.55 is too low for the 48 px / 44 px numbers on the list glass.
+- Title outside the safe area at about 9 to 11 s in Demo-5 (both shapes): the camera push scales the whole title-safe block (`transform: scale(1 -> 1.025)`) around the hero centre. The title sits on the safe edge, so at full push it moves out by about 2.5 % of its distance from that centre (left 96 to 86 px, as in the QA box). Demo-10 is not flagged only because its sampled times are before #1 lands.
+
+### What limits the vertical layout today
+The empty bottom fifth of `Kit-Rank-Demo-10-Vertical` is not slack. The portrait `title` safe area reserves 22 % at the bottom (`SAFE_AREA.portrait.title.bottom = 0.22`, 422 px of 1920) for the Shorts/Reels UI, and `totalH == safeH` (1305.6 px) in the layout today. For ten items the row height is not limited by the 76 or 96 px cap but by the space: `rowFit = (listCap - 2 x listPad - 9 x gap) / 10 = 63.3 px`, with `listCap = mainH - heroMin - gap` and `heroMin = max(430, 0.36 x mainH) = 430`. That is why raising the cap had no effect. With five items the cap does bind (rows at 96 px), and the hero already takes the rest (603 px). So the free height can only be used by going below the title-safe bottom (the Shorts UI zone). I do not plan to do that; see step 5.
+
+## Step 1: audit (first build)
 
 Read: `src/kit/scenes/README.md`, `types.ts`, `Ranking` (`scenes/templates.tsx`), `LongRankingScene` / `RankChangeScene`
 (`scenes/dataStoryTemplates.tsx`), `dataviz/Ticker.tsx` + `flip.ts`, `dataviz/LongRanking.tsx`,
