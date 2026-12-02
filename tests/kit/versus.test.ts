@@ -4,7 +4,8 @@ import {describe, expect, it} from 'vitest';
 import {VersusScene} from '../../src/kit/scenes/dataStoryTemplates';
 import {layoutSceneSequence} from '../../src/kit/scenes/sequence';
 import {CANVAS, createTheme, unit} from '../../src/kit/tokens';
-import {MAX_VERSUS_ROWS, overallLine, resolveOverall, resolveRows, validateVersus, VERSUS_HOLD, versusRowsLayout, versusTimeline} from '../../src/kit/scenes/versus';
+import type {Canvas} from '../../src/kit/tokens/types';
+import {MAX_VERSUS_ROWS, overallLine, resolveOverall, resolveRows, validateVersus, VERSUS_HOLD, versusMotion, versusRowsLayout, versusTimeline} from '../../src/kit/scenes/versus';
 import type {SceneDefinition, VersusSceneData} from '../../src/kit/scenes/types';
 
 const rows = (n: number) => Array.from({length: n}, (_, i) => ({id: `r${i}`, label: `Row ${i}`, a: 100 + i, b: 110 - i}));
@@ -175,7 +176,7 @@ describe('VersusScene markup (static render, no browser)', () => {
       {id: 'food', label: 'Groceries', a: 540, b: 540, better: 'lower'},
     ],
   };
-  const html = (canvas: typeof CANVAS.landscape30, frame: number, s: VersusSceneData = scene) =>
+  const html = (canvas: Canvas, frame: number, s: VersusSceneData = scene) =>
     renderToStaticMarkup(React.createElement(VersusScene, {frame, start: 0, theme: createTheme({canvas}), scene: s}));
   for (const [name, canvas] of [['landscape', CANVAS.landscape30], ['vertical', CANVAS.vertical30]] as const) {
     it(`${name}: renders the labels, names, pins and a final line, with no NaN`, () => {
@@ -199,5 +200,61 @@ describe('VersusScene markup (static render, no browser)', () => {
     expect(out).toContain('Option A');
     expect(out).toContain('Paid monthly');
     expect(out).toContain('$370');
+  });
+});
+
+describe('versus motion', () => {
+  const n = 8;
+  const tl = versusTimeline(n, 2);
+  const at = (t: number) => versusMotion(t, 2, n);
+  it('nothing has entered before the scene starts, everything has landed after the hold', () => {
+    const early = at(1.9);
+    expect([early.title, early.sides, early.overall, ...early.rows, ...early.decided]).toEqual(new Array(3 + 2 * n).fill(0));
+    const late = at(tl.end + 3);
+    expect([late.title, late.sides, late.overall, ...late.rows, ...late.decided].every((v) => Math.abs(v - 1) < 1e-3)).toBe(true);
+    expect(late.pulse).toBeCloseTo(0, 3);
+  });
+  it('rows stagger in one after another on springs', () => {
+    const mid = at(tl.rows[3] + 0.1);
+    expect(mid.rows[0]).toBeGreaterThan(0.99);
+    expect(mid.rows[3]).toBeGreaterThan(0);
+    expect(mid.rows[3]).toBeLessThan(1);
+    expect(mid.rows[4]).toBe(0);
+    expect(mid.rows[7]).toBe(0);
+    for (let i = 1; i < n; i++) expect(at(tl.rows[i] + 0.12).rows[i - 1]).toBeGreaterThanOrEqual(at(tl.rows[i] + 0.12).rows[i]);
+  });
+  it('each winner is decided after its numbers have rolled, the result after the last row', () => {
+    for (let i = 0; i < n; i++) expect(at(tl.roll[i] + 0.3).decided[i]).toBe(0);
+    expect(at(tl.decided[n - 1] + 0.1).overall).toBe(0);
+    expect(at(tl.overall + 0.2).overall).toBeGreaterThan(0);
+  });
+  it('the overall result is the hero moment: it lands with a short pulse', () => {
+    const peak = Math.max(...Array.from({length: 40}, (_, i) => at(tl.overall + i * 0.025).pulse));
+    expect(peak).toBeGreaterThan(0.3);
+    expect(at(tl.overall - 0.01).pulse).toBe(0);
+  });
+  it('the idle loop starts only after a part has landed and gives every element its own phase', () => {
+    expect(at(tl.rows[0] + 0.2).idle.rows[0]).toBe(0);
+    expect(at(tl.overall + 0.2).idle.overall).toBe(0);
+    const t = tl.end + 2.7;
+    const values = at(t).idle.rows;
+    expect(new Set(values.map((v) => v.toFixed(4))).size).toBe(n);
+    expect(at(t).idle.sideA).not.toBeCloseTo(at(t).idle.sideB, 3);
+    for (const v of [...values, at(t).idle.overall]) expect(Math.abs(v)).toBeLessThanOrEqual(1);
+  });
+  it('the camera drift is slow and tiny, and a pure function of time', () => {
+    let maxStep = 0;
+    let prev = at(2).drift;
+    for (let f = 1; f < 600; f++) {
+      const d = at(2 + f / 30).drift;
+      maxStep = Math.max(maxStep, Math.abs(d.x - prev.x), Math.abs(d.y - prev.y));
+      expect(Math.abs(d.x)).toBeLessThanOrEqual(3 + 1e-9);
+      expect(Math.abs(d.y)).toBeLessThanOrEqual(2 + 1e-9);
+      expect(d.scale).toBeGreaterThanOrEqual(1);
+      expect(d.scale).toBeLessThanOrEqual(1.01 + 1e-9);
+      prev = d;
+    }
+    expect(maxStep).toBeLessThan(0.5);
+    expect(at(7.3)).toEqual(at(7.3));
   });
 });

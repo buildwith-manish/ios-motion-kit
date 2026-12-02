@@ -7,6 +7,8 @@ import {measureText, metricsForTheme} from '../text/metrics';
 import {numberSize} from '../text/numberSize';
 import {safeRect, space, unit} from '../tokens';
 import type {Theme} from '../tokens';
+import {emphasize, iosSpring, SPRING} from '../motion';
+import {idleDrift} from '../motion/ios';
 import {idleShift} from './valueShift';
 import type {SceneDefinition, VersusRow, VersusSceneData} from './types';
 
@@ -260,4 +262,44 @@ export const versusRowsLayout = (theme: Theme, s: LayoutScene): VersusRowsLayout
   const cardH = 2 * pad + headerH + headerGap + n * (rowH + rowGap) - rowGap;
   const totalH = portrait ? titleH + gap + cardH + gap + overallH : titleH + gap + Math.max(cardH, overallH);
   return {portrait, gap, pad, colGap, rowGap, headerGap, titleH, cardW, cardH, headerH, nameFont, nameLines, pinFont, flagSize, labelW, valueW, rowH, labelFont, labelLines, valueFont, overallW, overallH, overallFont: overallFit.fontSize, overallLines: overallFit.layout.lines.length, totalH, safeH: safe.height};
+};
+
+/** Every animated value of a rows scene at one moment, as pure numbers (no CSS). Entrances are 0..1 springs; idle values are in [-1, 1]. */
+export interface VersusMotion {
+  title: number;
+  sides: number;
+  /** Row i springs in at `tl.rows[i]`, one after the other. */
+  rows: number[];
+  /** Row i's winner is decided (winner chip fills, loser dims) at `tl.decided[i]`. */
+  decided: number[];
+  /** The overall card: the hero moment. */
+  overall: number;
+  /** Short landing bump on top of the overall spring (0 at rest). */
+  pulse: number;
+  idle: {sideA: number; sideB: number; rows: number[]; overall: number};
+  /** Slow camera drift of the whole composition: x and y in design px (multiply by unit), scale around 1 (never above 1.01). */
+  drift: {x: number; y: number; scale: number};
+}
+
+const clamp01 = (n: number): number => Math.max(0, Math.min(1, n));
+
+export const versusMotion = (time: number, start: number, rowCount: number): VersusMotion => {
+  const tl = versusTimeline(rowCount, start);
+  const spring = (at: number, response: number): number => clamp01(iosSpring(time - at, response));
+  return {
+    title: spring(start + 0.05, SPRING.SMOOTH),
+    sides: spring(tl.sides, SPRING.SMOOTH),
+    rows: tl.rows.map((at) => spring(at, SPRING.SMOOTH)),
+    decided: tl.decided.map((at) => spring(at, SPRING.SNAPPY)),
+    overall: spring(tl.overall, SPRING.GENTLE),
+    pulse: Math.max(0, emphasize(tl.overall).progress(time)),
+    // Idle loop: each element has its own period and phase and starts only after its part has landed, so nothing jumps.
+    idle: {
+      sideA: idleShift(time, tl.sides, VERSUS_IDLE.sideA[0], VERSUS_IDLE.sideA[1]),
+      sideB: idleShift(time, tl.sides, VERSUS_IDLE.sideB[0], VERSUS_IDLE.sideB[1]),
+      rows: tl.decided.map((at, i) => idleShift(time, at, versusRowIdle(i)[0], versusRowIdle(i)[1])),
+      overall: idleShift(time, tl.end, VERSUS_IDLE.overall[0], VERSUS_IDLE.overall[1]),
+    },
+    drift: {x: 3 * idleDrift(time - start, 18), y: 2 * idleDrift(time - start + 4, 22), scale: 1 + 0.005 * (1 + idleDrift(time - start, 26))},
+  };
 };
