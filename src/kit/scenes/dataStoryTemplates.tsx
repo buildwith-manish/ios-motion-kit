@@ -21,7 +21,8 @@ import type {Theme} from '../tokens';
 import {choreoStyle, SceneLayout, SectionTitleContent, type SceneTemplateProps} from './templates';
 import {adjustmentIdle, fillWorth, hasValueShiftExtras, idleShift, shiftTone, shiftValues, valueShiftSubtitle, valueShiftTimeline, VALUE_SHIFT_IDLE} from './valueShift';
 import {VersusRowsScene} from './versusRows';
-import type {BreakdownSceneData, LongRankingSceneData, MethodSceneData, RankChangeSceneData, RecapSceneData, StepChartSceneData, ValueChangeSceneData, VersusSceneData, VersusSide, WaterfallSceneData} from './types';
+import {moneyModel, moneySceneOf} from './money';
+import type {BreakdownSceneData, LongRankingSceneData, MethodSceneData, MoneyBreakdownSceneData, RankChangeSceneData, RecapSceneData, StepChartSceneData, ValueChangeSceneData, VersusSceneData, VersusSide, WaterfallSceneData} from './types';
 
 type SceneProps<T> = SceneTemplateProps & {scene: T};
 
@@ -59,11 +60,16 @@ export const LongRankingScene: React.FC<SceneProps<LongRankingSceneData>> = ({fr
   </StoryFrame>
 );
 
-export const BreakdownScene: React.FC<SceneProps<BreakdownSceneData>> = ({frame, start, theme, scene}) => (
-  <StoryFrame frame={frame} start={start} theme={theme} title={scene.title} choreo={scene.choreo}>
-    <StackedBar frame={frame} start={start + 0.45} theme={theme} parts={scene.parts} labelMode={scene.labelMode} format={scene.format} highlight={scene.highlight} width={innerWidth(theme)} />
-  </StoryFrame>
-);
+export const BreakdownScene: React.FC<SceneProps<BreakdownSceneData | MoneyBreakdownSceneData>> = ({frame, start, theme, scene}) => {
+  const money = moneySceneOf(scene);
+  const old = scene as BreakdownSceneData;
+  const parts = money ? moneyModel(money).segments.map((x) => ({id: x.id, label: x.label, value: x.amount})) : old.parts;
+  return (
+    <StoryFrame frame={frame} start={start} theme={theme} title={scene.title} choreo={old.choreo}>
+      <StackedBar frame={frame} start={start + 0.45} theme={theme} parts={parts} labelMode={money ? 'value' : old.labelMode} format={scene.format} highlight={scene.highlight} width={innerWidth(theme)} />
+    </StoryFrame>
+  );
+};
 
 export const ValueChangeScene: React.FC<SceneProps<ValueChangeSceneData>> = ({frame, start, theme, scene}) => {
   const u = unit(theme);

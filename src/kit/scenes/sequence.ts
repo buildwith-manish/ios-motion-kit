@@ -4,6 +4,7 @@ import {validateMapScene} from './mapSceneValidation';
 import {validateChartScene} from './chartSceneValidation';
 import {validateValueChange} from './valueShift';
 import {validateVersus} from './versus';
+import {validateMoney} from './money';
 
 const finitePositive = (value: number, label: string): void => {
   if (!Number.isFinite(value) || value <= 0) throw new RangeError(`${label} must be finite and positive`);
@@ -29,6 +30,7 @@ export const layoutSceneSequence = (
     validateChartScene(scene);
     validateValueChange(scene);
     validateVersus(scene);
+    validateMoney(scene);
     return scene.duration;
   });
 

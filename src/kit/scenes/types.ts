@@ -96,6 +96,8 @@ export interface WaterfallSceneData extends SceneBase {
   highlight?: string;
   /** Opt-in choreography (title then chart). Default off. */
   choreo?: boolean;
+  /** Draw this data as a money breakdown in the given style (see MoneyBreakdownSceneData). Omitted: the original look. */
+  style?: MoneyStyle;
 }
 
 export interface LongRankingSceneData extends SceneBase {
@@ -115,7 +117,42 @@ export interface BreakdownSceneData extends SceneBase {
   format?: FormatPresetName | FormatSpec;
   highlight?: string;
   choreo?: boolean;
+  /** Draw this data as a money breakdown in the given style. Omitted: the original percent bar. */
+  style?: MoneyStyle;
 }
+
+export type MoneyStyle = 'waterfall' | 'donut' | 'stacked';
+
+export interface MoneyPart {
+  id: string;
+  label: string;
+  /** 0 or more, in the units of `total` / `gross`. */
+  amount: number;
+  /** 'deduction' (default) is taken off the total; 'keep' is a named share of what is left (e.g. savings). */
+  kind?: 'deduction' | 'keep';
+}
+
+/** Second form of the `breakdown` scene, recognised by `total` / `gross`: where money goes, and what is left. */
+export type MoneyBreakdownSceneData = SceneBase & {
+  type: 'breakdown';
+  title: string;
+  /** Give exactly one of `total` or `gross` (gross pay). */
+  total?: number;
+  gross?: number;
+  /** 2 to 8 parts. */
+  parts: readonly MoneyPart[];
+  style: MoneyStyle;
+  /** Part id that stays at full strength while the rest dim. */
+  highlight?: string;
+  /** Preset name or spec (kit/text/format). Default 'int'. */
+  format?: FormatPresetName | FormatSpec;
+  /** Default "Gross pay" with `gross`, else "Total". */
+  totalLabel?: string;
+  /** Default "What is left". */
+  leftLabel?: string;
+  /** Number in the donut's centre. Default 'total'. */
+  centre?: 'total' | 'remainder';
+};
 
 export interface ValueChangeSceneData extends SceneBase {
   type: 'valueChange';
@@ -499,6 +536,7 @@ export type SceneDefinition =
   | WaterfallSceneData
   | LongRankingSceneData
   | BreakdownSceneData
+  | MoneyBreakdownSceneData
   | ValueChangeSceneData
   | VersusSceneData
   | RankChangeSceneData
