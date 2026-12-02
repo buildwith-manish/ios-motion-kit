@@ -13,7 +13,7 @@ Video repo built on ios-motion-kit (private), added as the `kit/` git submodule 
 - `docs/script.md`: the script (`script` key in video.config.json).
 - `video.config.json`: paths and settings (script, fps, canvas, plus keys in `kit/docs/pipeline.md`); validate with `npm run kit:config-check`.
 - `src/index.ts`, `src/Root.tsx`: Remotion entry and compositions. `public/`: your fonts and brand assets (not included).
-- `.github/workflows/{qa,preview,render,shorts}.yml`: callers of the kit's reusable workflows.
+- `.github/workflows/{qa,preview,render,shorts}.yml`: callers of the kit's reusable workflows. `srt.yml`: SRT export + validation, called by `render.yml` first (`npm run export:srt`, settings in `srt.config.json`; kit: `docs/ci-reuse.md`, "SRT subtitles").
 
 ## Rules
 - Time is in seconds. Components are pure functions of frame; theme tokens only, no hard-coded colors.

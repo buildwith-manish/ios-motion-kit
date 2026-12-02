@@ -61,6 +61,13 @@ cp -R src/kit-vendor/public/kit/. public/kit/
 node src/kit-vendor/scripts/kit_fetch_data.mjs --dest-root . --only audio,states,city/chicago   # your tags
 ```
 
+### Subtitles (SRT)
+
+`node kit/scripts/export_srt.mjs` (in a video repo; `npm run export:srt` in a scaffold) writes `out/video.srt` (and `.vtt` with `--vtt`) from the same caption words the video burns in
+(`scripts/cues.json`, else `scripts/vo-words.timed.json`), validates the file, and checks that its text equals the caption words word for word. It runs before the render: the scaffold's
+`render.yml` has a job `srt` that the render job needs, and `npm run render` runs it first. Settings in `srt.config.json`, all optional. Details, options, and how an existing video repo picks it up
+(new kit tag, `kit_init`): `docs/ci-reuse.md`, "SRT subtitles".
+
 ## Large files (not in git)
 
 Baked map data and the music loop are listed in `data-manifest.json` and stored as assets of a GitHub Release.

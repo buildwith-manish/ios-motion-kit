@@ -21,3 +21,7 @@ No brand assets are included: put your own in `public/`. The kit's Inter files (
 8. Normalize: render (`npm run render`), then `npm run kit:normalize -- out/video.mp4`.
 
 Edit `video.config.json` for paths and settings; `npm run kit:config-check` validates it.
+
+## Subtitles (SRT)
+`npm run export:srt` writes `out/video.srt` from the caption words (`scripts/cues.json`, else `scripts/vo-words.timed.json`) and checks it against them; `srt.config.json` holds the settings (all optional; set `offsetSeconds` to the length of an intro before the voice).
+It runs before every render (`npm run render`, and the `srt` job of `.github/workflows/render.yml`, which the render job needs). If your composition reads its words from another file, set `"compareWith": ["<that file>"]`. Details: `kit/docs/ci-reuse.md`, "SRT subtitles".
