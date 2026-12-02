@@ -150,9 +150,15 @@ export const wordsToCues = (words, options = {}) => {
   if (!Array.isArray(words)) throw new TypeError('words must be an array of {text, start, end}');
   const cues = [];
   let cur = [];
-  const flush = () => {
-    if (cur.length) cues.push({start: cur[0].start, end: cur[cur.length - 1].end, text: cur.map((w) => w.text).join(' ')});
-    cur = [];
+  const emit = (ws) => cues.push({start: ws[0].start, end: ws[ws.length - 1].end, text: ws.map((w) => w.text).join(' ')});
+  const flush = () => { if (cur.length) emit(cur); cur = []; };
+  // On overflow, cut after the last clause end (. ! ? ; : ,) that leaves at least 40 % of the cue before it, not in mid-phrase.
+  const flushAtClause = () => {
+    const total = cur.reduce((a, w) => a + len(w.text) + 1, 0);
+    let cut = -1;
+    let before = 0;
+    for (let j = 1; j < cur.length; j++) { before += len(cur[j - 1].text) + 1; if (endsClause(cur[j - 1].text) && before >= 0.4 * total) cut = j; }
+    if (cut > 0) { emit(cur.slice(0, cut)); cur = cur.slice(cut); } else flush();
   };
   words.forEach((w, i) => {
     if (typeof w?.text !== 'string') throw new TypeError(`word ${i}: "text" must be a string`);
@@ -165,7 +171,8 @@ export const wordsToCues = (words, options = {}) => {
       const sentence = /[.!?\u061F\u3002][)"'\u201D\u2019]*$/u.test(last.text) && cur.length >= o.sentenceMinWords;
       const tooLong = w.end - cur[0].start > o.maxCue;
       const overflow = wrapLines(protectedUnits([...cur.map((x) => x.text), w.text].join(' ')), o) === null;
-      if (pause || sentence || tooLong || overflow) flush();
+      if (pause || sentence) flush();
+      else if (tooLong || overflow) { flushAtClause(); while (cur.length && wrapLines(protectedUnits([...cur.map((x) => x.text), w.text].join(' ')), o) === null) flushAtClause(); }
     }
     cur.push({text: w.text.trim(), start: w.start, end: w.end});
   });
@@ -365,4 +372,27 @@ export const compareCaptionText = (subtitleText, expected, format = 'srt') => {
     if (!first) first = {position: i + 1, expected: exp[i] ?? null, actual: actual[i] ?? null, context: exp.slice(Math.max(0, i - 3), i + 4).join(' ')};
   }
   return {equal: differences === 0, expectedCount: exp.length, actualCount: actual.length, firstDifference: first, differences};
+};
+
+/**
+ * Checks that each cue starts when its first word starts (offsetSeconds added), so the file has the word timings of `words`
+ * and not only the same text. Meant to run after compareCaptionText found the text equal. words: [{text, start}] in seconds.
+ * Returns {checked, mismatches: [{cue, expectedMs, actualMs}]}; a cue whose first word cannot be found is counted as a mismatch.
+ */
+export const compareCueStarts = (subtitleText, words, {offsetSeconds = 0, toleranceMs = 1, format = 'srt'} = {}) => {
+  const {cues} = parseSubtitles(subtitleText, format);
+  const startAtToken = new Map();
+  let token = 0;
+  for (const w of words) {
+    const n = wordList(w.text).length;
+    if (n) { startAtToken.set(token, Math.round((w.start + offsetSeconds) * 1000)); token += n; }
+  }
+  const mismatches = [];
+  let at = 0;
+  cues.forEach((c, i) => {
+    const expectedMs = startAtToken.get(at);
+    if (expectedMs === undefined || Math.abs(expectedMs - c.startMs) > toleranceMs) mismatches.push({cue: i + 1, expectedMs: expectedMs ?? null, actualMs: c.startMs});
+    at += wordList(c.lines.join(' ')).length;
+  });
+  return {checked: cues.length, mismatches};
 };

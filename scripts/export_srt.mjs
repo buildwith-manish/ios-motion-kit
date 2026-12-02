@@ -11,7 +11,7 @@
 import {existsSync, mkdirSync, readFileSync, writeFileSync} from 'node:fs';
 import path from 'node:path';
 import {pathToFileURL} from 'node:url';
-import {DEFAULTS, cuesToSrt, cuesToVtt, wordsToCues} from './srt_lib.mjs';
+import {DEFAULTS, compareCaptionText, compareCueStarts, cuesToSrt, cuesToVtt, formatTimecode, validateSubtitles, wordsToCues} from './srt_lib.mjs';
 
 const USAGE = `usage: node kit/scripts/export_srt.mjs [options]
   --config <file>     settings (default srt.config.json; optional when not given)
@@ -152,9 +152,55 @@ export const run = (argv, root = process.cwd()) => {
     const outSrt = path.resolve(root, s.out ?? path.join('out', `${s.name}.srt`));
     mkdirSync(path.dirname(outSrt), {recursive: true});
     writeFileSync(outSrt, srt, 'utf8');
-    const written = [outSrt];
-    if (s.vtt) { const outVtt = outSrt.replace(/\.srt$/iu, '') + '.vtt'; writeFileSync(outVtt, cuesToVtt(cues, lib), 'utf8'); written.push(outVtt); }
-    log(`srt: ${kind} ${rel(found.file)} (${words.length} words) -> ${written.map(rel).join(', ')}`);
+    const written = [{file: outSrt, format: 'srt'}];
+    if (s.vtt) { const outVtt = outSrt.replace(/\.srt$/iu, '') + '.vtt'; writeFileSync(outVtt, cuesToVtt(cues, lib), 'utf8'); written.push({file: outVtt, format: 'vtt'}); }
+    log(`srt: ${kind} ${rel(found.file)} (${words.length} words) -> ${written.map((w) => rel(w.file)).join(', ')}`);
+
+    // ---- validation: read the files back from disk, never trust what was just generated
+    const errors = [];
+    const warnings = [];
+    let stats = null;
+    for (const w of written) {
+      const back = readFileSync(w.file, 'utf8');
+      const v = validateSubtitles(back, {format: w.format, maxChars: s.maxChars, maxLines: s.maxLines, minCue: s.minCue, maxCue: s.maxCue, duration});
+      errors.push(...v.errors.map((m) => `${rel(w.file)}: ${m}`));
+      warnings.push(...v.warnings.map((m) => `${rel(w.file)}: ${m}`));
+      if (w.format === 'srt') stats = v.stats;
+    }
+    if (duration === null) warnings.push('video duration unknown (pass --duration <s>, set "duration" in srt.config.json, or use an input with audio.duration): the last cue was not checked against the video length');
+
+    // ---- the SRT text must equal the caption words word for word (line breaks ignored); a difference means the voiceover or script
+    // changed after the captions were made. Compared with the words it was built from and with every other known caption source.
+    const srtBack = readFileSync(written[0].file, 'utf8');
+    const sources = [{label: rel(found.file), words}];
+    const others = s.compareWith === false ? [] : s.compareWith ? [].concat(s.compareWith).map((f) => ({file: path.resolve(root, f), explicit: true})) : [found.cuesFile, found.timed].filter(Boolean).map((f) => ({file: path.resolve(root, f), explicit: false}));
+    for (const o of others) {
+      if (path.resolve(o.file) === path.resolve(found.file)) continue;
+      if (!existsSync(o.file)) { if (o.explicit) errors.push(`compareWith: ${rel(o.file)} not found`); continue; }
+      try { sources.push({label: rel(o.file), words: readCaptionWords(readJson(o.file, 'compareWith'), rel(o.file)).words}); } catch (e) { errors.push(`compareWith: ${e.message}`); }
+    }
+    const textNotes = [];
+    for (const src of sources) {
+      const cmp = compareCaptionText(srtBack, src.words);
+      if (!cmp.equal) {
+        const d = cmp.firstDifference;
+        errors.push(`text differs from ${src.label}: ${cmp.differences} word position(s) differ (SRT has ${cmp.actualCount} words, ${src.label} has ${cmp.expectedCount}); first at word ${d.position}: expected ${JSON.stringify(d.expected)}, SRT has ${JSON.stringify(d.actual)} (around: "${d.context}"). The voiceover or script changed after the captions were made: re-export cues.json / re-run kit:cues-import, then export again.`);
+        continue;
+      }
+      const t = compareCueStarts(srtBack, src.words, {offsetSeconds: offset});
+      if (t.mismatches.length) { const m = t.mismatches[0]; errors.push(`times differ from ${src.label}: cue ${m.cue} starts at ${formatTimecode(m.actualMs)}, its first word starts at ${m.expectedMs === null ? 'an unknown time' : formatTimecode(m.expectedMs)} (${t.mismatches.length} cue(s) affected)`); continue; }
+      textNotes.push(`${src.label} (${src.words.length} words)`);
+    }
+
+    // ---- summary
+    const sec = (x) => `${x.seconds.toFixed(2)} s (cue ${x.index})`;
+    if (stats?.cues) log(`srt: ${stats.cues} cues | shortest ${sec(stats.shortest)} | longest ${sec(stats.longest)} | max ${stats.maxCps.cps.toFixed(1)} chars/s (cue ${stats.maxCps.index})`);
+    if (duration !== null) log(`srt: last cue ends within the video length (${duration.toFixed(2)} s${s.duration === null ? ', audio.duration + offset' : ''}): ${errors.some((e) => /after the video/u.test(e)) ? 'NO' : 'yes'}`);
+    if (textNotes.length) log(`srt: text and cue start times equal the caption words of ${textNotes.join(' and ')}`);
+    for (const w of warnings) console.error(`srt: warning ${w}`);
+    for (const e of errors) console.error(`srt: ERROR ${e}`);
+    if (errors.length) { console.error(`srt: FAILED with ${errors.length} error(s); the files were kept for inspection, do not publish them`); return 1; }
+    log(`srt: OK${warnings.length ? `, ${warnings.length} warning(s)` : ''}`);
     return 0;
   } catch (e) {
     if (e instanceof UsageError) { console.error(`srt: ${e.message}\n${USAGE}`); return 2; }

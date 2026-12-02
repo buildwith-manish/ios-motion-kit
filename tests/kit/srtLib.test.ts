@@ -1,6 +1,6 @@
 import {describe, expect, it} from 'vitest';
 // @ts-expect-error plain ESM script without types
-import {DEFAULTS, compareCaptionText, cuesToSrt, cuesToVtt, formatSrtTime, formatVttTime, layoutCues, parseSubtitles, protectedUnits, validateSubtitles, wordsToCues, wrapLines} from '../../scripts/srt_lib.mjs';
+import {DEFAULTS, compareCaptionText, compareCueStarts, cuesToSrt, cuesToVtt, formatSrtTime, formatVttTime, layoutCues, parseSubtitles, protectedUnits, validateSubtitles, wordsToCues, wrapLines} from '../../scripts/srt_lib.mjs';
 
 type Cue = {start: number; end: number; text: string};
 const lcg = (seed: number) => () => ((seed = (seed * 1664525 + 1013904223) % 4294967296) / 4294967296);
@@ -192,6 +192,20 @@ describe('caption text comparison', () => {
   });
 });
 
+describe('compareCueStarts', () => {
+  const words = [{text: 'Rent', start: 0.5, end: 0.8}, {text: 'rose', start: 0.8, end: 1.1}, {text: 'a', start: 3, end: 3.2}, {text: 'lot.', start: 3.2, end: 3.6}];
+  it('cue starts equal the first word start plus the offset', () => {
+    const srt = cuesToSrt(wordsToCues(words), {offsetSeconds: 1.25});
+    expect(compareCueStarts(srt, words, {offsetSeconds: 1.25})).toMatchObject({checked: 2, mismatches: []});
+  });
+  it('flags a cue that starts at a different time than its first word', () => {
+    const srt = cuesToSrt(wordsToCues(words));
+    const r = compareCueStarts(srt, words, {offsetSeconds: 1});
+    expect(r.mismatches).toHaveLength(2);
+    expect(r.mismatches[0]).toMatchObject({cue: 1, expectedMs: 1500, actualMs: 500});
+  });
+});
+
 describe('wordsToCues', () => {
   it('breaks after a long pause and after a sentence end (4+ words), words unchanged', () => {
     const w = (text: string, start: number) => ({text, start, end: start + 0.3});
@@ -199,6 +213,13 @@ describe('wordsToCues', () => {
     const cues = wordsToCues(words) as Cue[];
     expect(cues.map((c) => c.text)).toEqual(['One two three four.', 'Five six', 'seven']);
     expect(cues[0]).toMatchObject({start: 0, end: 1.2});
+  });
+  it('on overflow cuts after the last clause end instead of in mid-phrase', () => {
+    const text = 'Median rent in Chicago rose to $2,000 a month last year, up 3.5% from the year before. About 12,400 people moved out.';
+    const words = text.split(' ').map((t, i) => ({text: t, start: 0.5 + i * 0.3, end: 0.76 + i * 0.3}));
+    const cues = wordsToCues(words) as Cue[];
+    expect(cues[0].text).toBe('Median rent in Chicago rose to $2,000 a month last year,');
+    expect(cues.map((c) => c.text).join(' ')).toBe(text);
   });
   it('rejects a word that ends before it starts', () => {
     expect(() => wordsToCues([{text: 'bad', start: 2, end: 1}])).toThrow(/before start/);

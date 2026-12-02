@@ -126,3 +126,72 @@ describe('export_srt: errors exit 1 with a clear message', () => {
     expect(cli(dir).status).toBe(2);
   });
 });
+
+describe('export_srt: validation, summary and the caption text check', () => {
+  it('prints cue count, shortest, longest, max characters per second, and the equality line; OK on exit 0', () => {
+    const r = cli(makeRepo());
+    expect(r.status, r.stdout + r.stderr).toBe(0);
+    expect(r.stdout).toMatch(/srt: \d+ cues \| shortest [\d.]+ s \(cue \d+\) \| longest [\d.]+ s \(cue \d+\) \| max [\d.]+ chars\/s \(cue \d+\)/);
+    expect(r.stdout).toMatch(/last cue ends within the video length \(12\.00 s, audio\.duration \+ offset\): yes/);
+    expect(r.stdout).toMatch(/text and cue start times equal the caption words of scripts\/cues\.json \(\d+ words\)/);
+    expect(r.stdout).toMatch(/srt: OK/);
+  });
+  it('also validates the .vtt', () => {
+    const r = cli(makeRepo(), '--vtt');
+    expect(r.status, r.stdout + r.stderr).toBe(0);
+  });
+  it('exit 1 when the last cue ends after the video (--duration, or audio.duration shorter than the speech)', () => {
+    let r = cli(makeRepo(), '--duration', '3');
+    expect(r.status).toBe(1);
+    expect(r.stderr).toMatch(/ends at .* after the video \(3 s\)/);
+    r = cli(makeRepo(speak(SENTENCE), {audio: {duration: 2}}));
+    expect(r.status).toBe(1);
+    expect(r.stderr).toMatch(/after the video/);
+  });
+  it('warns (exit 0) when the video length is unknown, and on more than 20 characters per second', () => {
+    let r = cli(makeRepo(speak(SENTENCE), {}));
+    expect(r.status, r.stdout + r.stderr).toBe(0);
+    expect(r.stderr).toMatch(/warning .*video duration unknown/);
+    const fast: W[] = [{w: 'abcdefghij', start: 1, end: 1.1}, {w: 'klmnopqrst', start: 1.1, end: 1.2}, {w: 'uvwxyzabcd', start: 1.2, end: 1.3}];
+    r = cli(makeRepo(fast));
+    expect(r.status, r.stdout + r.stderr).toBe(0);
+    expect(r.stderr).toMatch(/warning .*characters per second/);
+    expect(r.stdout).toMatch(/OK, 1 warning/);
+  });
+  it('exit 1 when cues.json and the imported timed words differ (script changed after the captions were made)', () => {
+    const dir = makeRepo();
+    const timed = speak(SENTENCE).map((w) => ({text: w.w === '3.5%' ? '4.5%' : w.w, start: w.start, end: w.end}));
+    writeFileSync(path.join(dir, 'scripts/vo-words.timed.json'), JSON.stringify({words: timed}));
+    const r = cli(dir);
+    expect(r.status).toBe(1);
+    expect(r.stderr).toMatch(/text differs from scripts\/vo-words\.timed\.json/);
+    expect(r.stderr).toMatch(/first at word 13: expected "4\.5%", SRT has "3\.5%"/);
+    expect(r.stderr).toMatch(/changed after the captions were made/);
+    writeFileSync(path.join(dir, 'srt.config.json'), JSON.stringify({compareWith: false}));
+    expect(cli(dir).status).toBe(0);
+  });
+  it('passes and names both sources when cues.json and the timed words agree', () => {
+    const dir = makeRepo();
+    writeFileSync(path.join(dir, 'scripts/vo-words.timed.json'), JSON.stringify({words: speak(SENTENCE).map((w) => ({text: w.w, start: w.start, end: w.end}))}));
+    const r = cli(dir);
+    expect(r.status, r.stdout + r.stderr).toBe(0);
+    expect(r.stdout).toMatch(/caption words of scripts\/cues\.json \(\d+ words\) and scripts\/vo-words\.timed\.json/);
+  });
+  it('compareWith names the file the composition really reads; a missing one is an error', () => {
+    const dir = makeRepo();
+    writeFileSync(path.join(dir, 'srt.config.json'), JSON.stringify({compareWith: ['src/captions.json']}));
+    let r = cli(dir);
+    expect(r.status).toBe(1);
+    expect(r.stderr).toMatch(/compareWith: src\/captions\.json not found/);
+    mkdirSync(path.join(dir, 'src'));
+    writeFileSync(path.join(dir, 'src/captions.json'), JSON.stringify(speak(SENTENCE.replace('Chicago', 'Miami')).map((w) => ({text: w.w, start: w.start, end: w.end}))));
+    r = cli(dir);
+    expect(r.status).toBe(1);
+    expect(r.stderr).toMatch(/text differs from src\/captions\.json.*first at word 4: expected "Miami", SRT has "Chicago"/);
+  });
+  it('offset keeps the cue start times equal to the word times plus the offset', () => {
+    const r = cli(makeRepo(), '--offset', '2.25');
+    expect(r.status, r.stdout + r.stderr).toBe(0);
+    expect(r.stdout).toMatch(/audio\.duration \+ offset/);
+  });
+});
