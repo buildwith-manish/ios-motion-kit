@@ -8,7 +8,7 @@
       "width": 1920,
       "height": 1080,
       "frames": 90,
-      "secPerFrame": 0.3042666666666667
+      "secPerFrame": 0.26863333333333334
     },
     {
       "comp": "Kit-Money-Demo",
@@ -17,7 +17,7 @@
       "width": 3840,
       "height": 2160,
       "frames": 90,
-      "secPerFrame": 1.4551333333333332
+      "secPerFrame": 1.2974
     },
     {
       "comp": "Kit-Money-Demo",
@@ -26,7 +26,7 @@
       "width": 1920,
       "height": 1080,
       "frames": 90,
-      "secPerFrame": 0.27955555555555556
+      "secPerFrame": 0.2614888888888889
     },
     {
       "comp": "Kit-Money-Demo",
@@ -35,7 +35,7 @@
       "width": 3840,
       "height": 2160,
       "frames": 90,
-      "secPerFrame": 1.3519
+      "secPerFrame": 1.3170444444444445
     },
     {
       "comp": "Kit-Money-Demo",
@@ -44,7 +44,7 @@
       "width": 1920,
       "height": 1080,
       "frames": 90,
-      "secPerFrame": 0.309
+      "secPerFrame": 0.2874222222222222
     },
     {
       "comp": "Kit-Money-Demo",
@@ -53,7 +53,7 @@
       "width": 3840,
       "height": 2160,
       "frames": 90,
-      "secPerFrame": 1.5128777777777778
+      "secPerFrame": 1.4809444444444444
     },
     {
       "comp": "Kit-Money-Demo-Vertical",
@@ -62,7 +62,7 @@
       "width": 1080,
       "height": 1920,
       "frames": 90,
-      "secPerFrame": 0.2532666666666667
+      "secPerFrame": 0.23609999999999998
     },
     {
       "comp": "Kit-Money-Demo-Vertical",
@@ -71,7 +71,7 @@
       "width": 2160,
       "height": 3840,
       "frames": 90,
-      "secPerFrame": 1.277511111111111
+      "secPerFrame": 1.1132333333333333
     },
     {
       "comp": "Kit-Money-Demo-Vertical",
@@ -80,7 +80,7 @@
       "width": 1080,
       "height": 1920,
       "frames": 90,
-      "secPerFrame": 0.2534666666666667
+      "secPerFrame": 0.2386
     },
     {
       "comp": "Kit-Money-Demo-Vertical",
@@ -89,7 +89,7 @@
       "width": 2160,
       "height": 3840,
       "frames": 90,
-      "secPerFrame": 1.1534777777777778
+      "secPerFrame": 1.1002888888888889
     },
     {
       "comp": "Kit-Money-Demo-Vertical",
@@ -98,7 +98,7 @@
       "width": 1080,
       "height": 1920,
       "frames": 90,
-      "secPerFrame": 0.2536333333333334
+      "secPerFrame": 0.25401111111111113
     },
     {
       "comp": "Kit-Money-Demo-Vertical",
@@ -107,7 +107,7 @@
       "width": 2160,
       "height": 3840,
       "frames": 90,
-      "secPerFrame": 1.2598333333333334
+      "secPerFrame": 1.2685
     }
   ],
   "failures": []
