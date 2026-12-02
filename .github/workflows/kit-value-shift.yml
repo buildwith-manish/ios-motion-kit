@@ -1,0 +1,67 @@
+# valueChange "worth after adjusting" scene: review stills (committed as small JPGs to docs/previews/kit-value-shift), seconds per frame
+# at 1080p and 4K (budget 1.5 s at 1080p), and the contrast / safe-area / layout QA on the demo compositions. Manual only.
+name: kit-value-shift
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: kit-value-shift
+  cancel-in-progress: false
+jobs:
+  stills:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+      - run: npm ci
+      - run: command -v ffmpeg || (sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg)
+      - name: Stills and seconds per frame (1080p and 4K)
+        id: report
+        continue-on-error: true
+        run: |
+          set -o pipefail
+          mkdir -p out/kit-value-shift
+          npx --yes tsx scripts/kit_value_shift_report.mts --out=out/kit-value-shift --budget=1.5 2>&1 | tee out/kit-value-shift/report.log
+      - name: Small JPG previews and timings into docs/previews (the 4K PNGs stay in the artifact)
+        if: always()
+        run: |
+          D=docs/previews/kit-value-shift
+          mkdir -p "$D"
+          for f in out/kit-value-shift/Kit-ValueShift-Demo*-done.png out/kit-value-shift/Kit-ValueShift-Demo*-enter.png out/kit-value-shift/Kit-ValueShift-Demo*-roll.png; do
+            [ -f "$f" ] || continue
+            case "$f" in *4k*) continue ;; esac
+            b=$(basename "$f" .png)
+            convert "$f" -resize '960x>' -strip -quality 82 "$D/$b.jpg"
+          done
+          cp out/kit-value-shift/perf.md out/kit-value-shift/perf.json "$D/" 2>/dev/null || true
+          ls -la "$D"
+      - name: Commit previews to main
+        if: always()
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add docs/previews/kit-value-shift
+          if git diff --cached --quiet; then echo "nothing to commit"; exit 0; fi
+          git commit -m "kit-value-shift: stills and timings from Actions [skip ci]"
+          git pull --rebase origin main
+          git push origin HEAD:main
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: kit-value-shift
+          path: out/kit-value-shift
+          retention-days: 14
+          if-no-files-found: warn
+      - name: Fail if the report step failed or 1080p is over budget
+        if: steps.report.outcome == 'failure'
+        run: exit 1
+  qa:
+    uses: ./.github/workflows/reusable-qa.yml
+    with: { comps: 'Kit-ValueShift-Demo,Kit-ValueShift-Demo-Vertical', entry: src/kit/scenes/entry.tsx, kit_dir: '.', layout_fail: false, artifact: kit-value-shift-qa }
+    secrets:
+      KIT_TOKEN: ${{ secrets.GITHUB_TOKEN }}
