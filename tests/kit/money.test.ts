@@ -1,6 +1,10 @@
+import React from 'react';
+import {renderToStaticMarkup} from 'react-dom/server';
 import {describe, expect, it} from 'vitest';
+import {BreakdownScene} from '../../src/kit/scenes/dataStoryTemplates';
+import {CANVAS, createTheme, safeRect, unit} from '../../src/kit/tokens';
 import {DATA_STORY_DEMO_SCENES} from '../../src/kit/scenes/DataStoryDemo';
-import {MAX_MONEY_PARTS, moneyFromBreakdown, moneyFromWaterfall, moneyModel, moneySceneOf, REST_ID, validateMoney} from '../../src/kit/scenes/money';
+import {MAX_MONEY_PARTS, MONEY_CAMERA_TO, MONEY_STYLES, moneyColors, moneyFromBreakdown, moneyFromWaterfall, moneyLayout, moneyModel, moneySceneOf, REST_ID, validateMoney} from '../../src/kit/scenes/money';
 import {layoutSceneSequence} from '../../src/kit/scenes/sequence';
 import type {BreakdownSceneData, MoneyBreakdownSceneData, SceneDefinition, WaterfallSceneData} from '../../src/kit/scenes/types';
 
@@ -73,5 +77,50 @@ describe('old data keeps working', () => {
     expect(moneySceneOf({...old('waterfall'), style: 'donut'} as SceneDefinition)?.style).toBe('donut');
     const broke = {...old('waterfall'), style: 'donut', steps: [{id: 'a', label: 'A', delta: -800}, {id: 'b', label: 'B', delta: -200}]} as SceneDefinition;
     expect(() => validateMoney(broke)).toThrow(/exceed/);
+  });
+});
+
+const parts = (n: number, label = 'Part') => Array.from({length: n}, (_, i) => ({id: `p${i}`, label: `${label} ${i + 1}`, amount: 100 + i}));
+const themes = [CANVAS.landscape30, CANVAS.vertical30].map((canvas) => createTheme({canvas}));
+const render = (theme: ReturnType<typeof createTheme>, scene: MoneyBreakdownSceneData, time = 6): string =>
+  renderToStaticMarkup(React.createElement(BreakdownScene, {frame: Math.round(time * theme.canvas.fps), start: 0, theme, scene}));
+
+describe('money layout', () => {
+  it('fits 2 to 8 parts in every style and orientation, one row per label', () => {
+    for (const theme of themes) for (const style of MONEY_STYLES) for (let n = 2; n <= 8; n++) {
+      const m = moneyModel({...base, style, parts: parts(n, 'A rather long label for a part'), gross: 9000});
+      const L = moneyLayout(theme, m);
+      const u = unit(theme);
+      const safe = safeRect(theme, 'title');
+      const listH = L.list.rows * L.list.rowH + (L.list.rows - 1) * L.list.rowGap;
+      const used = style === 'waterfall' ? listH : style === 'stacked' ? L.bar.height + L.bar.gap + listH : L.donut.stacked ? L.donut.size + L.gap + listH : Math.max(L.donut.size, listH);
+      expect(used).toBeLessThanOrEqual(L.innerH + 1e-6);
+      expect(L.list.rowH).toBeGreaterThanOrEqual(L.list.labelFont * 1.1);
+      expect(L.list.labelFont).toBeGreaterThanOrEqual(28 * u);
+      expect(L.list.valueFont).toBeGreaterThanOrEqual(28 * u);
+      expect(L.list.labelW).toBeGreaterThan(150 * u);
+      expect(L.width * MONEY_CAMERA_TO).toBeLessThanOrEqual(safe.width + 1e-6);
+      expect(L.height * MONEY_CAMERA_TO).toBeLessThanOrEqual(safe.height + 1e-6);
+      if (style === 'donut') expect(L.donut.size).toBeGreaterThanOrEqual(299 * u);
+    }
+  });
+  it('gives deductions and kept money different colours', () => {
+    const colors = moneyColors(themes[0], moneyModel({...base, gross: 9000, parts: parts(8)}).segments);
+    expect(new Set(colors).size).toBe(colors.length);
+  });
+});
+
+describe('money scene', () => {
+  it('draws every label and ends on what is left, in all three styles', () => {
+    for (const theme of themes) for (const style of MONEY_STYLES) {
+      const html = render(theme, {...base, style, highlight: 'rent'});
+      for (const label of ['Tax', 'Rent', 'Savings', 'What is left', 'of $4,000']) expect(html).toContain(label);
+      expect(html).toContain('data-kit-role="hero"');
+      expect(html).not.toContain('NaN');
+    }
+  });
+  it('renders old data with a style through the same scene', () => {
+    const scene = {...old('breakdown'), style: 'donut'} as unknown as MoneyBreakdownSceneData;
+    expect(render(themes[0], scene)).toContain('of 1,000');
   });
 });

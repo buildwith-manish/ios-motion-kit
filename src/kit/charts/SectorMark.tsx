@@ -16,6 +16,8 @@ export interface SectorDatum {
   label: string;
   value: number;
   tone?: Tone;
+  /** Exact fill (a theme-derived colour); wins over `tone`. */
+  color?: string;
 }
 
 export interface SectorMarkProps {
@@ -33,6 +35,10 @@ export interface SectorMarkProps {
   start?: number;
   response?: number;
   fps?: number;
+  /** Own sweep of each sector, 0..1 (e.g. staggered springs). Given, it replaces the shared sweep: each sector grows from its own start angle. */
+  progress?: readonly number[];
+  /** Opacity of each sector, 0..1. Default 1. */
+  opacities?: readonly number[];
   /** Content centred in the hole (e.g. a NumberText total). */
   center?: React.ReactNode;
   /** Focus steps; sectors are matched by `label` (or index). */
@@ -72,11 +78,12 @@ export const SectorMark: React.FC<SectorMarkProps> = (props) => {
       <svg width={size} height={size} viewBox={`0 0 ${size} ${size}`} style={{position: 'absolute', left: 0, top: 0}}>
         <circle cx={r} cy={r} r={r - thick / 2} fill="none" stroke={rgba(theme.colors.text.primary, 0.08)} strokeWidth={thick} />
         {angles.map((a) => {
-          const a0 = start0 + (a.start - start0) * p;
-          const a1 = start0 + (a.end - start0) * p;
+          const own = props.progress?.[a.index];
+          const a0 = own === undefined ? start0 + (a.start - start0) * p : a.start;
+          const a1 = own === undefined ? start0 + (a.end - start0) * p : a.start + (a.end - a.start) * Math.max(0, Math.min(1, own));
           if (a1 - a0 < 0.01) return null;
-          const mo = emphasisOpacity(theme, props.emphasis, emphasisTime(props.frame, fps), {id: props.data[a.index].label, index: a.index});
-          const color = seriesColor(theme, a.index, props.data[a.index].tone);
+          const mo = emphasisOpacity(theme, props.emphasis, emphasisTime(props.frame, fps), {id: props.data[a.index].label, index: a.index}) * (props.opacities?.[a.index] ?? 1);
+          const color = props.data[a.index].color ?? seriesColor(theme, a.index, props.data[a.index].tone);
           if (!props.skin && !props.patterns) return <path key={a.index} d={arcPath(r, r, r, r - thick, a0, a1)} fill={color} opacity={mo} />;
           const paint = bodyPaint(theme, color, props.skin, `kc-sector-${a.index}`, {pattern: props.patterns ? patternFor(a.index) : undefined});
           defs.push(...paint.defs.map((d, di) => <React.Fragment key={`d${a.index}-${di}`}>{d}</React.Fragment>));

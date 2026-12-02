@@ -1,6 +1,13 @@
 /** Pure helpers for the money breakdown ("where money goes"): mapping from old data, validation and the resolved model. */
+import {toneColor, type Tone} from '../dataviz/common';
 import {consistentFormat} from '../text/consistentFormat';
-import {FORMAT_PRESETS, type FormatSpec} from '../text/format';
+import {FORMAT_PRESETS, formatNumber, type FormatSpec} from '../text/format';
+import {fitText} from '../text/layout';
+import {measureText, metricsForTheme, type FontMetrics} from '../text/metrics';
+import {numberSize} from '../text/numberSize';
+import {safeRect, space, unit} from '../tokens';
+import type {Theme} from '../tokens';
+import {rgba} from '../tokens/color';
 import type {BreakdownSceneData, MoneyBreakdownSceneData, MoneyPart, MoneyStyle, SceneDefinition, WaterfallSceneData} from './types';
 
 export const MONEY_STYLES: readonly MoneyStyle[] = ['waterfall', 'donut', 'stacked'];
@@ -173,4 +180,196 @@ export const moneyModel = (s: MoneyBreakdownSceneData): MoneyModel => {
 export const validateMoney = (scene: SceneDefinition): void => {
   const money = moneySceneOf(scene);
   if (money) validateMoneyData(money);
+};
+
+/* ---------- layout (pure, canvas px) ---------- */
+
+/** Scale the slow camera push ends at. The layout is that much smaller than the title-safe area, so nothing leaves it. */
+export const MONEY_CAMERA_TO = 1.025;
+
+export interface MoneyListLayout {
+  /** Rows in the list: waterfall = total + slices + what is left; donut and stacked = slices. */
+  rows: number;
+  width: number;
+  rowH: number;
+  rowGap: number;
+  colGap: number;
+  labelW: number;
+  valueW: number;
+  labelFont: number;
+  labelLines: number;
+  valueFont: number;
+}
+
+export interface MoneyLayout {
+  portrait: boolean;
+  /** The block everything sits in, centred in the title-safe area. */
+  width: number;
+  height: number;
+  left: number;
+  top: number;
+  gap: number;
+  pad: number;
+  titleH: number;
+  cardW: number;
+  cardH: number;
+  innerW: number;
+  innerH: number;
+  heroW: number;
+  heroH: number;
+  heroCaptionFont: number;
+  heroFont: number;
+  heroSubFont: number;
+  list: MoneyListLayout;
+  /** donut: ring diameter and thickness (design px for SectorMark) and the centre figure. */
+  donut: {size: number; thickness: number; font: number; captionFont: number; stacked: boolean};
+  /** stacked: bar height and the space under it. */
+  bar: {height: number; gap: number};
+}
+
+/** Widest of a set of strings at 1 px. */
+const widest = (texts: readonly string[], metrics: FontMetrics): string =>
+  texts.reduce((best, t) => (measureText(t, 1, metrics) > measureText(best, 1, metrics) ? t : best), texts[0] ?? '');
+
+/** The figures a list prints, in order. */
+export const moneyListEntries = (m: MoneyModel): {id: string; label: string; value: number}[] => {
+  const slices = m.segments.map((x) => ({id: x.id, label: x.label, value: x.kind === 'deduction' && x.amount > 0 ? -x.amount : x.amount}));
+  if (m.style !== 'waterfall') return slices;
+  return [
+    {id: TOTAL_ID, label: m.totalLabel, value: m.total},
+    ...slices.filter((x) => x.id !== REST_ID),
+    {id: LEFT_ID, label: m.leftLabel, value: m.left},
+  ];
+};
+
+export const TOTAL_ID = '$total';
+export const LEFT_ID = '$left';
+
+/**
+ * Fits 2 to 8 parts at 16:9 and 9:16. Every label has its own row (or the hero card, or the donut hole), so labels
+ * cannot collide; a label that is still too long at 28 px is cut with an ellipsis.
+ */
+export const moneyLayout = (theme: Theme, m: MoneyModel): MoneyLayout => {
+  const u = unit(theme);
+  const safe = safeRect(theme, 'title');
+  const portrait = theme.canvas.height > theme.canvas.width;
+  const width = safe.width / MONEY_CAMERA_TO;
+  const height = safe.height / MONEY_CAMERA_TO;
+  const gap = space(theme, 6);
+  const pad = space(theme, portrait ? 6 : 8);
+  const minFont = 28 * u;
+  const bold = metricsForTheme(theme, theme.weights.bold, 'body');
+  const titleH = (portrait ? 168 : 120) * u;
+  const bodyH = height - titleH - gap;
+  const heroW = portrait ? width : 460 * u;
+  const heroH = portrait ? 260 * u : bodyH;
+  const cardW = portrait ? width : width - heroW - gap;
+  const cardH = portrait ? bodyH - heroH - gap : bodyH;
+  const innerW = cardW - 2 * pad;
+  const innerH = cardH - 2 * pad;
+
+  const entries = moneyListEntries(m);
+  const n = entries.length;
+  const values = entries.map((e) => formatNumber(e.value, m.spec));
+
+  // Donut: ring beside the list (landscape) or above it (portrait).
+  const stackedDonut = portrait;
+  const barH = 128 * u;
+  const barGap = space(theme, 8);
+  /** Portrait: list rows get 64 px while the ring can stay at least 300 px. */
+  const donutSize = stackedDonut ? Math.max(300 * u, Math.min(innerW * 0.62, innerH - gap - n * 64 * u)) : Math.min(innerH, innerW * 0.46);
+  const listW = m.style === 'donut' && !stackedDonut ? innerW - donutSize - space(theme, 8) : innerW;
+  const listH = m.style === 'donut' ? (stackedDonut ? innerH - donutSize - gap : innerH) : m.style === 'stacked' ? innerH - barH - barGap : innerH;
+  const rowGap = space(theme, 1);
+  const rowH = Math.min(92 * u, (listH - rowGap * (n - 1)) / n);
+  const colGap = space(theme, 4);
+  const base = Math.max(minFont, Math.min(40 * u, rowH * 0.58));
+  const valueMax = listW * 0.3;
+  const valueFont = numberSize(widest(values, bold), valueMax, {min: minFont, max: base, metrics: bold});
+  // The odometer gives every digit the same width, so size the column from the digit count rather than the glyphs.
+  const valueW = Math.min(listW * 0.34, Math.max(...values.map((v) => measureText(v.replace(/\d/g, '0'), valueFont, bold))) * 1.1 + space(theme, 2));
+  const swatch = m.style === 'waterfall' ? 0 : base * 0.55 + colGap;
+  const labelW = m.style === 'waterfall' ? Math.min(listW * 0.3, 340 * u) : listW - valueW - colGap - swatch;
+  const labelLines = rowH >= base * 2.4 ? 2 : 1;
+  const labelFont = fitText(widest(entries.map((e) => e.label), bold), {maxWidth: labelW, maxFontSize: base, minFontSize: minFont, maxLines: labelLines, maxHeight: Math.max(rowH, minFont * 1.1), lineHeight: 1.1, metrics: bold}).fontSize;
+  const list: MoneyListLayout = {rows: n, width: listW, rowH, rowGap, colGap, labelW, valueW, labelFont, labelLines, valueFont};
+
+  const thickness = Math.max(30, Math.min(72, (donutSize / u) * 0.13));
+  const hole = donutSize - 2 * thickness * u;
+  const centreText = formatNumber(m.total, m.spec);
+  const donut = {
+    size: donutSize,
+    thickness,
+    font: numberSize(centreText.replace(/\d/g, '0'), hole * 0.84, {min: minFont, max: 88 * u, metrics: bold}),
+    captionFont: minFont,
+    stacked: stackedDonut,
+  };
+
+  const heroInner = heroW - 2 * pad;
+  const heroCaptionFont = fitText(m.leftLabel, {maxWidth: heroInner, maxFontSize: 44 * u, minFontSize: 32 * u, maxLines: portrait ? 1 : 2, metrics: bold, lineHeight: 1.15}).fontSize;
+  const heroDigits = [formatNumber(m.total, m.spec), formatNumber(m.left, m.spec)].map((t) => t.replace(/\d/g, '0'));
+  const heroFont = numberSize(widest(heroDigits, bold), heroInner * 0.94, {min: 48 * u, max: (portrait ? 108 : 132) * u, metrics: bold});
+
+  return {
+    portrait, width, height,
+    left: safe.left + (safe.width - width) / 2,
+    top: safe.top + (safe.height - height) / 2,
+    gap, pad, titleH, cardW, cardH, innerW, innerH, heroW, heroH, heroCaptionFont, heroFont, heroSubFont: 32 * u, list, donut,
+    bar: {height: barH, gap: barGap},
+  };
+};
+
+/* ---------- colours ---------- */
+
+const DEDUCTION_TONES: readonly Tone[] = ['accent', 'warning', 'negative', 'primary', 'secondary'];
+
+/**
+ * One theme-derived colour per slice. Deductions take five theme tones in order (a sixth and later one repeats a tone at
+ * lower strength); money that stays (kept parts and the rest) is the positive tone, the rest the faintest.
+ */
+export const moneyColors = (theme: Theme, segments: readonly MoneySegment[]): string[] => {
+  let out = 0;
+  let kept = 0;
+  return segments.map((x) => {
+    if (x.kind === 'rest') return rgba(toneColor(theme, 'positive'), 0.5);
+    if (x.kind === 'keep') return rgba(toneColor(theme, 'positive'), Math.max(0.65, 1 - 0.18 * kept++));
+    const i = out++;
+    return rgba(toneColor(theme, DEDUCTION_TONES[i % DEDUCTION_TONES.length]), i < DEDUCTION_TONES.length ? 0.92 : 0.5);
+  });
+};
+
+/* ---------- motion ---------- */
+
+/** Absolute second each part enters. */
+export interface MoneyTimeline {
+  items: number[];
+  hero: number;
+  rollFor: number;
+  /** Second the hero number has finished rolling. */
+  end: number;
+}
+
+export interface MoneyMotion {
+  timeline: MoneyTimeline;
+  title: number;
+  card: number;
+  /** One entrance per list entry (and per slice: slices come first in donut and stacked). */
+  items: number[];
+  highlight: number;
+  hero: number;
+  pulse: number;
+  camera: number;
+  idle: {items: number[]; hero: number};
+}
+
+export const moneyTimeline = (count: number, start = 0): MoneyTimeline => {
+  const items = Array.from({length: count}, (_, i) => start + i * 0);
+  return {items, hero: start, rollFor: 0.9, end: start + 0.9};
+};
+
+/** Everything settled; the springs, camera push and idle loop come next. */
+export const moneyMotion = (_time: number, start: number, _duration: number, m: MoneyModel): MoneyMotion => {
+  const timeline = moneyTimeline(moneyListEntries(m).length, start);
+  const items = timeline.items.map(() => 1);
+  return {timeline, title: 1, card: 1, items, highlight: 1, hero: 1, pulse: 0, camera: 1, idle: {items: items.map(() => 0), hero: 0}};
 };

@@ -69,3 +69,75 @@ export const StartEndWaterfall: React.FC<StartEndWaterfallProps> = ({frame, star
     </div>
   );
 };
+
+/** One row of a horizontal waterfall: a bar from `from` to `to` on a 0..`max` track, with its label and figure in fixed columns. */
+export interface WaterfallRow {
+  id: string;
+  label: string;
+  from: number;
+  to: number;
+  /** The figure printed on the row (signed). */
+  value: number;
+  /** Theme-derived bar colour. */
+  color: string;
+  /** 0..1 entrance: the row drops in and its bar grows from `from` to `to`. Overshoot is clamped for the bar. */
+  progress: number;
+  /** Opacity of the bar and of the text (kept apart so dimmed text stays readable). */
+  barOpacity?: number;
+  textOpacity?: number;
+  /** Extra offset of the bar in px (idle motion). */
+  shift?: number;
+  /** Second the row's figure starts rolling. */
+  rollAt: number;
+}
+
+export interface WaterfallRowsProps {
+  frame: number;
+  theme: Theme;
+  rows: readonly WaterfallRow[];
+  max: number;
+  format: FormatPresetName | FormatSpec;
+  width: number;
+  rowHeight: number;
+  rowGap: number;
+  columnGap: number;
+  labelWidth: number;
+  valueWidth: number;
+  labelFont: number;
+  labelLines?: number;
+  valueFont: number;
+}
+
+/** The waterfall turned on its side: one row per step, so labels never share a slot with another label. */
+export const WaterfallRows: React.FC<WaterfallRowsProps> = ({frame, theme, rows, max, format, width, rowHeight, rowGap, columnGap, labelWidth, valueWidth, labelFont, labelLines = 1, valueFont}) => {
+  const u = unit(theme);
+  const track = Math.max(1, width - labelWidth - valueWidth - 2 * columnGap);
+  /** flowY measures from the high end; here the track starts at 0 on the left. */
+  const x = (v: number): number => (1 - flowY({min: 0, max}, v)) * track;
+  const barH = rowHeight * 0.62;
+  return (
+    <div style={{width, display: 'flex', flexDirection: 'column', gap: rowGap}}>
+      {rows.map((r) => {
+        const shown = Math.max(0, Math.min(1, r.progress));
+        const tip = r.from + (r.to - r.from) * shown;
+        const left = Math.min(x(r.from), x(tip));
+        const w = Math.max(4 * u, Math.abs(x(tip) - x(r.from)));
+        return (
+          <div key={r.id} style={{display: 'flex', alignItems: 'center', gap: columnGap, height: rowHeight, opacity: shown, transform: `translateY(${(r.progress - 1) * 36 * u}px)`}}>
+            <div style={{...textStyle(theme, 'body', {weight: 'bold'}), width: labelWidth, flex: 'none', fontSize: labelFont, lineHeight: 1.1, opacity: r.textOpacity, overflow: 'hidden', display: '-webkit-box', WebkitLineClamp: labelLines, WebkitBoxOrient: 'vertical', overflowWrap: 'anywhere'}}>{r.label}</div>
+            <div style={{position: 'relative', width: track, flex: 'none', height: barH}}>
+              <div style={{position: 'absolute', left: Math.min(left, track - w), width: w, top: 0, height: barH, opacity: r.barOpacity, transform: `translateY(${r.shift ?? 0}px)`}}>
+                <Glass tier="chip" theme={theme} radius={Math.min(radius(theme, 'sm'), w / 2)} style={{width: '100%', height: '100%'}}>
+                  <div style={{position: 'absolute', inset: 0, background: r.color}} />
+                </Glass>
+              </div>
+            </div>
+            <div style={{width: valueWidth, flex: 'none', display: 'flex', justifyContent: 'flex-end', opacity: r.textOpacity, whiteSpace: 'nowrap'}}>
+              <NumberText frame={frame} start={r.rollAt} duration={0.6} theme={theme} to={r.value} format={format} fontSize={valueFont} />
+            </div>
+          </div>
+        );
+      })}
+    </div>
+  );
+};

@@ -13,7 +13,7 @@ export {focusMatches, emphasisFloor, emphasisTime, emphasisStepProgress, emphasi
 export {DirectLabel, directLabelLayout, type DirectLabelProps, type DirectLabelItem, type LabelBox, type PlacedLabel, type LabelSide} from './DirectLabel';
 export {CompareMarker, compareText, bracketGeometry, type CompareMarkerProps, type CompareEnd, type CompareMode, type BracketGeometry} from './CompareMarker';
 export {flowLayout, flowY, type WaterfallStepInput, type WaterfallPoint, type FlowBar, type FlowLayout} from './waterfallLayout';
-export {StartEndWaterfall, type StartEndWaterfallProps} from './Waterfall';
+export {StartEndWaterfall, WaterfallRows, type StartEndWaterfallProps, type WaterfallRow, type WaterfallRowsProps} from './Waterfall';
 export {stackedShares, type StackedPart, type StackedShare} from './stackedParts';
 export {StackedBar, type StackedBarProps} from './StackedBar';
 export {rankPoints, rankLineUpTo, type RankItem, type XY} from './rankPath';

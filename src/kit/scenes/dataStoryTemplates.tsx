@@ -21,7 +21,8 @@ import type {Theme} from '../tokens';
 import {choreoStyle, SceneLayout, SectionTitleContent, type SceneTemplateProps} from './templates';
 import {adjustmentIdle, fillWorth, hasValueShiftExtras, idleShift, shiftTone, shiftValues, valueShiftSubtitle, valueShiftTimeline, VALUE_SHIFT_IDLE} from './valueShift';
 import {VersusRowsScene} from './versusRows';
-import {moneyModel, moneySceneOf} from './money';
+import {moneySceneOf} from './money';
+import {MoneyScene} from './moneyScene';
 import type {BreakdownSceneData, LongRankingSceneData, MethodSceneData, MoneyBreakdownSceneData, RankChangeSceneData, RecapSceneData, StepChartSceneData, ValueChangeSceneData, VersusSceneData, VersusSide, WaterfallSceneData} from './types';
 
 type SceneProps<T> = SceneTemplateProps & {scene: T};
@@ -48,11 +49,15 @@ const StoryFrame: React.FC<SceneTemplateProps & {title: string; subtitle?: strin
   );
 };
 
-export const WaterfallScene: React.FC<SceneProps<WaterfallSceneData>> = ({frame, start, theme, scene}) => (
+export const WaterfallScene: React.FC<SceneProps<WaterfallSceneData>> = ({frame, start, theme, scene}) => {
+  const money = moneySceneOf(scene);
+  if (money) return <MoneyScene frame={frame} start={start} theme={theme} scene={money} />;
+  return (
   <StoryFrame frame={frame} start={start} theme={theme} title={scene.title} choreo={scene.choreo}>
     <StartEndWaterfall frame={frame} start={start + 0.45} theme={theme} startValue={scene.startValue} steps={scene.steps} end={scene.end} format={scene.format} highlight={scene.highlight} width={innerWidth(theme)} height={Math.min(560 * unit(theme), safeRect(theme, 'title').height * 0.55)} />
   </StoryFrame>
-);
+  );
+};
 
 export const LongRankingScene: React.FC<SceneProps<LongRankingSceneData>> = ({frame, start, theme, scene}) => (
   <StoryFrame frame={frame} start={start} theme={theme} title={scene.title} choreo={scene.choreo}>
@@ -62,11 +67,11 @@ export const LongRankingScene: React.FC<SceneProps<LongRankingSceneData>> = ({fr
 
 export const BreakdownScene: React.FC<SceneProps<BreakdownSceneData | MoneyBreakdownSceneData>> = ({frame, start, theme, scene}) => {
   const money = moneySceneOf(scene);
+  if (money) return <MoneyScene frame={frame} start={start} theme={theme} scene={money} />;
   const old = scene as BreakdownSceneData;
-  const parts = money ? moneyModel(money).segments.map((x) => ({id: x.id, label: x.label, value: x.amount})) : old.parts;
   return (
-    <StoryFrame frame={frame} start={start} theme={theme} title={scene.title} choreo={old.choreo}>
-      <StackedBar frame={frame} start={start + 0.45} theme={theme} parts={parts} labelMode={money ? 'value' : old.labelMode} format={scene.format} highlight={scene.highlight} width={innerWidth(theme)} />
+    <StoryFrame frame={frame} start={start} theme={theme} title={old.title} choreo={old.choreo}>
+      <StackedBar frame={frame} start={start + 0.45} theme={theme} parts={old.parts} labelMode={old.labelMode} format={old.format} highlight={old.highlight} width={innerWidth(theme)} />
     </StoryFrame>
   );
 };
