@@ -4,7 +4,8 @@ import {describe, expect, it} from 'vitest';
 import {CANVAS, createTheme, safeRect, unit} from '../../src/kit/tokens';
 import type {Canvas} from '../../src/kit/tokens/types';
 import {rankDemoScenes} from '../../src/kit/scenes/RankDemo';
-import {RankRevealScene} from '../../src/kit/scenes/rankRevealScene';
+import {RankRevealScene, RANK_DIM_TO} from '../../src/kit/scenes/rankRevealScene';
+import {emphasisFloor} from '../../src/kit/charts/emphasis';
 import {rankRevealLayout} from '../../src/kit/scenes/rankRevealLayout';
 import {layoutSceneSequence} from '../../src/kit/scenes/sequence';
 import {isRankReveal, MAX_RANK_ITEMS, RANK_HOLD, RANK_PUSH_TO, rankHeroMotion, rankRevealMotion, rankRowIdle, rankTimeline, resolveRankReveal, validateRankReveal} from '../../src/kit/scenes/rankReveal';
@@ -269,5 +270,54 @@ describe('rank demo', () => {
       expect(resolveRankReveal(scenes[0] as RankingSceneData).count).toBe(n);
       expect(resolveRankReveal(scenes[0] as RankingSceneData).ranked[0].rank).toBe(1);
     }
+  });
+});
+
+describe('rank countdown polish: one tint, readable chip, hierarchy', () => {
+  const sc = {...base, items: items(5), rail: true} as RankingSceneData;
+  const tl5 = rankTimeline(5);
+  const out = (canvas: Canvas, t: number) => {
+    const theme = createTheme({canvas});
+    return {theme, markup: renderToStaticMarkup(React.createElement(RankRevealScene, {frame: Math.round(t * canvas.fps), start: 0, theme, scene: sc}))};
+  };
+  const styleOf = (markup: string, text: string): string[] => [...markup.matchAll(new RegExp(`<div style="([^"]*)">${text}</div>`, 'g'))].map((m) => m[1]);
+  for (const canvas of [CANVAS.landscape30, CANVAS.vertical30]) {
+    it(`${canvas.width}x${canvas.height}: the number on the filled #1 chip is onAccent, not the default white`, () => {
+      const {theme, markup} = out(canvas, tl5.end + 1);
+      const chips = styleOf(markup, '1').filter((st) => st.includes(`background:${theme.colors.accent}`));
+      expect(chips.length).toBeGreaterThan(0);
+      for (const st of chips) {
+        expect(st).toContain(`color:${theme.colors.onAccent}`);
+        expect(st).not.toContain(`color:${theme.colors.text.primary}`);
+      }
+    });
+    it(`${canvas.width}x${canvas.height}: ranks 2 to 5 get neutral glass discs (list and rail) and no accent`, () => {
+      const {theme, markup} = out(canvas, tl5.end + 1);
+      for (const r of ['2', '3', '4', '5']) {
+        const chips = styleOf(markup, r).filter((st) => st.includes('border-radius:50%'));
+        // two circles per rank: the list chip and the rail circle
+        expect(chips.length, `rank ${r}`).toBe(2);
+        for (const st of chips) {
+          expect(st).toContain(`background:${theme.glass.chip.fillFrom}`);
+          expect(st).toContain(theme.glass.chip.rimFrom);
+          expect(st).not.toContain(theme.colors.accent);
+          expect(st).toContain(`color:${theme.colors.text.primary}`);
+        }
+      }
+    });
+    it(`${canvas.width}x${canvas.height}: the hero rank number is primary text, not accent`, () => {
+      const {theme, markup} = out(canvas, tl5.reveals[4] + 0.5);
+      const big = styleOf(markup, '#1');
+      expect(big.length).toBeGreaterThan(0);
+      for (const st of big) {
+        expect(st).toContain(`color:${theme.colors.text.primary}`);
+        expect(st).not.toContain(theme.colors.accent);
+      }
+    });
+  }
+  it('the dim target stays at or above the emphasis floor', () => {
+    const theme = createTheme({canvas: CANVAS.landscape30});
+    expect(emphasisFloor(theme, RANK_DIM_TO)).toBeGreaterThanOrEqual(0.55);
+    expect(RANK_DIM_TO).toBeGreaterThanOrEqual(0.55);
   });
 });
