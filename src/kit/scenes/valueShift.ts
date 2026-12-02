@@ -1,4 +1,5 @@
 /** Pure helpers for the valueChange scene ("what an amount is worth after adjusting"): validation, copy and tone. No time input. */
+import {idleDrift} from '../motion/ios';
 import {formatNumber, type FormatPresetName, type FormatSpec} from '../text/format';
 import type {SceneDefinition, ValueChangeAdjustment, ValueChangeSceneData} from './types';
 
@@ -33,6 +34,10 @@ export const validateValueChange = (scene: SceneDefinition): void => {
       if (!text(a?.label)) bad(s, `adjustments[${i}].label is required`);
       if (!finite(a?.amount)) bad(s, `adjustments[${i}].amount must be a finite number (got ${String(a?.amount)})`);
     });
+  }
+  if (hasValueShiftExtras(s) && finite(s.duration)) {
+    const needed = valueShiftTimeline(s).end + VALUE_SHIFT_HOLD;
+    if (s.duration < needed - 1e-9) bad(s, `duration ${s.duration} s is too short for its parts; needs at least ${needed.toFixed(2)} s`);
   }
 };
 
@@ -92,3 +97,19 @@ export const valueShiftTimeline = (s: Pick<ValueChangeSceneData, 'worth' | 'adju
   const adjustments = (s.adjustments ?? []).map((_, i) => first + i * 0.14);
   return {pin: start + 0.3, rollAt, rollFor, landed, chip, worth, adjustments, end: Math.max(chip, s.worth ? worth : 0, ...adjustments)};
 };
+
+/** Seconds the finished scene should hold after the last part lands (enforced for scenes that use the optional fields). */
+export const VALUE_SHIFT_HOLD = 0.8;
+
+/**
+ * Idle loop value in [-1, 1] for one element: a slow sine with its own period and phase `offset` (seconds), faded in after
+ * `landed` so nothing jumps. Give each element a different period and offset so they never move in sync.
+ */
+export const idleShift = (time: number, landed: number, period: number, offset: number): number => {
+  const ramp = Math.max(0, Math.min(1, (time - landed - 0.4) / 0.8));
+  return ramp === 0 ? 0 : ramp * idleDrift(time + offset, period);
+};
+
+/** Idle parameters per element: [period seconds, offset seconds]. Adjustment rows use `adjustmentIdle(i)`. */
+export const VALUE_SHIFT_IDLE = {pin: [3.6, 0.7], number: [5.2, 1.1], chip: [4.4, 1.9], worth: [6, 2.6]} as const;
+export const adjustmentIdle = (i: number): readonly [number, number] => [3.8 + 0.5 * i, 0.5 + 0.9 * i];

@@ -1,6 +1,6 @@
 import {describe, expect, it} from 'vitest';
 import {layoutSceneSequence} from '../../src/kit/scenes/sequence';
-import {fillWorth, hasValueShiftExtras, shiftTone, shiftValues, valueShiftSubtitle, valueShiftTimeline, validateValueChange} from '../../src/kit/scenes/valueShift';
+import {adjustmentIdle, fillWorth, idleShift, VALUE_SHIFT_IDLE, hasValueShiftExtras, shiftTone, shiftValues, valueShiftSubtitle, valueShiftTimeline, validateValueChange} from '../../src/kit/scenes/valueShift';
 import type {SceneDefinition, ValueChangeSceneData} from '../../src/kit/scenes/types';
 
 const base: ValueChangeSceneData = {id: 'v', type: 'valueChange', duration: 6, title: 'T', label: 'L', from: 50000, to: 43800};
@@ -74,5 +74,26 @@ describe('valueChange timeline and values', () => {
   it('shares one unit across from, to, delta (only if used) and adjustments', () => {
     expect(shiftValues(base)).toEqual([50000, 43800]);
     expect(shiftValues({...base, worth: '{delta}', adjustments: [{label: 'a', amount: -900}]})).toEqual([50000, 43800, 6200, 900]);
+  });
+});
+
+describe('valueChange idle loop and duration', () => {
+  it('is zero before the landing, ramps in, and stays within [-1, 1]', () => {
+    expect(idleShift(1, 2.2, 3.6, 0.7)).toBe(0);
+    expect(idleShift(2.5, 2.2, 3.6, 0.7)).toBe(0);
+    for (let t = 2; t < 20; t += 0.1) expect(Math.abs(idleShift(t, 2.2, 3.6, 0.7))).toBeLessThanOrEqual(1);
+  });
+  it('gives every element its own phase so they never move in sync', () => {
+    const t = 5;
+    const values = [VALUE_SHIFT_IDLE.pin, VALUE_SHIFT_IDLE.number, VALUE_SHIFT_IDLE.chip, VALUE_SHIFT_IDLE.worth, adjustmentIdle(0), adjustmentIdle(1), adjustmentIdle(2)]
+      .map(([period, offset]) => idleShift(t, 2.2, period, offset).toFixed(4));
+    expect(new Set(values).size).toBe(values.length);
+  });
+  it('is a pure function of time', () => {
+    expect(idleShift(7.3, 2.2, 4.4, 1.9)).toBe(idleShift(7.3, 2.2, 4.4, 1.9));
+  });
+  it('rejects a scene too short for its optional parts, but not an old-style one', () => {
+    expect(() => check({place: 'X', worth: 'w', adjustments: [{label: 'a', amount: 1}], duration: 3})).toThrow(/too short for its parts; needs at least/);
+    expect(() => check({duration: 3})).not.toThrow();
   });
 });

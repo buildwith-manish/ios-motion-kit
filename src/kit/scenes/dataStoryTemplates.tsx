@@ -19,7 +19,7 @@ import {rgba} from '../tokens/color';
 import {ListGroup, Pill} from '../ui';
 import type {Theme} from '../tokens';
 import {choreoStyle, SceneLayout, SectionTitleContent, type SceneTemplateProps} from './templates';
-import {fillWorth, hasValueShiftExtras, shiftTone, shiftValues, valueShiftSubtitle, valueShiftTimeline} from './valueShift';
+import {adjustmentIdle, fillWorth, hasValueShiftExtras, idleShift, shiftTone, shiftValues, valueShiftSubtitle, valueShiftTimeline, VALUE_SHIFT_IDLE} from './valueShift';
 import type {BreakdownSceneData, LongRankingSceneData, MethodSceneData, RankChangeSceneData, RecapSceneData, StepChartSceneData, ValueChangeSceneData, VersusSceneData, VersusSide, WaterfallSceneData} from './types';
 
 type SceneProps<T> = SceneTemplateProps & {scene: T};
@@ -69,12 +69,17 @@ export const ValueChangeScene: React.FC<SceneProps<ValueChangeSceneData>> = ({fr
   const time = frame / theme.canvas.fps;
   const portrait = theme.canvas.height > theme.canvas.width;
   const tl = valueShiftTimeline(scene, start);
+  const rich = hasValueShiftExtras(scene);
+  const springIn = (at: number): number => Math.max(0, Math.min(1, iosSpring(time - at, SPRING.SNAPPY)));
   const spec = consistentFormat(shiftValues(scene), scene.format ?? 'int');
+  /** Idle loop: only on scenes that use the optional fields, each element on its own period and phase. */
+  const idle = (cfg: readonly [number, number]): number => (rich ? idleShift(time, tl.landed, cfg[0], cfg[1]) : 0);
+  const labelP = rich ? springIn(start + 0.5) : 1;
+  const numberP = rich ? springIn(start + 0.6) : 1;
   const pulse = emphasize(tl.landed).progress(time);
   const chip = enterStack(1, {start: tl.landed + 0.15})[0];
   const drop = Math.max(0, Math.min(1, chip.progress(time)));
   const mode = scene.from === 0 ? 'absolute' : scene.deltaMode ?? 'percent';
-  const springIn = (at: number): number => Math.max(0, Math.min(1, iosSpring(time - at, SPRING.SNAPPY)));
   const adjustments = scene.adjustments ?? [];
   const subtitle = valueShiftSubtitle(scene);
   const showPin = !!scene.place && scene.pin !== false;
@@ -82,7 +87,7 @@ export const ValueChangeScene: React.FC<SceneProps<ValueChangeSceneData>> = ({fr
   const worth = scene.worth ? fillWorth(scene.worth, scene.from, scene.to, spec) : undefined;
   const worthP = springIn(tl.worth);
   const pinChip = showPin ? (
-    <div style={{display: 'inline-flex', marginTop: space(theme, 4), opacity: pin, transform: `translateY(${(1 - pin) * 18 * u}px)`}}>
+    <div style={{display: 'inline-flex', marginTop: space(theme, 4), opacity: pin, transform: `translateY(${(1 - pin) * 18 * u + idle(VALUE_SHIFT_IDLE.pin) * 2.5 * u}px)`}}>
       <Glass tier="chip" theme={theme} style={{display: 'inline-flex', alignItems: 'center', gap: space(theme, 2), padding: `${space(theme, 2)}px ${space(theme, 4)}px`, borderRadius: radius(theme, 'pill')}}>
         <Icon name="map-pin" size={30 * u} tone="accent" theme={theme} />
         <span style={textStyle(theme, 'body', {weight: 'bold'})}>{scene.place}</span>
@@ -96,7 +101,7 @@ export const ValueChangeScene: React.FC<SceneProps<ValueChangeSceneData>> = ({fr
         const color = toneColor(theme, shiftTone(a.amount, scene.invert));
         const sign = a.amount === 0 ? '' : a.amount > 0 ? '+' : MINUS;
         return (
-          <div key={`${i}-${a.label}`} style={{display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: space(theme, 4), padding: `${space(theme, 3)}px ${space(theme, 4)}px`, borderRadius: radius(theme, 'xl'), background: rgba(theme.colors.text.primary, 0.06), opacity: p, transform: `translateY(${(1 - p) * 24 * u}px)`}}>
+          <div key={`${i}-${a.label}`} style={{display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: space(theme, 4), padding: `${space(theme, 3)}px ${space(theme, 4)}px`, borderRadius: radius(theme, 'xl'), background: rgba(theme.colors.text.primary, 0.06), opacity: p, transform: `translateY(${(1 - p) * 24 * u + idle(adjustmentIdle(i)) * 3 * u}px)`}}>
             <span style={textStyle(theme, 'body', {color: 'secondary', weight: 'bold'})}>{a.label}</span>
             <span style={{...textStyle(theme, 'body', {color, weight: 'bold', tabular: true}), padding: `${space(theme, 1)}px ${space(theme, 4)}px`, borderRadius: radius(theme, 'pill'), background: rgba(color, 0.18), whiteSpace: 'nowrap'}}>{sign}{formatNumber(Math.abs(a.amount), spec)}</span>
           </div>
@@ -105,17 +110,17 @@ export const ValueChangeScene: React.FC<SceneProps<ValueChangeSceneData>> = ({fr
     </div>
   ) : undefined;
   return (
-    <StoryFrame frame={frame} start={start} theme={theme} title={scene.title} subtitle={subtitle} titleExtra={pinChip} choreo={scene.choreo}>
+    <StoryFrame frame={frame} start={start} theme={theme} title={scene.title} subtitle={subtitle} titleExtra={pinChip} choreo={scene.choreo ?? rich}>
       <div style={{display: 'flex', flexDirection: portrait || !rows ? 'column' : 'row', alignItems: 'center', justifyContent: 'center', gap: space(theme, 10), padding: `${space(theme, 6)}px 0`}}>
         <div style={{display: 'flex', flexDirection: 'column', alignItems: 'center', gap: space(theme, 6), minWidth: 0}}>
-          <div style={textStyle(theme, 'body', {color: 'secondary', weight: 'bold'})}><span style={{fontSize: Math.max(36, 36 * u)}}>{scene.label}</span></div>
-          <div style={{transform: `scale(${1 + 0.06 * pulse})`}}>
+          <div style={{...textStyle(theme, 'body', {color: 'secondary', weight: 'bold'}), opacity: labelP, transform: `translateY(${(1 - labelP) * 18 * u}px)`}}><span style={{fontSize: Math.max(36, 36 * u)}}>{scene.label}</span></div>
+          <div style={{opacity: numberP, transform: `scale(${(0.94 + 0.06 * numberP) * (1 + 0.06 * pulse + 0.006 * idle(VALUE_SHIFT_IDLE.number))})`}}>
             <NumberText frame={frame} start={tl.rollAt} duration={tl.rollFor} theme={theme} from={scene.from} to={scene.to} format={spec} fontSize={150 * u} />
           </div>
-          <div style={{opacity: drop, transform: `translateY(${(drop - 1) * 32 * u}px)`}}>
+          <div style={{opacity: drop, transform: `translateY(${(drop - 1) * 32 * u + idle(VALUE_SHIFT_IDLE.chip) * 3 * u}px)`}}>
             <Delta frame={frame} start={chip.start} theme={theme} scale={1.25} showSign data={{from: scene.from, to: scene.to, mode, invert: scene.invert, ...(mode === 'absolute' ? {format: consistentFormat([scene.to - scene.from], scene.format ?? 'int')} : {})}} />
           </div>
-          {worth && <div style={{...textStyle(theme, 'body', {color: 'secondary'}), textAlign: 'center', maxWidth: 900 * u, lineHeight: 1.4, opacity: worthP, transform: `translateY(${(1 - worthP) * 18 * u}px)`}}>{worth}</div>}
+          {worth && <div style={{...textStyle(theme, 'body', {color: 'secondary'}), textAlign: 'center', maxWidth: 900 * u, lineHeight: 1.4, opacity: worthP, transform: `translateY(${(1 - worthP) * 18 * u + idle(VALUE_SHIFT_IDLE.worth) * 2 * u}px)`}}>{worth}</div>}
         </div>
         {rows}
       </div>
