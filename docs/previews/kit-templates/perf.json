@@ -7,7 +7,7 @@
       "width": 1920,
       "height": 1080,
       "frames": 90,
-      "secPerFrame": 0.37154444444444445
+      "secPerFrame": 0.32139999999999996
     },
     {
       "comp": "Kit-Rank-Demo-10",
@@ -15,7 +15,7 @@
       "width": 3840,
       "height": 2160,
       "frames": 90,
-      "secPerFrame": 1.6602111111111113
+      "secPerFrame": 1.3821666666666665
     },
     {
       "comp": "Kit-Rank-Demo-5",
@@ -23,7 +23,7 @@
       "width": 1920,
       "height": 1080,
       "frames": 90,
-      "secPerFrame": 0.4001555555555556
+      "secPerFrame": 0.30044444444444446
     },
     {
       "comp": "Kit-Rank-Demo-5",
@@ -31,7 +31,7 @@
       "width": 3840,
       "height": 2160,
       "frames": 90,
-      "secPerFrame": 2.0161777777777776
+      "secPerFrame": 1.5558444444444446
     },
     {
       "comp": "Kit-Rank-Demo-10-Vertical",
@@ -39,7 +39,7 @@
       "width": 1080,
       "height": 1920,
       "frames": 90,
-      "secPerFrame": 0.3085777777777778
+      "secPerFrame": 0.24117777777777777
     },
     {
       "comp": "Kit-Rank-Demo-10-Vertical",
@@ -47,7 +47,7 @@
       "width": 2160,
       "height": 3840,
       "frames": 90,
-      "secPerFrame": 1.4276333333333333
+      "secPerFrame": 1.1833111111111112
     },
     {
       "comp": "Kit-Rank-Demo-5-Vertical",
@@ -55,7 +55,7 @@
       "width": 1080,
       "height": 1920,
       "frames": 90,
-      "secPerFrame": 0.3320777777777778
+      "secPerFrame": 0.2617555555555556
     },
     {
       "comp": "Kit-Rank-Demo-5-Vertical",
@@ -63,7 +63,7 @@
       "width": 2160,
       "height": 3840,
       "frames": 90,
-      "secPerFrame": 1.5835777777777778
+      "secPerFrame": 1.3004444444444445
     }
   ],
   "failures": []
