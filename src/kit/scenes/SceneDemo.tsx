@@ -8,6 +8,7 @@ import type {SceneDefinition} from './types';
 import {KitChartHeadlineCompositions} from './ChartHeadlineDemo';
 import {KitDataStoryCompositions} from './DataStoryDemo';
 import {KitValueShiftCompositions} from './ValueShiftDemo';
+import {KitVersusCompositions} from './VersusDemo';
 
 export const SCENE_DEMO_SCENES: readonly SceneDefinition[] = [
   {
@@ -197,5 +198,6 @@ export const KitSceneCompositions: React.FC = () => (
   <KitChartHeadlineCompositions />
   <KitDataStoryCompositions />
   <KitValueShiftCompositions />
+  <KitVersusCompositions />
   </>
 );

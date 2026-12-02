@@ -72,7 +72,7 @@ Topic-agnostic: every label, value, unit and format comes from the scene data. D
 | `longRanking` | `rows [{id,label,value}]` (20-60, in rank order), `highlight?`, `format?` | scrolls to the highlight; 8 rows max (6 landscape) |
 | `breakdown` | `parts [{id,label,value}]`, `labelMode? percent|value`, `highlight?` | stacked bar + chip legend |
 | `valueChange` | `label`, `from`, `to`, `format?`, `deltaMode?`, `invert?`, and the optional `place`, `reason`, `subtitle`, `pin`, `worth`, `adjustments` (below) | one rolling hero number, delta chip, pulse on landing |
-| `versus` | `a`/`b` `{label,value,lines?}`, `better?`, `winsBy?`, `tieText?` | winner ringed, verdict pill; ties handled (`resolveVerdict`) |
+| `versus` | `a`/`b` `{label,value?,lines?,flag?,pin?}`, `better?`, `winsBy?`, `tieText?`, and optional `rows` (3-8, below) | one metric: winner ringed, verdict pill; with `rows`: a comparison table with a winner per row and an overall result |
 | `rankChange` | `stages`, `items [{id,label,ranks}]`, `highlight?` | bump chart |
 | `stepChart` | `tiers [{from,value}]`, `xMax`, `xFormat?`, `format?` | tiered / threshold values |
 | `recap` | `rows` (rank order), `top?`, `startRank?`, `format?` | top-N glass list for endings (8 portrait, 6 landscape) |
@@ -103,6 +103,36 @@ numbers, 0 or 4+ adjustments, blank text, a duration too short for the parts) th
 after another (`choreo` defaults to on), the number rolls (the hero moment), the chip, worth line and rows follow on springs, then a light idle
 loop moves each element on its own period and phase. Add `cameraMove: "slowPush"` for the slow camera push (existing scene option).
 Demo: `Kit-ValueShift-Demo`, `Kit-ValueShift-Demo-Vertical` (`ValueShiftDemo.tsx`, data `valueShiftSample.json`, made-up numbers). Pure helpers: `valueShift.ts`.
+
+### `versus` with rows: city vs city, state vs state
+Two entities, 3 to 8 rows, a winner per row and an overall result, all from the JSON. `rows` is optional: a `versus` without it is the
+single-metric scene (`a.value` against `b.value`) and renders exactly as before. With `rows`, `a` and `b` carry the names, and `a.value` / `b.value` are ignored.
+
+```json
+{"id": "cities", "type": "versus", "duration": 9, "title": "Northvale vs Eastport: who keeps more?",
+ "a": {"label": "Northvale", "flag": "NVL", "pin": "Northvale, Ohio"}, "b": {"label": "Eastport", "flag": "EPT", "pin": "Eastport, Maine"},
+ "better": "higher", "format": "usd",
+ "rows": [
+   {"id": "pay", "label": "Take-home pay a month", "a": 5120, "b": 4780},
+   {"id": "rent", "label": "Rent, 1 bedroom", "a": 1480, "b": 1890, "better": "lower"},
+   {"id": "tax", "label": "Local tax rate", "a": 0.062, "b": 0.051, "better": "lower", "format": "pct"}]}
+```
+
+| field | meaning |
+|---|---|
+| `rows[] {id, label, a, b, better?, format?}` | 3 to 8 rows, unique ids, finite numbers. `better` (`higher` / `lower`) and `format` default to the scene's, then `higher` / `int`. Equal numbers tie: neither side is emphasised |
+| `a`/`b` `flag`, `pin` | optional per side: `flag` is a 1 to 3 character code drawn as a trademark-free tile (`MonogramTile`), `pin` a place name on a map-pin chip |
+| `overall` | `rows` (default): rows won ("Northvale wins 2 of 3 rows"). `total`: compares the sums; every row must share one format and one direction |
+| `overallText`, `tieText` | `overallText` placeholders `{winner}` `{wins}` `{rows}` `{margin}`; `tieText` replaces the line when the sides are level |
+
+Per row, the winner's number is bold on an accent chip and the loser's dims (never below the theme's contrast-checked dim floor). Rows are not reordered.
+Bad data (a count outside 3 to 8, `NaN`, duplicate ids, `total` over mixed formats, a duration too short) throws a `RangeError` naming the scene, row and field
+from `layoutSceneSequence`, before any frame renders. Fitting is pure (`versusRowsLayout` in `versus.ts`): every size comes from the font width tables, type stays
+at 28 px or more (36 px or more for short labels), a label that is still too long is cut with an ellipsis, and the whole scene fits the title-safe area at 16:9 and 9:16.
+Motion: title, side headers and rows spring in one after another, each row's numbers roll and its winner is decided, then the overall card lands as the hero
+moment with a short pulse and rings the winning side. The composition drifts slowly (at most 3 px and 1 %), and every element idles on its own period and phase.
+Minimum duration is computed (`versusTimeline`), about 4.3 s for 3 rows and 5.8 s for 8. Demo: `Kit-Versus-Demo`, `Kit-Versus-Demo-Vertical` (`VersusDemo.tsx`,
+data `versusSample.json`: a 3-row scene and an 8-row scene, made-up numbers). Pure helpers: `versus.ts`.
 
 ## Motion options on any scene (visual-flex P5)
 

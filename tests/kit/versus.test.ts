@@ -1,3 +1,4 @@
+import {readFileSync} from 'node:fs';
 import React from 'react';
 import {renderToStaticMarkup} from 'react-dom/server';
 import {describe, expect, it} from 'vitest';
@@ -256,5 +257,31 @@ describe('versus motion', () => {
     }
     expect(maxStep).toBeLessThan(0.5);
     expect(at(7.3)).toEqual(at(7.3));
+  });
+});
+
+describe('versus demo sample (Kit-Versus-Demo)', () => {
+  const sample = JSON.parse(readFileSync('src/kit/scenes/versusSample.json', 'utf8')) as {scenes: VersusSceneData[]};
+  it('has a 3-row and an 8-row scene that pass validation, with the made-up note', () => {
+    expect(sample.scenes.map((s) => s.rows?.length)).toEqual([3, 8]);
+    expect(() => layoutSceneSequence(sample.scenes as SceneDefinition[])).not.toThrow();
+  });
+  it('the first scene reads "Northvale wins 2 of 3 rows"; the second compares totals', () => {
+    const [three, eight] = sample.scenes;
+    expect(overallLine(three, resolveOverall(three))).toBe('Northvale wins 2 of 3 rows');
+    const o = resolveOverall(eight);
+    expect([o.aTotal, o.bTotal, o.margin, o.aWins, o.bWins]).toEqual([4310, 4750, 440, 5, 3]);
+    expect(overallLine(eight, o)).toBe('Northvale costs $440 less a month');
+  });
+  it('lays out at 16:9 and 9:16 and renders every row at the settled frame', () => {
+    for (const canvas of [CANVAS.landscape30, CANVAS.vertical30]) {
+      const theme = createTheme({canvas});
+      for (const s of sample.scenes) {
+        const L = versusRowsLayout(theme, s);
+        expect(L.totalH).toBeLessThanOrEqual(L.safeH + 1e-6);
+        const out = renderToStaticMarkup(React.createElement(VersusScene, {frame: Math.round(s.duration * 0.85 * 30), start: 0, theme, scene: s}));
+        for (const r of s.rows ?? []) expect(out).toContain(r.label);
+      }
+    }
   });
 });

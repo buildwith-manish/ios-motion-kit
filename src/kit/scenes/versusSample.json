@@ -1,0 +1,34 @@
+{
+  "note": "Made-up numbers and fictional cities, for the Kit-Versus demo only.",
+  "scenes": [
+    {
+      "id": "versus-three-rows", "type": "versus", "duration": 6,
+      "title": "Northvale vs Eastport: who keeps more?",
+      "a": {"label": "Northvale", "flag": "NVL", "pin": "Northvale (sample)"},
+      "b": {"label": "Eastport", "flag": "EPT", "pin": "Eastport (sample)"},
+      "rows": [
+        {"id": "pay", "label": "Take-home pay a month", "a": 5120, "b": 4780, "format": "usd"},
+        {"id": "rent", "label": "Rent, 1 bedroom", "a": 1480, "b": 1890, "format": "usd", "better": "lower"},
+        {"id": "tax", "label": "Local tax rate", "a": 0.062, "b": 0.051, "format": "pct", "better": "lower"}
+      ]
+    },
+    {
+      "id": "versus-eight-rows", "type": "versus", "duration": 9,
+      "title": "Eight monthly costs, side by side",
+      "a": {"label": "Northvale", "flag": "NVL"},
+      "b": {"label": "Eastport", "flag": "EPT"},
+      "better": "lower", "format": "usd", "overall": "total",
+      "overallText": "{winner} costs {margin} less a month",
+      "rows": [
+        {"id": "rent", "label": "Rent", "a": 1480, "b": 1890},
+        {"id": "groceries", "label": "Groceries", "a": 520, "b": 480},
+        {"id": "utilities", "label": "Utilities", "a": 190, "b": 240},
+        {"id": "transport", "label": "Transport", "a": 260, "b": 310},
+        {"id": "childcare", "label": "Childcare", "a": 1100, "b": 950},
+        {"id": "health", "label": "Health insurance", "a": 410, "b": 430},
+        {"id": "dining", "label": "Dining out", "a": 230, "b": 340},
+        {"id": "phone", "label": "Internet and phone", "a": 120, "b": 110}
+      ]
+    }
+  ]
+}
