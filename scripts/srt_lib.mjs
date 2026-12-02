@@ -8,7 +8,7 @@ export const DEFAULTS = Object.freeze({
   minCue: 1.0, // seconds; a cue is extended into the silence after it (never into the next cue)
   maxCue: 6, // seconds; a longer cue is split
   offsetSeconds: 0, // added to every cue (intro before the voice)
-  maxEnd: null, // seconds; no cue may end after this (the video length)
+  maxEnd: null, // seconds; the video length: a short last cue is not extended past it
   mergeGap: 0.5, // seconds; a cue shorter than minCue may merge with its neighbour when the gap is at most this
   breakOnGap: 0.7, // wordsToCues: new cue after a silence longer than this (same default as Caption pagination)
   sentenceMinWords: 4, // wordsToCues: break after . ! ? once a cue has this many words (same as Caption pagination)
@@ -179,7 +179,7 @@ export const wordsToCues = (words, options = {}) => {
  * The final cue list used by cuesToSrt / cuesToVtt: [{index, startMs, endMs, start, end, lines, text}].
  * Input [{start, end, text}] in seconds. Throws RangeError for end <= start or a negative time. Cues with no text are dropped.
  * Steps: shift by offsetSeconds, split cues that do not fit (maxLines x maxChars) or last longer than maxCue, trim overlaps,
- * merge a too-short cue with a close neighbour when it still fits, extend short cues into the silence after them, clamp to maxEnd.
+ * merge a too-short cue with a close neighbour when it still fits, extend short cues into the silence after them (up to maxEnd).
  */
 export const layoutCues = (cues, options = {}) => {
   const o = {...DEFAULTS, ...options};
@@ -239,15 +239,12 @@ export const layoutCues = (cues, options = {}) => {
     if (short && b.s - a.e <= mergeMs && b.e - a.s <= maxMs && wrapLines(merged, wrapOpts) !== null) { segs.splice(i, 2, {s: a.s, e: b.e, units: merged}); } else i++;
   }
 
-  // 4. minimum length: extend into the silence after the cue, never into the next cue; then the video end
+  // 4. minimum length: extend into the silence after the cue, never into the next cue and never past maxEnd (the video end).
+  // A cue that already ends after maxEnd is left as it is: validateSubtitles reports it instead of hiding it.
   segs.forEach((seg, i) => {
     const limit = i + 1 < segs.length ? segs[i + 1].s : endLimit ?? Number.POSITIVE_INFINITY;
     if (seg.e - seg.s < minMs) seg.e = Math.max(seg.e, Math.min(seg.s + minMs, limit));
   });
-  if (endLimit !== null) {
-    for (const seg of segs) seg.e = Math.min(seg.e, endLimit);
-    segs = segs.filter((seg) => seg.s < seg.e);
-  }
 
   return segs.map((seg, i) => {
     const lines = wrapLines(seg.units, wrapOpts) ?? [seg.units.join(' ')];

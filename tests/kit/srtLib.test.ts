@@ -121,10 +121,9 @@ describe('cue limits', () => {
     for (let i = 1; i < list.length; i++) expect(list[i].startMs).toBeGreaterThanOrEqual(list[i - 1].endMs);
     for (const c of list) expect(c.endMs).toBeGreaterThan(c.startMs);
   });
-  it('maxEnd clamps the last cue to the video length', () => {
-    const list = layoutCues([{start: 9.8, end: 9.9, text: 'End.'}], {maxEnd: 10});
-    expect(list[0].endMs).toBe(10000);
-    expect(layoutCues([{start: 9, end: 12, text: 'Long end.'}], {maxEnd: 10})[0].endMs).toBe(10000);
+  it('maxEnd stops the extension of a short last cue; a cue that already ends later is left for the validator', () => {
+    expect(layoutCues([{start: 9.8, end: 9.9, text: 'End.'}], {maxEnd: 10})[0].endMs).toBe(10000);
+    expect(layoutCues([{start: 9, end: 12, text: 'Long end.'}], {maxEnd: 10})[0].endMs).toBe(12000);
   });
   it('options override the defaults', () => {
     const lines = layoutCues([{start: 0, end: 3, text: 'one two three four five six seven eight'}], {maxChars: 20, maxLines: 2})[0].lines;
