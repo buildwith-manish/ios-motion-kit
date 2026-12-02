@@ -1,6 +1,6 @@
 import {describe, expect, it} from 'vitest';
 import {layoutSceneSequence} from '../../src/kit/scenes/sequence';
-import {fillWorth, shiftTone, valueShiftSubtitle, validateValueChange} from '../../src/kit/scenes/valueShift';
+import {fillWorth, hasValueShiftExtras, shiftTone, shiftValues, valueShiftSubtitle, valueShiftTimeline, validateValueChange} from '../../src/kit/scenes/valueShift';
 import type {SceneDefinition, ValueChangeSceneData} from '../../src/kit/scenes/types';
 
 const base: ValueChangeSceneData = {id: 'v', type: 'valueChange', duration: 6, title: 'T', label: 'L', from: 50000, to: 43800};
@@ -50,5 +50,29 @@ describe('valueChange copy and tone', () => {
     expect(shiftTone(-5)).toBe('negative');
     expect(shiftTone(-5, true)).toBe('positive');
     expect(shiftTone(0)).toBe('tertiary');
+  });
+});
+
+describe('valueChange timeline and values', () => {
+  it('keeps the old roll and chip timing and puts new parts after the landing', () => {
+    const t = valueShiftTimeline({adjustments: [{label: 'a', amount: 1}, {label: 'b', amount: 2}, {label: 'c', amount: 3}], worth: 'x'}, 10);
+    expect(t.rollAt).toBeCloseTo(10.8);
+    expect(t.landed).toBeCloseTo(12.2);
+    expect(t.chip).toBeCloseTo(12.35);
+    expect(t.worth).toBeGreaterThan(t.chip);
+    expect(t.adjustments[0]).toBeGreaterThan(t.worth);
+    expect(t.adjustments[2] - t.adjustments[1]).toBeCloseTo(0.14);
+    expect(t.end).toBe(t.adjustments[2]);
+  });
+  it('is a pure function of its input', () => {
+    expect(valueShiftTimeline({}, 2)).toEqual(valueShiftTimeline({}, 2));
+  });
+  it('detects old-style scenes', () => {
+    expect(hasValueShiftExtras(base)).toBe(false);
+    expect(hasValueShiftExtras({...base, place: 'X'})).toBe(true);
+  });
+  it('shares one unit across from, to, delta (only if used) and adjustments', () => {
+    expect(shiftValues(base)).toEqual([50000, 43800]);
+    expect(shiftValues({...base, worth: '{delta}', adjustments: [{label: 'a', amount: -900}]})).toEqual([50000, 43800, 6200, 900]);
   });
 });

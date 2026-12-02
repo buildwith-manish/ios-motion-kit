@@ -58,7 +58,37 @@ export const shiftTone = (amount: number, invert?: boolean): ShiftTone => {
   return (amount > 0) !== !!invert ? 'positive' : 'negative';
 };
 
-/** Values the scene prints, for one shared unit: from, to, the size of the change and each adjustment. */
-export const shiftValues = (s: Pick<ValueChangeSceneData, 'from' | 'to' | 'adjustments'>): number[] => [
-  s.from, s.to, Math.abs(s.to - s.from), ...(s.adjustments ?? []).map((a: ValueChangeAdjustment) => Math.abs(a.amount)),
+/** True when the scene uses any of the optional "worth after adjusting" fields. Old data files do not, and render as before. */
+export const hasValueShiftExtras = (s: Pick<ValueChangeSceneData, 'place' | 'reason' | 'subtitle' | 'worth' | 'adjustments'>): boolean =>
+  !!(s.place || s.reason || s.subtitle || s.worth || s.adjustments?.length);
+
+/** Values the scene prints, for one shared unit: from, to, the size of the change when the worth line uses it, and each adjustment. */
+export const shiftValues = (s: Pick<ValueChangeSceneData, 'from' | 'to' | 'worth' | 'adjustments'>): number[] => [
+  s.from, s.to,
+  ...(s.worth?.includes('{delta}') ? [Math.abs(s.to - s.from)] : []),
+  ...(s.adjustments ?? []).map((a: ValueChangeAdjustment) => Math.abs(a.amount)),
 ];
+
+/** Absolute second each part enters. Times follow the scene start; the roll and the chip keep the timing they always had. */
+export interface ValueShiftTimeline {
+  pin: number;
+  rollAt: number;
+  rollFor: number;
+  landed: number;
+  chip: number;
+  worth: number;
+  adjustments: number[];
+  /** Second the last part has landed. */
+  end: number;
+}
+
+export const valueShiftTimeline = (s: Pick<ValueChangeSceneData, 'worth' | 'adjustments'>, start = 0): ValueShiftTimeline => {
+  const rollAt = start + 0.8;
+  const rollFor = 1.4;
+  const landed = rollAt + rollFor;
+  const chip = landed + 0.15;
+  const worth = chip + 0.2;
+  const first = s.worth ? worth + 0.2 : chip + 0.2;
+  const adjustments = (s.adjustments ?? []).map((_, i) => first + i * 0.14);
+  return {pin: start + 0.3, rollAt, rollFor, landed, chip, worth, adjustments, end: Math.max(chip, s.worth ? worth : 0, ...adjustments)};
+};

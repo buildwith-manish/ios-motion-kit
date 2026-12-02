@@ -5,18 +5,21 @@ import {StepChart} from '../charts/StepChart';
 import {StackedBar} from '../charts/StackedBar';
 import {StartEndWaterfall} from '../charts/Waterfall';
 import {Delta} from '../dataviz/Delta';
+import {toneColor} from '../dataviz/common';
 import {LongRanking} from '../dataviz/LongRanking';
 import {resolveVerdict} from '../dataviz/verdict';
 import {NumberText} from '../text';
 import {consistentFormat} from '../text/consistentFormat';
-import {formatNumber} from '../text/format';
+import {formatNumber, MINUS} from '../text/format';
 import {Glass} from '../glass';
-import {emphasize, enterStack, handoff, type ChoreoItem} from '../motion';
+import {emphasize, enterStack, handoff, iosSpring, SPRING, type ChoreoItem} from '../motion';
+import {Icon} from '../icons';
 import {radius, safeRect, space, textStyle, unit} from '../tokens';
 import {rgba} from '../tokens/color';
 import {ListGroup, Pill} from '../ui';
 import type {Theme} from '../tokens';
 import {choreoStyle, SceneLayout, SectionTitleContent, type SceneTemplateProps} from './templates';
+import {fillWorth, hasValueShiftExtras, shiftTone, shiftValues, valueShiftSubtitle, valueShiftTimeline} from './valueShift';
 import type {BreakdownSceneData, LongRankingSceneData, MethodSceneData, RankChangeSceneData, RecapSceneData, StepChartSceneData, ValueChangeSceneData, VersusSceneData, VersusSide, WaterfallSceneData} from './types';
 
 type SceneProps<T> = SceneTemplateProps & {scene: T};
@@ -24,14 +27,15 @@ type SceneProps<T> = SceneTemplateProps & {scene: T};
 /** Inner width of a full-width hero card in canvas px. */
 const innerWidth = (theme: Theme): number => safeRect(theme, 'title').width - 2 * space(theme, 6);
 
-/** Title (secondary) above one hero glass card; `choreo` staggers the two. */
-const StoryFrame: React.FC<SceneTemplateProps & {title: string; choreo?: boolean; children: React.ReactNode}> = ({frame, start, theme, title, choreo, children}) => {
+/** Title (secondary) above one hero glass card; `choreo` staggers the two. `subtitle` and `titleExtra` sit in the same secondary block as the title. */
+const StoryFrame: React.FC<SceneTemplateProps & {title: string; subtitle?: string; titleExtra?: React.ReactNode; choreo?: boolean; children: React.ReactNode}> = ({frame, start, theme, title, subtitle, titleExtra, choreo, children}) => {
   const time = frame / theme.canvas.fps;
   const c: ChoreoItem[] = choreo ? enterStack(2, {start: start + 0.05, stagger: 0.15}) : [];
   return (
     <SceneLayout frame={frame} start={start} theme={theme} align="start">
       <div data-kit-role="secondary" style={choreoStyle(c[0], time)}>
-        <SectionTitleContent theme={theme} title={title} align="start" />
+        <SectionTitleContent theme={theme} title={title} body={subtitle} align="start" />
+        {titleExtra}
       </div>
       <div style={choreoStyle(c[1], time)}>
         <Glass tier="card" theme={theme} kitRole="hero" style={{boxSizing: 'border-box', width: '100%', padding: space(theme, 6), borderRadius: radius(theme, 'xxl')}}>
@@ -63,24 +67,57 @@ export const BreakdownScene: React.FC<SceneProps<BreakdownSceneData>> = ({frame,
 export const ValueChangeScene: React.FC<SceneProps<ValueChangeSceneData>> = ({frame, start, theme, scene}) => {
   const u = unit(theme);
   const time = frame / theme.canvas.fps;
-  const rollAt = start + 0.8;
-  const rollFor = 1.4;
-  const landed = rollAt + rollFor;
-  const spec = consistentFormat([scene.from, scene.to], scene.format ?? 'int');
-  const pulse = emphasize(landed).progress(time);
-  const chip = enterStack(1, {start: landed + 0.15})[0];
+  const portrait = theme.canvas.height > theme.canvas.width;
+  const tl = valueShiftTimeline(scene, start);
+  const spec = consistentFormat(shiftValues(scene), scene.format ?? 'int');
+  const pulse = emphasize(tl.landed).progress(time);
+  const chip = enterStack(1, {start: tl.landed + 0.15})[0];
   const drop = Math.max(0, Math.min(1, chip.progress(time)));
   const mode = scene.from === 0 ? 'absolute' : scene.deltaMode ?? 'percent';
+  const springIn = (at: number): number => Math.max(0, Math.min(1, iosSpring(time - at, SPRING.SNAPPY)));
+  const adjustments = scene.adjustments ?? [];
+  const subtitle = valueShiftSubtitle(scene);
+  const showPin = !!scene.place && scene.pin !== false;
+  const pin = springIn(tl.pin);
+  const worth = scene.worth ? fillWorth(scene.worth, scene.from, scene.to, spec) : undefined;
+  const worthP = springIn(tl.worth);
+  const pinChip = showPin ? (
+    <div style={{display: 'inline-flex', marginTop: space(theme, 4), opacity: pin, transform: `translateY(${(1 - pin) * 18 * u}px)`}}>
+      <Glass tier="chip" theme={theme} style={{display: 'inline-flex', alignItems: 'center', gap: space(theme, 2), padding: `${space(theme, 2)}px ${space(theme, 4)}px`, borderRadius: radius(theme, 'pill')}}>
+        <Icon name="map-pin" size={30 * u} tone="accent" theme={theme} />
+        <span style={textStyle(theme, 'body', {weight: 'bold'})}>{scene.place}</span>
+      </Glass>
+    </div>
+  ) : undefined;
+  const rows = adjustments.length ? (
+    <div data-kit-role="secondary" style={{display: 'flex', flexDirection: 'column', gap: space(theme, 3), width: portrait ? '100%' : 560 * u, flex: 'none'}}>
+      {adjustments.map((a, i) => {
+        const p = springIn(tl.adjustments[i]);
+        const color = toneColor(theme, shiftTone(a.amount, scene.invert));
+        const sign = a.amount === 0 ? '' : a.amount > 0 ? '+' : MINUS;
+        return (
+          <div key={`${i}-${a.label}`} style={{display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: space(theme, 4), padding: `${space(theme, 3)}px ${space(theme, 4)}px`, borderRadius: radius(theme, 'xl'), background: rgba(theme.colors.text.primary, 0.06), opacity: p, transform: `translateY(${(1 - p) * 24 * u}px)`}}>
+            <span style={textStyle(theme, 'body', {color: 'secondary', weight: 'bold'})}>{a.label}</span>
+            <span style={{...textStyle(theme, 'body', {color, weight: 'bold', tabular: true}), padding: `${space(theme, 1)}px ${space(theme, 4)}px`, borderRadius: radius(theme, 'pill'), background: rgba(color, 0.18), whiteSpace: 'nowrap'}}>{sign}{formatNumber(Math.abs(a.amount), spec)}</span>
+          </div>
+        );
+      })}
+    </div>
+  ) : undefined;
   return (
-    <StoryFrame frame={frame} start={start} theme={theme} title={scene.title} choreo={scene.choreo}>
-      <div style={{display: 'flex', flexDirection: 'column', alignItems: 'center', gap: space(theme, 6), padding: `${space(theme, 6)}px 0`}}>
-        <div style={textStyle(theme, 'body', {color: 'secondary', weight: 'bold'})}><span style={{fontSize: Math.max(36, 36 * u)}}>{scene.label}</span></div>
-        <div style={{transform: `scale(${1 + 0.06 * pulse})`}}>
-          <NumberText frame={frame} start={rollAt} duration={rollFor} theme={theme} from={scene.from} to={scene.to} format={spec} fontSize={150 * u} />
+    <StoryFrame frame={frame} start={start} theme={theme} title={scene.title} subtitle={subtitle} titleExtra={pinChip} choreo={scene.choreo}>
+      <div style={{display: 'flex', flexDirection: portrait || !rows ? 'column' : 'row', alignItems: 'center', justifyContent: 'center', gap: space(theme, 10), padding: `${space(theme, 6)}px 0`}}>
+        <div style={{display: 'flex', flexDirection: 'column', alignItems: 'center', gap: space(theme, 6), minWidth: 0}}>
+          <div style={textStyle(theme, 'body', {color: 'secondary', weight: 'bold'})}><span style={{fontSize: Math.max(36, 36 * u)}}>{scene.label}</span></div>
+          <div style={{transform: `scale(${1 + 0.06 * pulse})`}}>
+            <NumberText frame={frame} start={tl.rollAt} duration={tl.rollFor} theme={theme} from={scene.from} to={scene.to} format={spec} fontSize={150 * u} />
+          </div>
+          <div style={{opacity: drop, transform: `translateY(${(drop - 1) * 32 * u}px)`}}>
+            <Delta frame={frame} start={chip.start} theme={theme} scale={1.25} showSign data={{from: scene.from, to: scene.to, mode, invert: scene.invert, ...(mode === 'absolute' ? {format: consistentFormat([scene.to - scene.from], scene.format ?? 'int')} : {})}} />
+          </div>
+          {worth && <div style={{...textStyle(theme, 'body', {color: 'secondary'}), textAlign: 'center', maxWidth: 900 * u, lineHeight: 1.4, opacity: worthP, transform: `translateY(${(1 - worthP) * 18 * u}px)`}}>{worth}</div>}
         </div>
-        <div style={{opacity: drop, transform: `translateY(${(drop - 1) * 32 * u}px)`}}>
-          <Delta frame={frame} start={chip.start} theme={theme} scale={1.25} showSign data={{from: scene.from, to: scene.to, mode, invert: scene.invert, ...(mode === 'absolute' ? {format: consistentFormat([scene.to - scene.from], scene.format ?? 'int')} : {})}} />
-        </div>
+        {rows}
       </div>
     </StoryFrame>
   );
