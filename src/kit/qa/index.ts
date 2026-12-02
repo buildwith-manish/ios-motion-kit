@@ -6,3 +6,4 @@ export * from './safeArea';
 export * from './contrast';
 export * from './profiles';
 export * from './loudness';
+export * from './glassBackdrop';
