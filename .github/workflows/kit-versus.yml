@@ -36,7 +36,7 @@ jobs:
             [ -f "$f" ] || continue
             case "$f" in *4k*) continue ;; esac
             b=$(basename "$f" .png)
-            convert "$f" -resize '960x>' -strip -quality 78 "$D/$b.jpg"
+            ffmpeg -y -loglevel error -i "$f" -vf "scale='min(960,iw)':-2" -q:v 5 "$D/$b.jpg"
           done
           cp out/kit-versus/perf.md out/kit-versus/perf.json "$D/" 2>/dev/null || true
           ls -la "$D"
