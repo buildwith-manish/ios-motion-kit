@@ -53,5 +53,5 @@ Edit existing kit modules except: additive src/kit/index.ts export, src/Root.tsx
 - [x] Part 4  README + CHANGELOG
 - [x] Part 5  cues.ts + hostMotion test
 - [x] Part 6  HostReaction.tsx
-- [ ] Part 7  entry.tsx + Root + index + CLAUDE.md map
+- [x] Part 7  entry.tsx + Root + index + CLAUDE.md map
 - [ ] Part 8  checks, push, render, report

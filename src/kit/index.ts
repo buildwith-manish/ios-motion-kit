@@ -20,6 +20,7 @@ export * from './project';
 export type {Box} from './qa'; // device also exports a Box: keep the qa one at the kit root (device's stays at kit/device)
 export * from './scenes';
 export * from './morph';
+export * from './host';
 export * from './intro';
 export * from './map';
 export * from './charts';

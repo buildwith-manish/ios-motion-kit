@@ -52,13 +52,14 @@ const offsetY = (beat: HostBeat, t: number, fps: number, theme: Theme, boxHeight
 
 const BeatLayer: React.FC<{item: ResolvedBeat; presentation: Presentation; theme: Theme}> = ({item, presentation, theme}) => {
   const frame = useCurrentFrame();
-  const {fps, height} = useVideoConfig();
+  const {fps, width, height} = useVideoConfig();
   const {beat, srcFrom, srcTo} = item;
   const t = frame / fps;
   const s = hostState(beat, t, fps);
   if (!s.visible) return null;
 
-  const boxHeight = height * HOST_TOKENS.figureHeightRatio;
+  // about 38% of the canvas height, but never wider than the canvas minus both side margins (narrow/vertical canvases)
+  const boxHeight = Math.min(height * HOST_TOKENS.figureHeightRatio, (width - 2 * px(theme, HOST_TOKENS.sideMargin)) / HOST_TOKENS.imageAspect);
   const y = offsetY(beat, t, fps, theme, boxHeight);
   const vy = y - offsetY(beat, t - 1 / fps, fps, theme, boxHeight);
   // directional-speed gate: zero at <= 1 px/frame, capped, and only while travelling (entry and exit)

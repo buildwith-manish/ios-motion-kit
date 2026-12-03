@@ -31,4 +31,6 @@ export const HOST_TOKENS = {
   cutoutElevation: 'e3' as ElevationKey,
   /** Entry/exit travel blur cap, px (see gatedTravelBlur). */
   blurMax: 8,
+  /** Demo only: font size of the big number, design px. */
+  demoNumberSize: 280,
 } as const;
