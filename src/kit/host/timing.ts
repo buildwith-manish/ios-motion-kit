@@ -148,3 +148,15 @@ export const validateBeats = (beats: ReadonlyArray<Pick<HostBeat, 'at'>>): void 
     }
   }
 };
+
+/**
+ * Top-image opacity for the chosen swap. 'dissolve' returns the smooth crossfade unchanged; 'cut' is a hard step at the
+ * crossfade midpoint (0 before, 1 from there on), so the change lands inside the same 0.50-0.60 window and timing is
+ * identical. Pure.
+ * @example hostSwapAmount(0.3, 'cut') // 0
+ */
+export const hostSwapAmount = (dissolve: number, swap: 'dissolve' | 'cut' = 'dissolve'): number => {
+  const d = clamp01(dissolve);
+  if (swap === 'dissolve') return d;
+  return d >= 0.5 ? 1 : 0;
+};

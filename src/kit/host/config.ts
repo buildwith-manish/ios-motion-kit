@@ -33,3 +33,6 @@ export type StoryType =
   | 'too-good-claim'
   | 'win-lap'
   | 'other';
+
+/** How the expression changes on the beat: 'dissolve' (default, the signature) or 'cut' (hard swap at the crossfade midpoint; comparison demos only). */
+export type HostSwap = 'dissolve' | 'cut';

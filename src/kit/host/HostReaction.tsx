@@ -6,12 +6,12 @@ import {DepthLayer, DepthLayers} from '../camera/DepthLayers';
 import {gatedTravelBlur} from '../motion/ios';
 import {px, unit} from '../tokens/helpers';
 import type {Theme} from '../tokens/types';
-import type {HostBeat, HostLibrary, Presentation} from './config';
+import type {HostBeat, HostLibrary, HostSwap, Presentation} from './config';
 import {hostCues} from './cues';
 import {hostBehindBox, hostBoxHeight, hostCameraKeyframes} from './depth';
 import {HostFigure} from './parts/HostFigure';
 import {HOST_TOKENS} from './tokens';
-import {hostState, validateBeats} from './timing';
+import {hostState, hostSwapAmount, validateBeats} from './timing';
 
 export interface HostReactionProps {
   /** Reactions, in seconds. Two beats closer than HOST_TOTAL_SECONDS (1.55 s) throw. */
@@ -36,6 +36,12 @@ export interface HostReactionProps {
    * Rendered without camera motion when `depth` is off.
    */
   behind?: React.ReactNode;
+  /**
+   * Opt-in, default 'dissolve' (existing output unchanged). 'cut' swaps the expression with a hard step at the crossfade
+   * midpoint instead of the dissolve; timing, kick and push-in are unchanged. For side-by-side comparison only: the
+   * channel signature is the dissolve (docs/progress/host.md).
+   */
+  swap?: HostSwap;
 }
 
 interface ResolvedBeat {
@@ -66,7 +72,7 @@ const offsetY = (beat: HostBeat, t: number, fps: number, theme: Theme, boxHeight
   return s.y * px(theme, HOST_TOKENS.entryTravel) + s.exitY * boxHeight;
 };
 
-const BeatLayer: React.FC<{item: ResolvedBeat; presentation: Presentation; theme: Theme}> = ({item, presentation, theme}) => {
+const BeatLayer: React.FC<{item: ResolvedBeat; presentation: Presentation; theme: Theme; swap: HostSwap}> = ({item, presentation, theme, swap}) => {
   const frame = useCurrentFrame();
   const {fps, width, height} = useVideoConfig();
   const {beat, srcFrom, srcTo} = item;
@@ -100,7 +106,7 @@ const BeatLayer: React.FC<{item: ResolvedBeat; presentation: Presentation; theme
           filter: blur > 0.01 ? `blur(${blur}px)` : undefined,
         }}
       >
-        <HostFigure srcFrom={srcFrom} srcTo={srcTo} dissolve={s.dissolve} presentation={presentation} theme={theme} boxHeight={boxHeight} />
+        <HostFigure srcFrom={srcFrom} srcTo={srcTo} dissolve={hostSwapAmount(s.dissolve, swap)} presentation={presentation} theme={theme} boxHeight={boxHeight} />
       </div>
     </AbsoluteFill>
   );
@@ -158,11 +164,11 @@ const DepthStage: React.FC<{beats: readonly HostBeat[]; presentation: Presentati
  * Glass fill shows without the backdrop blur of what is behind it.
  * @example <HostReaction beats={[{at: 4.2, to: 'stunned'}]} library={library} presentation="card" theme={theme} />
  */
-export const HostReaction: React.FC<HostReactionProps> = ({beats, library, presentation = 'card', theme, muteAudio = false, depth = false, behind}) => {
+export const HostReaction: React.FC<HostReactionProps> = ({beats, library, presentation = 'card', theme, muteAudio = false, depth = false, behind, swap = 'dissolve'}) => {
   const {fps} = useVideoConfig();
   const items = useMemo(() => resolveBeats(beats, library), [beats, library]);
   const cues = useMemo(() => hostCues(beats), [beats]);
-  const figures = items.map((item, i) => <BeatLayer key={`${i}-${item.beat.at}`} item={item} presentation={presentation} theme={theme} />);
+  const figures = items.map((item, i) => <BeatLayer key={`${i}-${item.beat.at}`} item={item} presentation={presentation} theme={theme} swap={swap} />);
   const audio = muteAudio ? null : <CueTrack cues={cues} fps={fps} />;
   if (depth) {
     return (
