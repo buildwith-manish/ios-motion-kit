@@ -49,7 +49,7 @@ Edit existing kit modules except: additive src/kit/index.ts export, src/Root.tsx
 - [x] Part 0  spec, images, config.ts
 - [x] Part 1  timing.ts + hostTiming test
 - [x] Part 2  stories.ts + hostStories test + preview-1080 preset
-- [ ] Part 3  tokens.ts + parts/HostFigure.tsx
+- [x] Part 3  tokens.ts + parts/HostFigure.tsx
 - [ ] Part 4  README + CHANGELOG
 - [ ] Part 5  cues.ts + hostMotion test
 - [ ] Part 6  HostReaction.tsx
