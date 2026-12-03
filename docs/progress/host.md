@@ -55,3 +55,4 @@ Edit existing kit modules except: additive src/kit/index.ts export, src/Root.tsx
 - [x] Part 6  HostReaction.tsx
 - [x] Part 7  entry.tsx + Root + index + CLAUDE.md map
 - [ ] Part 8  checks, push, render, report
+- [x] Cutouts  scripts/kit_host_cutout.py + public/kit/demo/host/blazer-cutout/{calm,stunned}.png (no numbered part; added by the cutout task)
