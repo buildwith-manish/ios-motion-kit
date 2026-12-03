@@ -1,5 +1,5 @@
 # Host reaction template (src/kit/host/)
-Goal: a recurring "host" character moment for videos. A figure (cutout or card) of the host rises in calm; on a beat (for example a big number landing) the expression changes quickly to a second expression by a short DISSOLVE (never a hard cut), he holds, then slides out. The motion is identical in every video (the channel signature). Only the content changes per video: expression pair, side, intensity, outfit, beat time.
+Goal: a recurring "host" character moment for videos. A figure (cutout or card) of the host rises in calm; on a beat (for example a big number landing) the expression changes to a second expression, by a short DISSOLVE (default) or a one-frame CUT (`expressionChange`), he holds, then slides out. The motion is identical in every video (the channel signature). Only the content changes per video: expression pair, side, intensity, outfit, beat time.
 Video-agnostic: no channel names, no hard-coded asset paths outside the demo.
 
 ## Files
@@ -16,7 +16,7 @@ presentation 'card': image clipped inside a rounded Glass card with a hairline b
 ## Motion (the signature). Seconds relative to t0 = at - 0.50. Verify at 30 and 60 fps.
 0.00-0.35  rise in on a spring (SPRING.SNAPPY, bounce <= 0.10) from 120-160 px below rest (x intensity), scale 0.92 -> 1.0, tilt -3 deg -> 0; `from` expression shown
 0.35-0.50  hold
-0.50-0.60  dissolve from -> to: crossfade of two images in EXACTLY the same box, plus 1-1.5% scale kick (x intensity). No hard cut
+0.50-0.60  dissolve from -> to: crossfade of two images in EXACTLY the same box, plus 1-1.5% scale kick (x intensity). With expressionChange 'cut' the swap happens on exactly one frame instead, hostChangeFrame = round(dissolveStart x fps), the frame of the quiet impact cue; timing and kick are unchanged
 0.60-1.30  hold with a slow 2% push-in (ease-out) (x intensity)
 1.30-1.55  exit: slide down and fade, faster than the entry
 Rules: springs/ease-out only, never linear. No glow, flash, ripple, shake or zoom-punch. Motion blur only on fast entry/exit travel via gatedTravelBlur, cap 8 px, zero below 1 px/frame. Both images share one absolutely positioned box (objectFit contain, same size); if source sizes differ, warn in dev and still fit to the same box. Figure height about 38% of canvas height, 80 px (token) from the chosen side, bottom-anchored. Beats may not overlap: if two beats are closer than HOST_TOTAL_SECONDS apart, throw a clear error.
@@ -43,7 +43,7 @@ what it is; props; timing table; how a video repo uses it (library public/host/<
 and the story-to-expression table; and that photorealistic AI-generated characters need YouTube's altered/synthetic content disclosure at upload.
 
 ## Do not
-Edit existing kit modules except: additive src/kit/index.ts export, src/Root.tsx, CLAUDE.md map line, CHANGELOG.md, render-presets.json. No hard cuts between expressions. Never claim the motion looks right (you cannot see it).
+Edit existing kit modules except: additive src/kit/index.ts export, src/Root.tsx, CLAUDE.md map line, CHANGELOG.md, render-presets.json. Expression change only as `expressionChange` 'dissolve' (default) or 'cut' (one frame, on the impact cue); never any other hard cut. Never claim the motion looks right (you cannot see it).
 
 ## CHECKLIST
 - [x] Part 0  spec, images, config.ts
@@ -58,4 +58,5 @@ Edit existing kit modules except: additive src/kit/index.ts export, src/Root.tsx
 - [x] Cutouts  scripts/kit_host_cutout.py + public/kit/demo/host/blazer-cutout/{calm,stunned}.png (no numbered part; added by the cutout task)
 - [x] Cutout presentation  tokens.ts (cutoutHeightRatio, cutoutImageAspect, cutoutBleed) + HostFigure.tsx/HostReaction.tsx sized and anchored for the 898x900 blazer-cutout PNGs: ~58% of canvas height, bottom corner, bleeding past the bottom edge; existing hairline edge, soft shadow and entry/exit springs reused unchanged (no numbered part)
 - [x] Depth stage  opt-in `depth` + `behind` props on HostReaction (default off): CameraRig slow push-in + DepthLayers parallax, number on a far layer tucked behind the shoulder (src/kit/host/depth.ts, tokens.ts depth tokens, tests/kit/hostDepth.test.ts); unit tests only, nothing viewed or rendered (no numbered part)
-- [x] Compare demos  Kit-HostReaction-Demo-Cut + Kit-HostReaction-Demo-Dissolve (src/kit/host/HostCompareDemo.tsx, registered in entry.tsx + Root.tsx; 1920x1080 @ 60 fps): cutout, depth on, $316 behind the shoulder, one beat, plays once. Opt-in `swap: 'dissolve'|'cut'` on HostReaction (default dissolve, existing output unchanged; cut = hard step at the crossfade midpoint, comparison only) + hostSwapAmount + tests/kit/hostSwap.test.ts; unit tests only, nothing rendered (no numbered part)
+- [x] Compare demos  Kit-HostReaction-Demo-Cut + Kit-HostReaction-Demo-Dissolve (src/kit/host/HostCompareDemo.tsx, registered in entry.tsx + Root.tsx; 1920x1080 @ 60 fps): cutout, depth on, $316 behind the shoulder, one beat, plays once. uses Part 3's `expressionChange`; unit tests only, nothing rendered (no numbered part)
+- [x] Expression change  `expressionChange: 'cut'|'dissolve'` on HostReaction (default 'dissolve', existing output unchanged; replaces the unreleased `swap` prop): 'cut' swaps on exactly one frame, hostChangeFrame = round(dissolveStart x fps), the same rounding CueTrack uses, so the quiet impact cue lands on that frame; hostExpressionAmount pure; hostMotion test extended for 24/30/60 fps; spec lines on hard cuts updated (no numbered part)

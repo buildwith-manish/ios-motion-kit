@@ -34,5 +34,5 @@ export type StoryType =
   | 'win-lap'
   | 'other';
 
-/** How the expression changes on the beat: 'dissolve' (default, the signature) or 'cut' (hard swap at the crossfade midpoint; comparison demos only). */
-export type HostSwap = 'dissolve' | 'cut';
+/** How the expression changes on the beat: 'dissolve' (default, ~0.1 s crossfade) or 'cut' (swap on exactly one frame, the beat). */
+export type ExpressionChange = 'cut' | 'dissolve';

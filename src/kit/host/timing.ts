@@ -150,13 +150,19 @@ export const validateBeats = (beats: ReadonlyArray<Pick<HostBeat, 'at'>>): void 
 };
 
 /**
- * Top-image opacity for the chosen swap. 'dissolve' returns the smooth crossfade unchanged; 'cut' is a hard step at the
- * crossfade midpoint (0 before, 1 from there on), so the change lands inside the same 0.50-0.60 window and timing is
- * identical. Pure.
- * @example hostSwapAmount(0.3, 'cut') // 0
+ * The one frame on which the expression changes: the beat's dissolve start (= the beat), rounded exactly like CueTrack
+ * rounds cue times (Math.round(t * fps)), so the impact cue at dissolveStart plays on this same frame. Pure, fps-parametric.
+ * @example hostChangeFrame({at: 2.5}, 60) // 150
  */
-export const hostSwapAmount = (dissolve: number, swap: 'dissolve' | 'cut' = 'dissolve'): number => {
-  const d = clamp01(dissolve);
-  if (swap === 'dissolve') return d;
-  return d >= 0.5 ? 1 : 0;
+export const hostChangeFrame = (beat: Pick<HostBeat, 'at'>, fps: number): number => Math.round(hostTimeline(beat).dissolveStart * fps);
+
+/**
+ * Top-image opacity (0..1) at time t for the chosen expression change. 'dissolve' (default) is the ~0.1 s crossfade of
+ * hostState. 'cut' is 0 before hostChangeFrame and 1 from that frame on: calm -> stunned on exactly one frame. Timing,
+ * kick and push-in are the same for both. Pure.
+ * @example hostExpressionAmount({at: 2, to: 'stunned'}, 2.1, 60, 'cut') // 1
+ */
+export const hostExpressionAmount = (beat: HostBeat, t: number, fps: number, change: 'cut' | 'dissolve' = 'dissolve'): number => {
+  if (change === 'dissolve') return hostState(beat, t, fps).dissolve;
+  return Math.round(t * fps) >= hostChangeFrame(beat, fps) ? 1 : 0;
 };

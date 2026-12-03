@@ -5,7 +5,7 @@ import {NumberText} from '../text/NumberText';
 import {CANVAS, ThemeProvider, createTheme} from '../tokens';
 import {px} from '../tokens/helpers';
 import type {Canvas} from '../tokens/types';
-import type {HostBeat, HostLibrary, HostSwap} from './config';
+import type {HostBeat, HostLibrary, ExpressionChange} from './config';
 import {HostReaction} from './HostReaction';
 import {HOST_TOTAL_SECONDS} from './timing';
 import {HOST_TOKENS} from './tokens';
@@ -29,14 +29,14 @@ const LIBRARY: HostLibrary = {
 /** Exactly one beat: the reaction plays once. */
 const BEATS: readonly HostBeat[] = [{at: SETTLE, from: 'calm', to: 'stunned', side: 'right'}];
 
-const HostCompareDemo: React.FC<{canvas: Canvas; swap: HostSwap}> = ({canvas, swap}) => {
+const HostCompareDemo: React.FC<{canvas: Canvas; expressionChange: ExpressionChange}> = ({canvas, expressionChange}) => {
   const frame = useCurrentFrame();
   const theme = createTheme({canvas});
   const number = <NumberText to={316} prefix="$" frame={frame} start={ROLL_START} duration={ROLL} role="number" fontSize={px(theme, HOST_TOKENS.demoNumberSize)} layout="reserve" theme={theme} />;
   return (
     <ThemeProvider theme={theme}>
       <Atmosphere frame={frame} preset="midnight-aurora" theme={theme}>
-        <HostReaction beats={BEATS} library={LIBRARY} presentation="cutout" depth behind={number} swap={swap} theme={theme} />
+        <HostReaction beats={BEATS} library={LIBRARY} presentation="cutout" depth behind={number} expressionChange={expressionChange} theme={theme} />
       </Atmosphere>
     </ThemeProvider>
   );
@@ -49,14 +49,14 @@ const DEMOS = [
 
 /**
  * Kit-HostReaction-Demo-Cut and Kit-HostReaction-Demo-Dissolve (1920x1080 at 60 fps): identical except the expression
- * swap, for comparison. Cutout presentation, depth stage on, one big-number beat, played once.
+ * change (cut vs dissolve), for comparison. Cutout presentation, depth stage on, one big-number beat, played once.
  */
 export const KitHostCompareCompositions: React.FC = () => {
   const canvas = CANVAS.landscape60;
   return (
     <>
-      {DEMOS.map(([id, swap]) => (
-        <Composition key={id} id={id} component={HostCompareDemo} defaultProps={{canvas, swap}} durationInFrames={Math.round(DURATION * canvas.fps)} width={canvas.width} height={canvas.height} fps={canvas.fps} />
+      {DEMOS.map(([id, expressionChange]) => (
+        <Composition key={id} id={id} component={HostCompareDemo} defaultProps={{canvas, expressionChange}} durationInFrames={Math.round(DURATION * canvas.fps)} width={canvas.width} height={canvas.height} fps={canvas.fps} />
       ))}
     </>
   );
