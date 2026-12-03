@@ -8,6 +8,13 @@
       "x264Preset": "veryfast",
       "audioBitrate": "160k"
     },
+    "preview-1080": {
+      "profile": "draft",
+      "scale": 1,
+      "crf": 28,
+      "x264Preset": "veryfast",
+      "audioBitrate": "128k"
+    },
     "final-1080": {
       "profile": "final",
       "scale": 1,
