@@ -3,6 +3,16 @@
 Newest first. One section per tag; features that were never tagged are listed under their commit range. "Migrating" = what a video repo that uses this kit as a submodule must do. Bump the kit in a video repo with:
 `git -C kit fetch --tags && git -C kit checkout <tag> && git add kit && git commit -m "kit <tag>"` (then `npm ci --prefix kit` if kit/package-lock.json changed).
 
+## host-reaction (untagged)
+
+A video-agnostic "host reaction" template: a host figure rises in calm, dissolves to a second expression on a beat, holds, then slides out. The motion is the channel signature and is identical in every video. Everything is additive. Docs: `src/kit/host/README.md`; progress: `docs/progress/host.md`.
+
+- New `src/kit/host/`: types (`Expression`, `HostLibrary`, `HostBeat`, `Presentation`, `StoryType`), pure timing (`hostTimeline`, `hostState`, `validateBeats`, `HOST_TOTAL_SECONDS = 1.55`), `pickExpression` (story to expression with an `avoid` fallback), tokens, `HostFigure` (card and cutout presentations).
+- New render preset `preview-1080` in `render-presets.json`.
+- Tests: `tests/kit/hostTiming.test.ts`, `tests/kit/hostStories.test.ts`.
+
+Migrating: none. To use it, add a library at `public/host/<outfit>/<expression>.png` and a `host` config per video (see the README).
+
 ## visual-flex-v1
 
 More visual choices, the same iOS look: style packs, chart skins and kinds, layouts, transitions and camera moves, the iOS type system, and the gallery with its two checks. Everything is additive; defaults and baselines are unchanged. Style guide: docs/style-guide.md. Migrating: nothing is required; bump the kit, then run `npm run kit:style-check` and `npm run kit:project-check` on your project file.
