@@ -56,3 +56,4 @@ Edit existing kit modules except: additive src/kit/index.ts export, src/Root.tsx
 - [x] Part 7  entry.tsx + Root + index + CLAUDE.md map
 - [ ] Part 8  checks, push, render, report
 - [x] Cutouts  scripts/kit_host_cutout.py + public/kit/demo/host/blazer-cutout/{calm,stunned}.png (no numbered part; added by the cutout task)
+- [x] Cutout presentation  tokens.ts (cutoutHeightRatio, cutoutImageAspect, cutoutBleed) + HostFigure.tsx/HostReaction.tsx sized and anchored for the 898x900 blazer-cutout PNGs: ~58% of canvas height, bottom corner, bleeding past the bottom edge; existing hairline edge, soft shadow and entry/exit springs reused unchanged (no numbered part)

@@ -58,8 +58,12 @@ const BeatLayer: React.FC<{item: ResolvedBeat; presentation: Presentation; theme
   const s = hostState(beat, t, fps);
   if (!s.visible) return null;
 
-  // about 38% of the canvas height, but never wider than the canvas minus both side margins (narrow/vertical canvases)
-  const boxHeight = Math.min(height * HOST_TOKENS.figureHeightRatio, (width - 2 * px(theme, HOST_TOKENS.sideMargin)) / HOST_TOKENS.imageAspect);
+  // card: about 38% of canvas height, 16:9 box. cutout: about 55-60% of canvas height, near-square box (bleeds off
+  // the bottom). Either way, never wider than the canvas minus both side margins (narrow/vertical canvases).
+  const isCutout = presentation === 'cutout';
+  const heightRatio = isCutout ? HOST_TOKENS.cutoutHeightRatio : HOST_TOKENS.figureHeightRatio;
+  const imageAspect = isCutout ? HOST_TOKENS.cutoutImageAspect : HOST_TOKENS.imageAspect;
+  const boxHeight = Math.min(height * heightRatio, (width - 2 * px(theme, HOST_TOKENS.sideMargin)) / imageAspect);
   const y = offsetY(beat, t, fps, theme, boxHeight);
   const vy = y - offsetY(beat, t - 1 / fps, fps, theme, boxHeight);
   // directional-speed gate: zero at <= 1 px/frame, capped, and only while travelling (entry and exit)
@@ -72,7 +76,9 @@ const BeatLayer: React.FC<{item: ResolvedBeat; presentation: Presentation; theme
         data-kit-role="host-reaction"
         style={{
           position: 'absolute',
-          bottom: 0,
+          // cutout: bleed the box's bottom edge past the canvas (hides the flat torso cut off-frame, bottom-anchored
+          // in a corner); card stays flush with the bottom.
+          bottom: isCutout ? -px(theme, HOST_TOKENS.cutoutBleed) : 0,
           [side]: px(theme, HOST_TOKENS.sideMargin),
           transformOrigin: '50% 100%',
           transform: `translateY(${y}px) rotate(${s.tilt}deg) scale(${s.scale})`,

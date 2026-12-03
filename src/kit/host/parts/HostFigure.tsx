@@ -42,7 +42,8 @@ export const HostFigure: React.FC<HostFigureProps> = ({srcFrom, srcTo, dissolve,
   };
 
   const d = Math.min(1, Math.max(0, dissolve));
-  const width = boxHeight * HOST_TOKENS.imageAspect;
+  const imageAspect = presentation === 'cutout' ? HOST_TOKENS.cutoutImageAspect : HOST_TOKENS.imageAspect;
+  const width = boxHeight * imageAspect;
   const hair = px(theme, HOST_TOKENS.hairlineWidth);
   const hairColor = rgba(theme.colors.text.primary, HOST_TOKENS.hairlineAlpha);
 
