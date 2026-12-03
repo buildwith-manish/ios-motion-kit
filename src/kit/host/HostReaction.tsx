@@ -1,0 +1,109 @@
+import React, {useMemo} from 'react';
+import {AbsoluteFill, useCurrentFrame, useVideoConfig} from 'remotion';
+import {CueTrack} from '../audio/CueTrack';
+import {gatedTravelBlur} from '../motion/ios';
+import {px} from '../tokens/helpers';
+import type {Theme} from '../tokens/types';
+import type {HostBeat, HostLibrary, Presentation} from './config';
+import {hostCues} from './cues';
+import {HostFigure} from './parts/HostFigure';
+import {HOST_TOKENS} from './tokens';
+import {hostState, validateBeats} from './timing';
+
+export interface HostReactionProps {
+  /** Reactions, in seconds. Two beats closer than HOST_TOTAL_SECONDS (1.55 s) throw. */
+  beats: readonly HostBeat[];
+  /** outfit -> expression -> image src. */
+  library: HostLibrary;
+  /** 'card' (default) or 'cutout'. Same motion for both. */
+  presentation?: Presentation;
+  theme: Theme;
+  /** Disable the derived sound cues. */
+  muteAudio?: boolean;
+}
+
+interface ResolvedBeat {
+  beat: HostBeat;
+  srcFrom: string;
+  srcTo: string;
+}
+
+const resolveBeats = (beats: readonly HostBeat[], library: HostLibrary): ResolvedBeat[] => {
+  validateBeats(beats);
+  const outfits = Object.keys(library);
+  return beats.map((beat) => {
+    const outfit = beat.outfit ?? outfits[0];
+    const set = outfit === undefined ? undefined : library[outfit];
+    if (!set) throw new Error(`HostReaction: library has no outfit "${outfit}" (beat at ${beat.at}s). Outfits: ${outfits.join(', ') || 'none'}`);
+    const from = beat.from ?? 'calm';
+    const srcFrom = set[from];
+    const srcTo = set[beat.to];
+    if (!srcFrom) throw new Error(`HostReaction: outfit "${outfit}" has no "${from}" image (beat at ${beat.at}s)`);
+    if (!srcTo) throw new Error(`HostReaction: outfit "${outfit}" has no "${beat.to}" image (beat at ${beat.at}s)`);
+    return {beat, srcFrom, srcTo};
+  });
+};
+
+/** Vertical offset in canvas px: entry rise (x intensity) plus exit slide. Used for placement and for travel blur. */
+const offsetY = (beat: HostBeat, t: number, fps: number, theme: Theme, boxHeight: number): number => {
+  const s = hostState(beat, t, fps);
+  return s.y * px(theme, HOST_TOKENS.entryTravel) + s.exitY * boxHeight;
+};
+
+const BeatLayer: React.FC<{item: ResolvedBeat; presentation: Presentation; theme: Theme}> = ({item, presentation, theme}) => {
+  const frame = useCurrentFrame();
+  const {fps, height} = useVideoConfig();
+  const {beat, srcFrom, srcTo} = item;
+  const t = frame / fps;
+  const s = hostState(beat, t, fps);
+  if (!s.visible) return null;
+
+  const boxHeight = height * HOST_TOKENS.figureHeightRatio;
+  const y = offsetY(beat, t, fps, theme, boxHeight);
+  const vy = y - offsetY(beat, t - 1 / fps, fps, theme, boxHeight);
+  // directional-speed gate: zero at <= 1 px/frame, capped, and only while travelling (entry and exit)
+  const blur = Math.min(HOST_TOKENS.blurMax, gatedTravelBlur(Math.abs(vy), fps));
+  const side = (beat.side ?? 'right') === 'left' ? 'left' : 'right';
+
+  return (
+    <AbsoluteFill style={{pointerEvents: 'none'}}>
+      <div
+        data-kit-role="host-reaction"
+        style={{
+          position: 'absolute',
+          bottom: 0,
+          [side]: px(theme, HOST_TOKENS.sideMargin),
+          transformOrigin: '50% 100%',
+          transform: `translateY(${y}px) rotate(${s.tilt}deg) scale(${s.scale})`,
+          opacity: 1 - s.exit,
+          filter: blur > 0.01 ? `blur(${blur}px)` : undefined,
+        }}
+      >
+        <HostFigure srcFrom={srcFrom} srcTo={srcTo} dissolve={s.dissolve} presentation={presentation} theme={theme} boxHeight={boxHeight} />
+      </div>
+    </AbsoluteFill>
+  );
+};
+
+/**
+ * Host reaction moments: for each beat the host rises in `from` (default calm), dissolves to `to` on the beat, holds
+ * with a slow push-in, then slides out. The motion is the channel signature and is identical in every video; only the
+ * beats and library change. Pure function of frame. Sound cues come from the timeline (see hostCues) unless `muteAudio`.
+ *
+ * Note: the layer has a transform, opacity and (briefly) blur, which makes it a backdrop root, so in 'card' mode the
+ * Glass fill shows without the backdrop blur of what is behind it.
+ * @example <HostReaction beats={[{at: 4.2, to: 'stunned'}]} library={library} presentation="card" theme={theme} />
+ */
+export const HostReaction: React.FC<HostReactionProps> = ({beats, library, presentation = 'card', theme, muteAudio = false}) => {
+  const {fps} = useVideoConfig();
+  const items = useMemo(() => resolveBeats(beats, library), [beats, library]);
+  const cues = useMemo(() => hostCues(beats), [beats]);
+  return (
+    <>
+      {items.map((item, i) => (
+        <BeatLayer key={`${i}-${item.beat.at}`} item={item} presentation={presentation} theme={theme} />
+      ))}
+      {muteAudio ? null : <CueTrack cues={cues} fps={fps} />}
+    </>
+  );
+};
