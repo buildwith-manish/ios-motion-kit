@@ -57,3 +57,4 @@ Edit existing kit modules except: additive src/kit/index.ts export, src/Root.tsx
 - [ ] Part 8  checks, push, render, report
 - [x] Cutouts  scripts/kit_host_cutout.py + public/kit/demo/host/blazer-cutout/{calm,stunned}.png (no numbered part; added by the cutout task)
 - [x] Cutout presentation  tokens.ts (cutoutHeightRatio, cutoutImageAspect, cutoutBleed) + HostFigure.tsx/HostReaction.tsx sized and anchored for the 898x900 blazer-cutout PNGs: ~58% of canvas height, bottom corner, bleeding past the bottom edge; existing hairline edge, soft shadow and entry/exit springs reused unchanged (no numbered part)
+- [x] Depth stage  opt-in `depth` + `behind` props on HostReaction (default off): CameraRig slow push-in + DepthLayers parallax, number on a far layer tucked behind the shoulder (src/kit/host/depth.ts, tokens.ts depth tokens, tests/kit/hostDepth.test.ts); unit tests only, nothing viewed or rendered (no numbered part)

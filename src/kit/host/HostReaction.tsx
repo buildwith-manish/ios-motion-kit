@@ -1,11 +1,14 @@
 import React, {useMemo} from 'react';
 import {AbsoluteFill, useCurrentFrame, useVideoConfig} from 'remotion';
 import {CueTrack} from '../audio/CueTrack';
+import {CameraRig} from '../camera/CameraRig';
+import {DepthLayer, DepthLayers} from '../camera/DepthLayers';
 import {gatedTravelBlur} from '../motion/ios';
-import {px} from '../tokens/helpers';
+import {px, unit} from '../tokens/helpers';
 import type {Theme} from '../tokens/types';
 import type {HostBeat, HostLibrary, Presentation} from './config';
 import {hostCues} from './cues';
+import {hostBehindBox, hostBoxHeight, hostCameraKeyframes} from './depth';
 import {HostFigure} from './parts/HostFigure';
 import {HOST_TOKENS} from './tokens';
 import {hostState, validateBeats} from './timing';
@@ -20,6 +23,19 @@ export interface HostReactionProps {
   theme: Theme;
   /** Disable the derived sound cues. */
   muteAudio?: boolean;
+  /**
+   * Opt-in depth stage, default false (existing output is unchanged). Wraps the figure (near layer) and `behind` (far
+   * layer) in a CameraRig slow push-in with DepthLayers parallax, so the figure moves a little differently from what is
+   * behind it. The motion timing is unchanged; the push spans the first beat's start to the last beat's end.
+   */
+  depth?: boolean;
+  /**
+   * Content that sits on a layer BEHIND the figure, normally the big number. HostReaction places it (tokens.ts
+   * behind*): on wide canvases beside the figure with its lower inner corner tucked behind the shoulder, on narrow
+   * canvases just above the head. Sized by its own content; right/left of the box follows the first beat's side.
+   * Rendered without camera motion when `depth` is off.
+   */
+  behind?: React.ReactNode;
 }
 
 interface ResolvedBeat {
@@ -61,9 +77,7 @@ const BeatLayer: React.FC<{item: ResolvedBeat; presentation: Presentation; theme
   // card: about 38% of canvas height, 16:9 box. cutout: about 55-60% of canvas height, near-square box (bleeds off
   // the bottom). Either way, never wider than the canvas minus both side margins (narrow/vertical canvases).
   const isCutout = presentation === 'cutout';
-  const heightRatio = isCutout ? HOST_TOKENS.cutoutHeightRatio : HOST_TOKENS.figureHeightRatio;
-  const imageAspect = isCutout ? HOST_TOKENS.cutoutImageAspect : HOST_TOKENS.imageAspect;
-  const boxHeight = Math.min(height * heightRatio, (width - 2 * px(theme, HOST_TOKENS.sideMargin)) / imageAspect);
+  const boxHeight = hostBoxHeight(presentation, width, height, px(theme, HOST_TOKENS.sideMargin));
   const y = offsetY(beat, t, fps, theme, boxHeight);
   const vy = y - offsetY(beat, t - 1 / fps, fps, theme, boxHeight);
   // directional-speed gate: zero at <= 1 px/frame, capped, and only while travelling (entry and exit)
@@ -92,6 +106,49 @@ const BeatLayer: React.FC<{item: ResolvedBeat; presentation: Presentation; theme
   );
 };
 
+const BehindLayer: React.FC<{presentation: Presentation; side: 'left' | 'right'; theme: Theme; children: React.ReactNode}> = ({presentation, side, theme, children}) => {
+  const {width, height} = useVideoConfig();
+  const box = hostBehindBox(presentation, side, width, height, px(theme, HOST_TOKENS.sideMargin), unit(theme));
+  const justify = box.align === 'center' ? 'center' : box.side === 'right' ? 'flex-end' : 'flex-start';
+  return (
+    <div
+      data-kit-role="host-behind"
+      style={{position: 'absolute', left: box.left, top: box.top, width: box.width, height: box.height, display: 'flex', alignItems: 'flex-end', justifyContent: justify, pointerEvents: 'none'}}
+    >
+      {children}
+    </div>
+  );
+};
+
+const firstSide = (beats: readonly HostBeat[]): 'left' | 'right' => {
+  const first = beats.reduce<HostBeat | undefined>((a, b) => (a === undefined || b.at < a.at ? b : a), undefined);
+  return (first?.side ?? 'right') === 'left' ? 'left' : 'right';
+};
+
+/** Camera push + parallax: the behind layer is far, the figure near. Only mounted when `depth` is on. */
+const DepthStage: React.FC<{beats: readonly HostBeat[]; presentation: Presentation; theme: Theme; behind?: React.ReactNode; children: React.ReactNode}> = ({beats, presentation, theme, behind, children}) => {
+  const frame = useCurrentFrame();
+  const {height} = useVideoConfig();
+  const u = unit(theme);
+  const keyframes = useMemo(() => hostCameraKeyframes(beats, height, u), [beats, height, u]);
+  return (
+    <CameraRig frame={frame} keyframes={keyframes} theme={theme}>
+      {(cam) => (
+        <DepthLayers camera={cam.state} frame={frame} theme={theme}>
+          <DepthLayer depth={HOST_TOKENS.behindDepth}>
+            {behind === undefined ? null : (
+              <BehindLayer presentation={presentation} side={firstSide(beats)} theme={theme}>
+                {behind}
+              </BehindLayer>
+            )}
+          </DepthLayer>
+          <DepthLayer depth={HOST_TOKENS.figureDepth}>{children}</DepthLayer>
+        </DepthLayers>
+      )}
+    </CameraRig>
+  );
+};
+
 /**
  * Host reaction moments: for each beat the host rises in `from` (default calm), dissolves to `to` on the beat, holds
  * with a slow push-in, then slides out. The motion is the channel signature and is identical in every video; only the
@@ -101,16 +158,31 @@ const BeatLayer: React.FC<{item: ResolvedBeat; presentation: Presentation; theme
  * Glass fill shows without the backdrop blur of what is behind it.
  * @example <HostReaction beats={[{at: 4.2, to: 'stunned'}]} library={library} presentation="card" theme={theme} />
  */
-export const HostReaction: React.FC<HostReactionProps> = ({beats, library, presentation = 'card', theme, muteAudio = false}) => {
+export const HostReaction: React.FC<HostReactionProps> = ({beats, library, presentation = 'card', theme, muteAudio = false, depth = false, behind}) => {
   const {fps} = useVideoConfig();
   const items = useMemo(() => resolveBeats(beats, library), [beats, library]);
   const cues = useMemo(() => hostCues(beats), [beats]);
+  const figures = items.map((item, i) => <BeatLayer key={`${i}-${item.beat.at}`} item={item} presentation={presentation} theme={theme} />);
+  const audio = muteAudio ? null : <CueTrack cues={cues} fps={fps} />;
+  if (depth) {
+    return (
+      <>
+        <DepthStage beats={beats} presentation={presentation} theme={theme} behind={behind}>
+          {figures}
+        </DepthStage>
+        {audio}
+      </>
+    );
+  }
   return (
     <>
-      {items.map((item, i) => (
-        <BeatLayer key={`${i}-${item.beat.at}`} item={item} presentation={presentation} theme={theme} />
-      ))}
-      {muteAudio ? null : <CueTrack cues={cues} fps={fps} />}
+      {behind === undefined ? null : (
+        <BehindLayer presentation={presentation} side={firstSide(beats)} theme={theme}>
+          {behind}
+        </BehindLayer>
+      )}
+      {figures}
+      {audio}
     </>
   );
 };

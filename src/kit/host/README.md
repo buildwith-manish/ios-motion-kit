@@ -19,6 +19,8 @@ import {HostReaction} from '../kit/host';
 | `presentation` | `'cutout' \| 'card'` | – | `card`: image clipped in a rounded Glass card with a hairline border (works with raw uncut images). `cutout`: transparent PNG, hairline edge and layered soft shadow, no card. Same motion for both. |
 | `theme` | `Theme` | context | Colours, glass and shadows come from the theme. |
 | `muteAudio` | `boolean` | `false` | Disables the derived sound cues. |
+| `depth` | `boolean` | `false` | Opt-in camera feel: CameraRig slow push-in plus DepthLayers parallax (see Depth stage). Off = output unchanged. |
+| `behind` | `ReactNode` | – | Content on a layer behind the figure, normally the big number (see Depth stage). |
 
 `HostBeat`:
 
@@ -46,6 +48,11 @@ Exports: `hostTimeline(beat)` (pure data of the table below), `HOST_TOTAL_SECOND
 Rules: springs and ease-out only, never linear. No glow, flash, ripple, shake or zoom-punch. Motion blur only on fast entry/exit travel via `gatedTravelBlur`, cap 8 px, zero below 1 px/frame. Both images share one absolutely positioned box (`objectFit: contain`, same size); if the source sizes differ, a dev warning is logged and both are still fitted to the same box.
 
 Sound is derived from the timeline, never hand-placed: soft `pop` at entry start, quiet low `impact-soft` under a `tick` at the dissolve, `slide` or `whoosh-soft` at exit start. Max 3 simultaneous, no identical file within 120 ms.
+
+## Depth stage (opt-in: `depth`, `behind`)
+Default off, so existing demos are unchanged. With `depth`, the figure (near layer, depth 0.85) and `behind` (far layer, depth 0.15) sit in a `CameraRig` + `DepthLayers`: one slow ease-out push-in from the first beat's start to the last beat's end (3% scale, small drift toward the first beat's side, anchored at the canvas bottom), held after. Because the layers sit at different depths the figure moves a little differently from what is behind it. The beat timing table above is untouched. Without `depth`, `behind` is placed the same way but with no camera motion.
+`behind` placement (pure, `hostBehindBox`; all numbers in `tokens.ts`, `behind*`, `camera*`, `cutoutShoulder*`, `cutoutHead*`): on a wide canvas the number sits beside the figure, flush toward it, with its lower inner corner tucked behind the shoulder; the inner end stops short of the head so digits stay readable. On a narrow canvas (vertical, the figure fills the width and the neck would cover the middle digits) there is no overlap: the number sits just above the head. If the overlap ever hides digits, tune `behindOverlapX` / `behindOverlapY` in `tokens.ts`. Shoulder and head insets are measured on the 898x900 blazer-cutout PNGs; another cutout needs its own values. The layout uses the first beat's side.
+Example: `<HostReaction depth behind={<NumberText ... />} presentation="cutout" ... />`
 
 ## Using it in a video repo
 
