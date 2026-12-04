@@ -23,3 +23,4 @@ export {StepChart, type StepChartProps} from './StepChart';
 export {CHART_SKINS, isChartSkin, validateChartSkin, skinSpec, skinThickness, patternFor, deltaPattern, deltaMarkText, PATTERNS, type ChartSkin, type SkinSpec, type FillMode, type PatternName} from './skins';
 export {bodyPaint, type BodyPaint} from './skinPaint';
 export * from './more';
+export {segmentBarLayout, heroSegmentRect, resolveSegmentValues, minSliverWidth, clampSliver, DEFAULT_OVERFLOW_CAP, type SegmentInput, type SegmentBarSpec, type SegmentPlace, type SegmentBarLayout, type Rect as SegmentRect} from './segmentBar';
