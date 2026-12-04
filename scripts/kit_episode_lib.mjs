@@ -12,7 +12,7 @@ export const loadKit = async () => {
   mkdirSync(out, {recursive: true});
   writeFileSync(resolve(out, 'entry.ts'), `export * from '${resolve(kitRoot, 'src/kit/project/index.ts')}'; export {layoutSceneSequence} from '${resolve(kitRoot, 'src/kit/scenes/sequence.ts')}';`);
   await build({
-    entryPoints: [resolve(out, 'entry.ts')], outfile: resolve(out, 'bundle.mjs'), bundle: true, format: 'esm', platform: 'node', logLevel: 'error',
+    entryPoints: [resolve(out, 'entry.ts')], outfile: resolve(out, 'bundle.mjs'), bundle: true, format: 'esm', platform: 'node', logLevel: 'error', resolveExtensions: ['.ts', '.tsx', '.js', '.jsx', '.json'],
     plugins: [{name: 'stub-remotion', setup: (b) => {
       b.onResolve({filter: /^remotion$/}, () => ({path: 'remotion', namespace: 'stub'}));
       b.onLoad({filter: /.*/, namespace: 'stub'}, () => ({contents: 'export const cancelRender=()=>{};export const continueRender=()=>{};export const delayRender=()=>0;export const staticFile=(f)=>"/"+f;export const interpolate=()=>0;export const spring=()=>0;export const useCurrentFrame=()=>0;export const useVideoConfig=()=>({});', loader: 'js'}));
