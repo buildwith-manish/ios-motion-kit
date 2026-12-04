@@ -69,9 +69,9 @@ export const RevealStack: React.FC<RevealStackProps> = ({frame, theme, items, cu
             position: 'absolute',
             top: '22%',
             maxWidth: w * 0.42,
-            transform: `translateX(${(card.calloutSide === 'left' ? -1 : 1) * (1 - card.enter) * space(theme, 8)}px)`,
+            transform: `translateX(${(card.calloutSide === 'left' ? -1 : 1) * (1 - card.enter) * space(theme, 4)}px)`,
             opacity: Math.min(1, card.enter * 1.4),
-            ...(card.calloutSide === 'left' ? {right: '100%'} : {left: '100%'}),
+            ...(card.calloutSide === 'left' ? {left: '4%'} : {right: '4%'}),
           };
           return (
             <div key={item.id} style={{position: 'absolute', left: 0, top: cardTop, width: w, height: cardHeight, zIndex: card.zIndex, opacity: card.opacity, transform: `translate3d(${card.x * u}px, ${card.y * u}px, 0) scale(${card.scale})`, transformOrigin: '50% 50%'}}>

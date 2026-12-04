@@ -118,6 +118,8 @@ describe('RevealStack variation and slots', () => {
     expect(markup).toContain('B');
     expect(markup).toContain('callout');
     expect(markup).toContain('data-kit-role="hero"');
+    expect(markup).toMatch(/right:\s*4%/);
+    expect(markup).not.toMatch(/right:\s*100%/);
   });
 
   it('keeps stack opt-in on stat and countdown ranking scenes', () => {
