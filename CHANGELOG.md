@@ -15,6 +15,10 @@ depth, fade behind the active card, slam in on an iOS spring and push the previo
   `right`). The existing ranking list and `CountdownRail` remain the defaults and continue to work with `rail: true`.
 - Demo compositions: `Kit-RevealStack-Demo`, `Kit-RevealStack-Demo-Vertical`; tests: `tests/kit/revealStack.test.ts`.
 
+- Completion fixes: the active card paints above the deck; rapid reveals retain entry continuity; stat cards advance
+  only at their scheduled times. Direct state options are validated and the reveal module participates in token/iOS lint.
+- Regression coverage includes stacking order, depth limits, 24/30/60 fps, both vertical rails and nonzero scene starts.
+
 Migrating: none. `stack` defaults to off and existing scenes render unchanged.
 
 ## segment-bar-v1

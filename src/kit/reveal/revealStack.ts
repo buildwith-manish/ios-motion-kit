@@ -135,6 +135,7 @@ export interface RevealStackCardState {
   x: number;
   opacity: number;
   enter: number;
+  /** Newer cards paint above older cards, including throughout the slam. */
   zIndex: number;
   calloutSide: RevealStackCalloutSide;
 }
@@ -166,6 +167,7 @@ export const revealStackState = (time: number, currentIndex: number, revealTimes
     finite(at, `revealTimes[${index}]`);
     if (index > 0 && at <= revealTimes[index - 1]) throw new RangeError('RevealStack: revealTimes must increase');
   });
+  validateRevealStackOptions(options, 'RevealStack');
   const maxVisibleDepth = validDepth(options.maxVisibleDepth ?? REVEAL_STACK_DEFAULT_MAX_VISIBLE_DEPTH);
   const orientation = options.orientation ?? 'stack';
   const variation = options.variation ?? 'none';
@@ -187,12 +189,12 @@ export const revealStackState = (time: number, currentIndex: number, revealTimes
     cards.push({
       index,
       depth,
-      scale: geometry.scale * (index === currentIndex ? 0.88 + 0.12 * enter : 1),
+      scale: geometry.scale * (0.88 + 0.12 * enter),
       y: geometry.y,
       x: variationState.direction * entry * REVEAL_STACK_ENTRY_DISTANCE,
-      opacity: geometry.opacity * (index === currentIndex ? clamp01(enter * 1.35) : 1),
+      opacity: geometry.opacity * clamp01(enter * 1.35),
       enter,
-      zIndex: currentIndex - index + 1,
+      zIndex: index + 1,
       calloutSide: variationState.calloutSide,
     });
   }

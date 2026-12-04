@@ -23,7 +23,8 @@ list, hero and rail layouts stay unchanged.
 | `<RevealStack>` | Items stack behind the active one with per-depth scale, y-offset and opacity falloff. New cards slam in on a spring; the previous card springs back one depth. `width`/`height` are canvas px. |
 | `<RankCard>` | Slot card: `rank`, optional `monogram` (`MonogramTile` with an optional theme-tint border), `title`, `heroNumber` and `children` for extras such as a mini `SegmentBar`. |
 | `revealStackGeometry` | Pure per-depth geometry. `stack` is landscape; `topRail` and `bottomRail` are readable vertical rail variants. |
-| `revealStackState` | Pure per-frame state from `currentIndex`, per-reveal seconds and a `variation` option. |
+| `revealStackState` | Pure per-frame state from `currentIndex`, per-reveal seconds and a `variation` option. Newer cards always paint above older cards, and rapid reveals preserve unfinished entry springs. |
+| `revealStackCurrentIndex` | Selects the last reveal whose time has passed, or `-1` before the first reveal. Clamp to `0` when passing to `RevealStack`; the first card remains transparent until its reveal. |
 | `revealStackVariation` | Resolves alternating callout entry side and camera push direction (`none`, `alternate`, `left`, `right`). |
 | `validateRevealStackOptions` | Validates JSON-friendly scene options before rendering. |
 
@@ -33,3 +34,8 @@ The countdown ranking form keeps its `CountdownRail` when `rail: true`. Stat sta
 value behind the current value; without `from` it is a single slam-in card.
 
 Demo: `Kit-RevealStack-Demo`, `Kit-RevealStack-Demo-Vertical` (`src/kit/reveal/entry.tsx`).
+
+`maxVisibleDepth` counts the active card: `3` means one active card and at most two previous cards.
+Stat scenes advance the active index at each reveal, so `FROM` enters first and `NOW` is not mounted early.
+Direct `revealStackState` calls also validate orientation, variation and positive finite spring responses.
+Regression tests cover paint order, rapid reveal continuity, seconds at 24/30/60 fps, both phone rails and stat timing.

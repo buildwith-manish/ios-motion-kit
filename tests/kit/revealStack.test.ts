@@ -162,3 +162,69 @@ describe('RevealStack variation and slots', () => {
     expect(rank).toContain('data-kit-role="rail"');
   });
 });
+
+describe('RevealStack regression coverage', () => {
+  const times = [1, 2, 3, 4, 5] as const;
+
+  it.each(['stack', 'topRail', 'bottomRail'] as const)('%s: active card always paints over every previous card', (orientation) => {
+    for (const time of [3, 3.05, 3.3, 3.9]) {
+      const {cards} = revealStackState(time, 2, times, {orientation});
+      expect(cards.map((card) => card.index)).toEqual([0, 1, 2]);
+      const active = cards[cards.length - 1];
+      for (const previous of cards.slice(0, -1)) expect(active.zIndex).toBeGreaterThan(previous.zIndex);
+    }
+  });
+
+  it.each([1, 2, 3, 5])('limits the total visible cards to maxVisibleDepth=%i', (maxVisibleDepth) => {
+    const {cards} = revealStackState(7, 4, times, {maxVisibleDepth});
+    expect(cards).toHaveLength(maxVisibleDepth);
+    expect(cards[cards.length - 1]?.index).toBe(4);
+    expect(cards[0].index).toBe(5 - maxVisibleDepth);
+  });
+
+  it('never reveals a future card, even when the caller selects a future top', () => {
+    const {cards} = revealStackState(0.5, 2, times);
+    expect(cards.every((card) => card.opacity === 0)).toBe(true);
+  });
+
+  it('keeps an unfinished entrance continuous when the next card is revealed quickly', () => {
+    const rapid = [1, 1.08];
+    const before = revealStackState(1.08, 0, rapid).cards[0];
+    const after = revealStackState(1.08, 1, rapid).cards[0];
+    expect(after.scale).toBeCloseTo(before.scale, 12);
+    expect(after.opacity).toBeCloseTo(before.opacity, 12);
+    expect(after.x).toBe(before.x);
+    expect(after.y).toBe(before.y);
+  });
+
+  it.each([24, 30, 60])('uses seconds consistently at %i fps', (fps) => {
+    const state = revealStackState(Math.round(2.5 * fps) / fps, 1, times, {variation: 'alternate'});
+    expect(state).toEqual(revealStackState(2.5, 1, times, {variation: 'alternate'}));
+  });
+
+  it.each(['topRail', 'bottomRail'] as const)('%s: accumulated depth preserves direction and readable scale', (orientation) => {
+    const {cards} = revealStackState(8, 4, times, {orientation});
+    expect(cards[cards.length - 1]?.depth).toBe(0);
+    expect(cards[0].scale).toBeGreaterThan(0.85);
+    expect(cards[0].opacity).toBeGreaterThan(0.7);
+    expect(orientation === 'topRail' ? cards[0].y < 0 : cards[0].y > 0).toBe(true);
+  });
+
+  it.each([0, -1, NaN, Infinity])('rejects invalid spring response %s before rendering', (response) => {
+    for (const key of ['slamResponse', 'depthResponse', 'cameraResponse'] as const) {
+      expect(() => revealStackState(2.5, 1, times, {[key]: response})).toThrow(new RegExp(key));
+    }
+  });
+
+  it('stat only mounts NOW after its scheduled reveal, including nonzero scene starts', () => {
+    const theme = createTheme({canvas: CANVAS.vertical30});
+    const markupAt = (time: number, stack?: boolean) => renderToStaticMarkup(React.createElement(StatCard, {
+      frame: Math.round(time * theme.canvas.fps), start: 3, theme, label: 'Total', value: 120, from: 90, stack,
+    }));
+    expect(markupAt(3.4, true)).toContain('FROM');
+    expect(markupAt(3.4, true)).not.toContain('NOW');
+    expect(markupAt(4.2, true)).toContain('NOW');
+    expect(markupAt(4.2)).not.toContain('FROM');
+    expect(markupAt(4.2)).not.toContain('NOW');
+  });
+});

@@ -12,7 +12,7 @@ import {PlatformTapDemo} from '../production/PlatformEndCard';
 import type {EndCardPlatform} from '../production/logic';
 import {RankCard} from '../reveal/RankCard';
 import {RevealStack} from '../reveal/RevealStack';
-import type {RevealStackOptions} from '../reveal/revealStack';
+import {revealStackCurrentIndex, type RevealStackOptions} from '../reveal/revealStack';
 
 /** Opt-in choreography: fade and rise 18px as the item's progress goes 0 -> 1. */
 export const choreoStyle = (item: ChoreoItem | undefined, time: number): React.CSSProperties => {
@@ -110,24 +110,25 @@ export const StatCard: React.FC<StatCardProps> = ({frame, start, theme, label, v
   if (stack) {
     const revealTimes = from === undefined ? [start + 0.2] : [start + 0.2, start + 0.65];
     const values = from === undefined ? [value] : [from, value];
-    const currentIndex = values.length - 1;
+    const finalIndex = values.length - 1;
+    const currentIndex = Math.max(0, revealStackCurrentIndex(revealTimes, time));
     const orientation = stackOptions?.orientation ?? (theme.canvas.height > theme.canvas.width ? 'topRail' : 'stack');
     const items = values.map((itemValue, index) => ({
-      id: index === currentIndex ? 'current' : 'previous',
+      id: index === finalIndex ? 'current' : 'previous',
       content: (
         <RankCard
           theme={theme}
           kitRole={index === currentIndex ? 'hero' : 'secondary'}
-          rank={index === currentIndex ? 'NOW' : 'FROM'}
+          rank={index === finalIndex ? 'NOW' : 'FROM'}
           title={label}
           heroNumber={
             <NumberText
               frame={frame}
               start={revealTimes[index]}
-              duration={index === currentIndex && from !== undefined ? 0.9 : 0.45}
+              duration={index === finalIndex && from !== undefined ? 0.9 : 0.45}
               theme={theme}
               to={itemValue}
-              from={index === currentIndex ? from ?? 0 : itemValue}
+              from={index === finalIndex ? from ?? 0 : itemValue}
               format={format}
               prefix={prefix}
               suffix={suffix}
@@ -137,7 +138,7 @@ export const StatCard: React.FC<StatCardProps> = ({frame, start, theme, label, v
             />
           }
         >
-          {index === currentIndex && delta ? <div style={{...textStyle(theme, 'caption', {color: 'accent', weight: 'bold'})}}>{delta}</div> : null}
+          {index === finalIndex && delta ? <div style={{...textStyle(theme, 'caption', {color: 'accent', weight: 'bold'})}}>{delta}</div> : null}
         </RankCard>
       ),
     }));

@@ -36,7 +36,7 @@ export const RankCard: React.FC<RankCardProps> = ({theme, rank, monogram, title,
   return (
     <Glass tier="card" theme={theme} kitRole={kitRole} style={{width: '100%', height: '100%', boxSizing: 'border-box', padding: space(theme, 8), borderRadius: radius(theme, 'xxl'), display: 'flex', flexDirection: 'column', gap: space(theme, 5), ...style}}>
       <div style={{display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', gap: space(theme, 5)}}>
-        <div style={{display: 'inline-flex', alignItems: 'center', justifyContent: 'center', minHeight: 52 * u, padding: `${space(theme, 2)}px ${space(theme, 4)}px`, borderRadius: radius(theme, 'pill'), background: theme.colors.accent, ...scaleStyle(theme, 'label', {color: theme.colors.onAccent, weight: 'bold', tabular: true})}}>{rank}</div>
+        <div style={{display: 'inline-flex', alignItems: 'center', justifyContent: 'center', minHeight: space(theme, 12) + space(theme, 1), padding: `${space(theme, 2)}px ${space(theme, 4)}px`, borderRadius: radius(theme, 'pill'), background: theme.colors.accent, ...scaleStyle(theme, 'label', {color: theme.colors.onAccent, weight: 'bold', tabular: true})}}>{rank}</div>
         {monogram && (
           <div style={{flex: 'none', padding: monogram.borderTint ? border : 0, borderRadius: radius(theme, 'lg'), background: monogram.borderTint ? theme.colors.tint[monogram.borderTint] : undefined}}>
             <MonogramTile id={monogram.id} label={monogram.label} size={monogramSize} theme={theme} />
