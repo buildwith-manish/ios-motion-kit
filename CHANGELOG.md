@@ -18,6 +18,8 @@ depth, fade behind the active card, slam in on an iOS spring and push the previo
 - Completion fixes: the active card paints above the deck; rapid reveals retain entry continuity; stat cards advance
   only at their scheduled times. Direct state options are validated and the reveal module participates in token/iOS lint.
 - Regression coverage includes stacking order, depth limits, 24/30/60 fps, both vertical rails and nonzero scene starts.
+- CI housekeeping: preview JPGs fit the 5 MB budget, visual baselines use the required 480-wide format, and the
+  stale tokens expectation is refreshed from CI. Existing comparison thresholds stay unchanged.
 
 Migrating: none. `stack` defaults to off and existing scenes render unchanged.
 

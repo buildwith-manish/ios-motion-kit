@@ -1,6 +1,7 @@
 import {renderStill, selectComposition} from '@remotion/renderer';
 import {PNG} from 'pngjs';
 import pixelmatch from 'pixelmatch';
+import {halfSizePng} from './kit_visual_image.mjs';
 import {existsSync, mkdirSync, readFileSync, writeFileSync} from 'node:fs';
 import path from 'node:path';
 import {CHROMIUM_OPTIONS, getBundle, resolveBrowser} from './kit_qa_common.mjs';
@@ -55,7 +56,9 @@ for (const testCase of cases) {
     ...browserOptions,
     logLevel: 'error',
   });
-  const rendered = readFileSync(actualPath);
+  // Keep CI renders in artifacts; only 480-wide previews enter git (docs/repo-rules.md).
+  const actual = halfSizePng(PNG.sync.read(readFileSync(actualPath)));
+  const rendered = PNG.sync.write(actual);
 
   if (update) {
     mkdirSync(baselineDir, {recursive: true});
@@ -66,7 +69,6 @@ for (const testCase of cases) {
   if (!existsSync(baselinePath)) throw new Error(`Missing baseline ${path.relative(process.cwd(), baselinePath)}; run with --update`);
 
   const expected = PNG.sync.read(readFileSync(baselinePath));
-  const actual = PNG.sync.read(rendered);
   if (expected.width !== actual.width || expected.height !== actual.height) {
     failures++;
     console.error(`${testCase.name}: dimension mismatch ${expected.width}x${expected.height} vs ${actual.width}x${actual.height}`);

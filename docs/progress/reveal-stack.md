@@ -29,3 +29,20 @@ The feature was already on `main` in `6031396`, followed by loader/schema/callou
 - [x] Final local unit and static validation (no typecheck, Chromium or rendering locally).
 - [ ] Push the completed implementation to kit `main` with `[qa]`; watch CI after completion only.
 - [ ] Annotate and push `reveal-stack-v1` after successful CI.
+
+## CI round 1 — completion commit `79631a2`
+
+- `Typecheck + unit` and the dedicated `typecheck` workflow passed.
+- `QA (reveal-stack)` passed in **both** kit-main-ci and kit-pr (contrast, safe area and motion;
+  landscape and portrait). Downloaded and inspected JSON reports, not images.
+- Global blockers were unrelated to reveal-stack: tokens baseline differed by exactly 11,198 pixels,
+  also present in unchanged parent run `47406933104`; kit-pr size guard failed at 5.6 MB.
+- Fix round 1: refreshed only the stale tokens expectation from CI artifact `kit-visual-regression`
+  (run `47410147306`). Converted all four stored baselines from 960 to the repo-required 480 wide;
+  comparison applies the same deterministic box downsample, with unchanged 1% / 0.1 pixelmatch thresholds.
+  Other three expectations remain the existing images, only downsampled.
+- Added pure downsample tests and `tests/visual/README.md` recording baseline provenance.
+- Recompressed 35 existing JPG previews (quality 80, at most 800 wide), preserving content and names;
+  preview budget now 4.89 MiB and size guard passes. No source themes, check gates or tolerance weakened.
+- Offline comparison of downloaded CI actuals against the converted expectations: tokens 0%, transitions
+  0.360%, UI 0.002%, scenes 0%. This reads existing artifacts only; no local rendering or image viewing.
