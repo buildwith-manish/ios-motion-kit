@@ -44,7 +44,8 @@ describe('budgetBar validation', () => {
   });
   it('reuses resolveSegmentValues for the arithmetic', () => {
     expect(() => check({total: 0})).toThrow(/total must be a finite number > 0/);
-    expect(() => check({segments: [{id: 'a', label: 'A', value: 1200}, {id: 'left', label: 'L', value: 'remainder'}]})).toThrow(/add up to more than the total/);
+    // With a fixed hero (no 'remainder') the parts can add up to more than the total.
+    expect(() => check({hero: 'a', segments: [{id: 'a', label: 'A', value: 600}, {id: 'b2', label: 'B', value: 600}]})).toThrow(/add up to more than the total/);
     expect(() => check({segments: [{id: 'a', label: 'A', value: -5}, {id: 'left', label: 'L', value: 'remainder'}]})).toThrow(/cannot be negative/);
     // A 'remainder' segment with an explicit hero elsewhere is the only non-hero remainder: resolveSegmentValues rejects it.
     expect(() => validateBudgetBar({...sample({hero: 'b2'}), segments: [{id: 'a', label: 'A', value: 'remainder'}, {id: 'b2', label: 'B', value: 100}]} as SceneDefinition)).toThrow(/Only the hero segment can use 'remainder'/);
