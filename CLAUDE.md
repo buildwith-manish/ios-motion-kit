@@ -46,7 +46,7 @@ Reusable, video-agnostic iOS-style motion kit for Remotion 4.0.548 / React 18.3.
 ## Directory map
 - `src/kit/index.ts`: re-exports every module below.
 - `motion`: iOS springs and easings; `choreo.ts` choreography presets + velocity-keeping springs. `tokens`: themes (midnight/light/mono), canvases, contrast engine. `glass`: `Glass` primitive (tiers card/pill/chip/sheet + opt-in `liquid`, `glass/liquid.ts`).
-- `text`: RevealText, Emphasis, NumberText, Caption, LineMaskReveal, NumberToWord, EmphasisScale (demo `src/kit/text/kineticEntry.tsx`, Kit-Kinetic-Demo). `dataviz`: SpringBar, Ring, Ticker, LineDraw, Delta, Callout. `charts`: scales, marks, Chart.
+- `text`: RevealText, Emphasis, NumberText, Caption, LineMaskReveal, NumberToWord, EmphasisScale (demo `src/kit/text/kineticEntry.tsx`, Kit-Kinetic-Demo). `dataviz`: SpringBar, Ring, Ticker, LineDraw, Delta, Callout. `charts`: scales, marks, Chart; `SegmentBar` (one bar split into segments with a hero, `mini`, `magnifier`, negative remainder; scene type `budgetBar`), demo `Kit-Budget-Demo[-Vertical]`, tests `tests/kit/segmentBar.test.ts` + `tests/kit/budgetBar.test.ts`.
 - `transitions`: TransitionScene. `camera`: CameraRig, Tilt3D, DepthLayers, RackFocus. `timing`: word-timing parsers and timeline builder.
 - `audio`: cues, CueTrack, MusicBed, ducking; `families.ts` lists SFX families, `sfx-manifest.json` is generated.
 - `project`: episode compiler (`src/kit/project/`): `video.project.json` -> scenes (`compileEpisode`, `checkEpisode`, presets); `npm run kit:project-check`, `npm run kit:episode -- new <name>|build`; sample + demo `Kit-Episode-Demo` (`src/kit/project/entry.tsx`); docs/episode.md.

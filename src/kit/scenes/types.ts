@@ -1,7 +1,7 @@
 import type {FormatPresetName, FormatSpec} from '../text/format';
 import type {MoreChart} from '../charts/more/moreTypes';
 import type {AtmospherePreset} from '../background';
-import type {ShortfallBarsData, TickerStep} from '../dataviz';
+import type {ShortfallBarsData, TickerStep, Tone} from '../dataviz';
 import type {FinishLevel} from '../finish';
 import type {ChannelPack} from '../brand/channelPack';
 import type {IntroVariant} from '../intro/pure';
@@ -162,6 +162,44 @@ export interface BreakdownSceneData extends SceneBase {
   choreo?: boolean;
   /** Draw this data as a money breakdown in the given style. Omitted: the original percent bar. */
   style?: MoneyStyle;
+}
+
+/** One segment of a budgetBar: an amount of the total, or the hero's 'remainder' (total minus the other segments). */
+export interface BudgetBarSegment {
+  id: string;
+  label: string;
+  /** Amount in the units of `total`. The hero may use 'remainder' (it can be negative: the parts already exceed the total). */
+  value: number | 'remainder';
+  /** Colour tone override. Default: accent for the hero, neutral for the rest. */
+  tone?: Tone;
+}
+
+/**
+ * One bar for a total split into labelled segments, one of them the hero (usually what is left, drawn as 'remainder').
+ * `breakdown` keeps its two data forms; this is a separate type because the hero, the minimum sliver, the magnifier and
+ * the negative remainder change the scene, not just the data.
+ */
+export interface BudgetBarSceneData extends SceneBase {
+  type: 'budgetBar';
+  title: string;
+  /** The whole budget. A finite number above 0. */
+  total: number;
+  /** 2 to 8 segments, unique ids. One 'remainder' or a `hero` id is optional. */
+  segments: readonly BudgetBarSegment[];
+  /** Id of the hero segment (accent, wide enough to read, the big number). Default: the segment using 'remainder'. */
+  hero?: string;
+  /** Preset name or spec (kit/text/format) for every figure. Default 'int'. */
+  format?: FormatPresetName | FormatSpec;
+  /** Minimum hero width in px, so a tiny remainder stays visible. Default: none (0). */
+  minSliverPx?: number;
+  /** Minimum hero width as a fraction of the bar (0..1). Default 0.04 when there is a hero, else none. The SegmentBar component default stays off. */
+  minSliverFraction?: number;
+  /** Callout pointing at a hero that needed the minimum sliver (only drawn when it is active). Default off. */
+  magnifier?: boolean;
+  /** Caption under the bar, e.g. "Monthly budget". Omitted: no caption line. */
+  totalLabel?: string;
+  /** Opt-in choreography: title, card, roll and bar enter one after another. Default off. */
+  choreo?: boolean;
 }
 
 export type MoneyStyle = 'waterfall' | 'donut' | 'stacked';
@@ -580,6 +618,7 @@ export type SceneDefinition =
   | LongRankingSceneData
   | BreakdownSceneData
   | MoneyBreakdownSceneData
+  | BudgetBarSceneData
   | ValueChangeSceneData
   | VersusSceneData
   | RankChangeSceneData

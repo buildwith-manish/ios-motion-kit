@@ -16,8 +16,8 @@ import {consistentFormat} from '../text/consistentFormat';
 import {formatNumber, type FormatPresetName, type FormatSpec} from '../text/format';
 import {radius, space, textStyle, unit, type Theme} from '../tokens';
 import {toneColor, textWidthPx, type Tone} from '../dataviz/common';
-import {segmentBarLayout, type SegmentBarSpec} from './segmentBar';
-import {heroStartTime, segmentBarSizing, segmentProgress, withMinus} from './segmentMotion';
+import {fittedSegmentBarWidth, segmentBarLayout, type SegmentBarSpec} from './segmentBar';
+import {heroStartTime, magnifierTopRoom, segmentBarSizing, segmentProgress, withMinus, MAGNIFIER_LEADER} from './segmentMotion';
 
 export interface SegmentBarProps extends SegmentBarSpec {
   frame: number;
@@ -34,13 +34,15 @@ export interface SegmentBarProps extends SegmentBarSpec {
   barHeight?: number;
   /** Chip legend. Default true unless `mini`. */
   legend?: boolean;
+  /** Big hero figure and label under the bar. Default true; a scene that shows the figure elsewhere (budgetBar's hero card) turns it off. */
+  heroLine?: boolean;
   /** Legend figures. Default 'percent'. */
   labelMode?: 'percent' | 'value';
 }
 
 const NEUTRAL: readonly Tone[] = ['secondary', 'tertiary'];
 
-export const SegmentBar: React.FC<SegmentBarProps> = ({frame, start = 0, theme, width, format = 'int', mini = false, magnifier = false, barHeight, legend, labelMode = 'percent', ...spec}) => {
+export const SegmentBar: React.FC<SegmentBarProps> = ({frame, start = 0, theme, width, format = 'int', mini = false, magnifier = false, barHeight, legend, heroLine = true, labelMode = 'percent', ...spec}) => {
   const u = unit(theme);
   const time = frame / theme.canvas.fps;
   const size = segmentBarSizing(mini, u, barHeight, legend);
@@ -48,9 +50,7 @@ export const SegmentBar: React.FC<SegmentBarProps> = ({frame, start = 0, theme, 
   const bigNumber = mini ? size.numberPx : size.numberPx * 1.5;
 
   // Fit everything (including an overflow past the total mark) inside `width`; layout is linear in width.
-  const first = segmentBarLayout(spec, width);
-  const fit = first.extent > width ? width / first.extent : 1;
-  const layout = fit < 1 ? segmentBarLayout(spec, width * fit) : first;
+  const layout = segmentBarLayout(spec, fittedSegmentBarWidth(spec, width));
   const {places, totalX, overflowPx, extent} = layout;
   const hero = places.find((p) => p.isHero);
   const negative = !!hero?.negative;
@@ -73,8 +73,8 @@ export const SegmentBar: React.FC<SegmentBarProps> = ({frame, start = 0, theme, 
   const calloutFont = textStyle(theme, 'caption', {weight: 'bold', tabular: true}).fontSize as number;
   const calloutW = textWidthPx(theme, 'caption', calloutText, {weight: 'bold', fontPx: calloutFont}) + 2 * space(theme, 4);
   const calloutH = calloutFont + 2 * space(theme, 2);
-  const leader = 14 * u;
-  const topRoom = showMagnifier ? calloutH + leader : 0;
+  const leader = MAGNIFIER_LEADER * u;
+  const topRoom = showMagnifier ? magnifierTopRoom(calloutFont, space(theme, 2), leader) : 0;
   const heroCentre = hero ? hero.x + hero.width / 2 : 0;
   const calloutLeft = Math.max(0, Math.min(width - calloutW, heroCentre - calloutW / 2));
   const mag = showMagnifier ? Math.min(1, Math.max(0, iosSpring(time - (heroStartTime(start, count) + 0.55), 0.5))) : 0;
@@ -103,7 +103,7 @@ export const SegmentBar: React.FC<SegmentBarProps> = ({frame, start = 0, theme, 
         </Glass>
         {negative && <div style={{position: 'absolute', left: totalX - u, top: topRoom - 8 * u, width: 2 * u, height: h + 16 * u, background: toneColor(theme, 'primary')}} />}
       </div>
-      {hero && (
+      {heroLine && hero && (
         <div style={{display: 'flex', alignItems: 'center', gap: space(theme, 3), opacity: Math.min(1, heroP)}}>
           <span style={{...textStyle(theme, 'title', {weight: 'bold', tabular: true}), fontSize: bigNumber, color: toneColor(theme, tones[heroIndex])}}>{valueText(hero.value)}</span>
           {negative && <Icon name="arrow-down" tone="negative" size={bigNumber * 0.8} theme={theme} />}

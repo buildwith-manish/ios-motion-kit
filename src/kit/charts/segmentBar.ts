@@ -151,6 +151,16 @@ export const segmentBarLayout = (spec: SegmentBarSpec, width: number): SegmentBa
   return {places, totalX, overflowPx, extent: totalX + overflowPx, sliverActive: hero_.clamped};
 };
 
+/**
+ * The width SegmentBar lays out at so everything it draws, including an overflow past the total mark, fits in `width`.
+ * Layout is linear in width, so one extra pass finds it. The rendered bar then spans exactly 0..width.
+ * @example const w = fittedSegmentBarWidth(spec, 1840); const layout = segmentBarLayout(spec, w);
+ */
+export const fittedSegmentBarWidth = (spec: SegmentBarSpec, width: number): number => {
+  const extent = segmentBarLayout(spec, width).extent;
+  return extent > width ? (width * width) / extent : width;
+};
+
 /** The hero's rect, in the bar's local space (or shifted by `origin`), so a morph can target it. Undefined without a hero. */
 export const heroSegmentRect = (spec: SegmentBarSpec, width: number, height: number, origin: {x: number; y: number} = {x: 0, y: 0}): Rect | undefined => {
   const layout = segmentBarLayout(spec, width);

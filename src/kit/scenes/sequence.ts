@@ -6,6 +6,7 @@ import {validateValueChange} from './valueShift';
 import {validateVersus} from './versus';
 import {validateRankReveal} from './rankReveal';
 import {validateMoney} from './money';
+import {validateBudgetBar} from './budgetBar';
 
 const finitePositive = (value: number, label: string): void => {
   if (!Number.isFinite(value) || value <= 0) throw new RangeError(`${label} must be finite and positive`);
@@ -33,6 +34,7 @@ export const layoutSceneSequence = (
     validateVersus(scene);
     validateRankReveal(scene);
     validateMoney(scene);
+    validateBudgetBar(scene);
     return scene.duration;
   });
 

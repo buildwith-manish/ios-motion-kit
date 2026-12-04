@@ -11,6 +11,7 @@ import {KitValueShiftCompositions} from './ValueShiftDemo';
 import {KitVersusCompositions} from './VersusDemo';
 import {KitMoneyCompositions} from './MoneyDemo';
 import {KitRankCompositions} from './RankDemo';
+import {KitBudgetCompositions} from './BudgetDemo';
 
 export const SCENE_DEMO_SCENES: readonly SceneDefinition[] = [
   {
@@ -110,6 +111,57 @@ export const SCENE_DEMO_SCENES: readonly SceneDefinition[] = [
     ],
   },
   {
+    id: 'budget-normal',
+    type: 'budgetBar',
+    duration: 7,
+    title: 'Where the monthly budget goes',
+    total: 4000,
+    totalLabel: 'Monthly budget',
+    format: 'usd',
+    hero: 'left',
+    segments: [
+      {id: 'home', label: 'Housing', value: 1500},
+      {id: 'food', label: 'Food', value: 800},
+      {id: 'travel', label: 'Transport', value: 420},
+      {id: 'left', label: 'Left', value: 'remainder'},
+    ],
+  },
+  {
+    id: 'budget-tiny',
+    type: 'budgetBar',
+    duration: 7,
+    title: 'A tiny remainder still reads',
+    total: 4000,
+    totalLabel: 'Monthly budget',
+    format: 'usd',
+    hero: 'left',
+    magnifier: true,
+    segments: [
+      {id: 'home', label: 'Housing', value: 1750},
+      {id: 'food', label: 'Food', value: 980},
+      {id: 'travel', label: 'Transport', value: 615},
+      {id: 'care', label: 'Family care', value: 590},
+      {id: 'left', label: 'Left', value: 'remainder'},
+    ],
+  },
+  {
+    id: 'budget-negative',
+    type: 'budgetBar',
+    duration: 7,
+    title: 'When the parts add up to more',
+    total: 4000,
+    totalLabel: 'Monthly budget',
+    format: 'usd',
+    hero: 'left',
+    segments: [
+      {id: 'home', label: 'Housing', value: 1900},
+      {id: 'food', label: 'Food', value: 890},
+      {id: 'travel', label: 'Transport', value: 640},
+      {id: 'care', label: 'Family care', value: 770},
+      {id: 'left', label: 'Over budget', value: 'remainder'},
+    ],
+  },
+  {
     id: 'end-card',
     type: 'endCard',
     duration: 6,
@@ -203,5 +255,6 @@ export const KitSceneCompositions: React.FC = () => (
   <KitVersusCompositions />
   <KitMoneyCompositions />
   <KitRankCompositions />
+  <KitBudgetCompositions />
   </>
 );

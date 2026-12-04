@@ -14,6 +14,12 @@ export const SEGMENT_RESPONSE = 0.6;
 export const HERO_MAX_OVERSHOOT = 0.12;
 /** After this long past its start the hero spring has settled on 1 (response 0.8, bounce 0.15). */
 export const HERO_SETTLE_SECONDS = 2;
+/** Height of the leader line between the magnifier callout and the sliver it points at (design px, scaled by unit). */
+export const MAGNIFIER_LEADER = 14;
+
+/** Room the magnifier callout takes above the bar: the chip height plus the leader, px. Shared by SegmentBar and the budgetBar layout. */
+export const magnifierTopRoom = (calloutFontPx: number, padY: number, leaderPx: number = MAGNIFIER_LEADER): number =>
+  calloutFontPx + 2 * padY + leaderPx;
 
 const snap = (p: number): number => (Math.abs(p - 1) < 1e-4 ? 1 : p);
 

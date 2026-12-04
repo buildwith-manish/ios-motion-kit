@@ -62,6 +62,7 @@ Series-level marks (a line) have no index, so index and range focus do not dim l
 | `<StartEndWaterfall startValue steps end>` | Glass waterfall with labels >= 36 px and one shared number style; pure layout `flowLayout` (waterfallLayout.ts). |
 | `<StackedBar parts labelMode>` | One glass bar split into parts, chip legend; percents sum to 100 (`stackedShares`). |
 | `<RankChange items stages>` / `<StepChart tiers xMax>` | Bump chart and tier step chart; pure parts `rankPoints`, `rankLineUpTo`, `stepPath`. |
+| `<SegmentBar total segments hero? width>` | One glass bar for a total split into segments; the hero is accent and lands last; `mini` for cards, `magnifier` for a sliver, `heroLine={false}` when a scene shows the figure elsewhere. Mounted as the `budgetBar` scene (`src/kit/scenes/README.md`). Pure parts `segmentBarLayout`, `fittedSegmentBarWidth`, `heroSegmentRect`. |
 
 ## Skins (P2)
 

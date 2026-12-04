@@ -3,6 +3,30 @@
 Newest first. One section per tag; features that were never tagged are listed under their commit range. "Migrating" = what a video repo that uses this kit as a submodule must do. Bump the kit in a video repo with:
 `git -C kit fetch --tags && git -C kit checkout <tag> && git add kit && git commit -m "kit <tag>"` (then `npm ci --prefix kit` if kit/package-lock.json changed).
 
+## segment-bar-v1
+
+One glass bar for a total split into labelled segments, and a `budgetBar` scene that puts it on screen. Everything is
+additive: no existing component, scene or data file changes. Progress: docs/progress/segment-bar.md.
+
+- New `SegmentBar` (`src/kit/charts/SegmentBar.tsx`): a total split into segments, one of them the hero (usually what is
+  left). Hero accent, other segments neutral theme tones; the hero lands last on the shared hero spring; a negative hero
+  keeps true scale, overflows past the total tick and shows a minus and a down arrow; `mini` for cards, `magnifier` for a
+  sliver hero, `heroLine={false}` when a scene shows the figure elsewhere.
+- New pure geometry and motion (`charts/segmentBar.ts`, `charts/segmentMotion.ts`): `segmentBarLayout`,
+  `fittedSegmentBarWidth`, `heroSegmentRect`, `resolveSegmentValues`, `minSliverWidth`, `clampSliver`,
+  `segmentProgress`, `heroStartTime`, `segmentSettleTime`, `magnifierTopRoom`.
+- New scene type `budgetBar`: `{type: 'budgetBar', title, total, segments, hero?, format?, minSliverPx?,
+  minSliverFraction?, magnifier?, totalLabel?, choreo?}` — section title, rolling hero figure, `SegmentBar` full width,
+  optional caption. Scene default `minSliverFraction: 0.04` when there is a hero (the component default stays off).
+  `budgetBarHeroRect(theme, scene)` gives the hero segment's rect for `morph {id, fromRect, toRect}`.
+  `validateBudgetBar` runs from `layoutSceneSequence`. Registered in `EPISODE_SCENE_TYPES` / `EPISODE_REQUIRED_FIELDS`.
+- Demos: `Kit-Budget-Demo[-Vertical]` (normal, tiny and negative remainder), three more scenes in `Kit-Scenes-Demo`, a
+  `SegmentBar` slide in `Kit-Charts-Demo`. Tests: `tests/kit/segmentBar.test.ts`, `tests/kit/budgetBar.test.ts`.
+
+Migrating: none. Nothing changed for existing scenes or components; the only edits to shared code are additive exports
+(`fittedSegmentBarWidth`, `magnifierTopRoom`, `MAGNIFIER_LEADER`) and the new optional `SegmentBar` `heroLine` prop
+(default true, so a bare `<SegmentBar>` draws exactly as before).
+
 ## host-reaction (untagged)
 
 A video-agnostic "host reaction" template: a host figure rises in calm, dissolves to a second expression on a beat, holds, then slides out. The motion is the channel signature and is identical in every video. Everything is additive. Docs: `src/kit/host/README.md`; progress: `docs/progress/host.md`.

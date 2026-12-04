@@ -54,6 +54,7 @@ jobs:
           - { suite: intro-vertical, entry: src/kit/intro/entry.tsx, comp: Kit-Intro-Demo-Vertical, times: '0.5,1.3,2.1,2.9,3.7,4.4' }
           - { suite: charts, entry: src/kit/demo/entry.tsx, comp: 'Kit-Charts-Demo,Kit-Charts-Demo-Vertical,Kit-Charts-Demo-30fps', times: '2.4,5.6,8.8,12,15.2,18.4,21.6,24.8,28,31.2' }
           - { suite: scenes, entry: src/kit/scenes/entry.tsx, comp: Kit-Scenes-Demo, times: '2,7,12,17,22,27' }
+          - { suite: budget, entry: src/kit/scenes/entry.tsx, comp: 'Kit-Budget-Demo,Kit-Budget-Demo-Vertical', times: '2,4.5,6.5' }
           - { suite: morph, entry: src/kit/morph/entry.tsx, comp: Kit-Morph-Demo, times: '1.5,3.4,3.7,4.5,7' }
           - { suite: photos, entry: src/kit/photos/entry.tsx, comp: 'Kit-Photos-Demo,Kit-Photos-Demo-Vertical', times: '1.5,3.5,7,9' }
           - { suite: kinetic, entry: src/kit/text/kineticEntry.tsx, comp: 'Kit-Kinetic-Demo,Kit-Kinetic-Demo-Vertical', times: '1,2.8,3.6,5,6' }

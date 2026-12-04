@@ -122,6 +122,10 @@ jobs:
             entry: src/kit/scenes/entry.tsx
             comp: Kit-Scenes-Demo
             times: 2,7,12,17,22,27
+          - suite: budget
+            entry: src/kit/scenes/entry.tsx
+            comp: Kit-Budget-Demo,Kit-Budget-Demo-Vertical
+            times: 2,4.5,6.5
           - suite: scene-depth
             entry: src/kit/scenes/entry.tsx
             comp: Kit-Scene-Depth-Off,Kit-Scene-Depth-Subtle,Kit-Scene-Depth-Full

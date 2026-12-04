@@ -72,6 +72,7 @@ Topic-agnostic: every label, value, unit and format comes from the scene data. D
 | `longRanking` | `rows [{id,label,value}]` (20-60, in rank order), `highlight?`, `format?` | scrolls to the highlight; 8 rows max (6 landscape) |
 | `breakdown` | `parts [{id,label,value}]`, `labelMode? percent|value`, `highlight?` | stacked bar + chip legend |
 | `valueChange` | `label`, `from`, `to`, `format?`, `deltaMode?`, `invert?`, and the optional `place`, `reason`, `subtitle`, `pin`, `worth`, `adjustments` (below) | one rolling hero number, delta chip, pulse on landing |
+| `budgetBar` | `total`, `segments [{id,label,value:number\|'remainder',tone?}]` (2-8), `hero?`, `format?`, `minSliverPx?`, `minSliverFraction?`, `magnifier?`, `totalLabel?`, `choreo?` | one bar with a hero segment, a big rolling hero figure and an optional caption (below) |
 | `versus` | `a`/`b` `{label,value?,lines?,flag?,pin?}`, `better?`, `winsBy?`, `tieText?`, and optional `rows` (3-8, below) | one metric: winner ringed, verdict pill; with `rows`: a comparison table with a winner per row and an overall result |
 | `rankChange` | `stages`, `items [{id,label,ranks}]`, `highlight?` | bump chart |
 | `stepChart` | `tiers [{from,value}]`, `xMax`, `xFormat?`, `format?` | tiered / threshold values |
@@ -133,6 +134,64 @@ Motion: title, side headers and rows spring in one after another, each row's num
 moment with a short pulse and rings the winning side. The composition drifts slowly (at most 3 px and 1 %), and every element idles on its own period and phase.
 Minimum duration is computed (`versusTimeline`), about 4.3 s for 3 rows and 5.8 s for 8. Demo: `Kit-Versus-Demo`, `Kit-Versus-Demo-Vertical` (`VersusDemo.tsx`,
 data `versusSample.json`: a 3-row scene and an 8-row scene, made-up numbers). Pure helpers: `versus.ts`.
+
+### `budgetBar`: a total split into segments, one of them the hero
+
+A section title, one big hero figure (the hero segment's true value, rolling), the `SegmentBar` full width and an optional
+caption. `breakdown` keeps its two data forms; `budgetBar` is its own type because the hero, the minimum sliver and the
+possible negative remainder change the scene, not just the data.
+
+```json
+{"id": "budget", "type": "budgetBar", "duration": 7, "title": "Where the monthly budget goes",
+ "total": 4000, "totalLabel": "Monthly budget", "format": "usd", "hero": "left", "magnifier": true,
+ "segments": [
+   {"id": "home", "label": "Housing", "value": 1500},
+   {"id": "food", "label": "Food", "value": 800},
+   {"id": "left", "label": "Left", "value": "remainder"}
+ ]}
+```
+
+| field | meaning |
+|---|---|
+| `total` | the whole budget, a finite number above 0 |
+| `segments` | 2 to 8 `{id, label, value}`; one may use `"value": "remainder"` (total minus the others, can be negative), `tone` overrides the colour |
+| `hero` | id of the hero segment (accent, the big number, the morph target). Default: the segment using `"remainder"` |
+| `minSliverPx`, `minSliverFraction` | minimum hero width so a tiny remainder stays visible. Default `minSliverFraction: 0.04` **when there is a hero** (the `SegmentBar` component default stays off); set either to opt out (`0`) |
+| `magnifier` | callout pointing at a hero that needed the minimum sliver (only drawn when it did) |
+| `totalLabel` | caption line under the bar |
+
+The hero figure stays the *true* value even when the minimum sliver made the segment wider than its share; a negative
+remainder shows a minus, a down arrow and "N% over". Motion: title, hero card, rolling figure and bar enter on iOS
+springs (`choreo` spreads them out; without it they overlap tightly), the hero segment lands last with the shared hero
+spring, then the caption. Theme tokens only; layout is inside the title-safe area at 16:9 and 9:16.
+
+Bad data (`NaN`, 0 or negative total, fewer than 2 or more than 8 segments, duplicate ids, a part sum above the total
+without a remainder, a non-hero negative value, a remainder without a hero for `magnifier`, a duration too short) throws
+a `RangeError` naming the scene and the field from `layoutSceneSequence`, before any frame renders. Pure helpers:
+`budgetBar.ts` (`budgetBarSpec`, `budgetBarTimeline`, `budgetBarLayout`, `budgetBarHeroRect`, `validateBudgetBar`).
+Demo: `Kit-Budget-Demo`, `Kit-Budget-Demo-Vertical` (`BudgetDemo.tsx`, data `budgetSample.json`: a normal remainder, a
+tiny one and a negative one, made-up numbers); the same three scenes also run in `Kit-Scenes-Demo`.
+
+**Morph target.** `budgetBarHeroRect(theme, scene)` returns the hero segment's rect in canvas px (the scene's real bar
+width, height and origin), so a shared-element morph can land exactly on the hero segment:
+
+```ts
+// Two adjacent scenes link when their morph ids match (the same pattern as Kit-Morph-Demo).
+const theme = createTheme({canvas: CANVAS.landscape30});
+const budget: BudgetBarSceneData = {id: 'budget', type: 'budgetBar', duration: 7, title: 'Where it goes', total: 4000,
+  segments: [{id: 'rent', label: 'Housing', value: 1500}, {id: 'left', label: 'Left', value: 'remainder'}]};
+const card: Rect = {x: 720, y: 380, width: 480, height: 260, radius: 48};
+const heroRect: Rect = budgetBarHeroRect(theme, budget) ?? card;
+const scenes: SceneDefinition[] = [
+  {id: 'before', type: 'hook', duration: 4, title: 'What is left',
+   morph: {id: 'left', fromRect: card, toRect: card}},
+  {...budget, transition: {kind: 'blurDissolve', duration: 0.8},
+   morph: {id: 'left', fromRect: card, toRect: heroRect}},
+];
+<SceneSequence frame={frame} theme={theme} scenes={scenes} morphs={(id) => (id === 'left' ? <LeftCard /> : null)} />;
+```
+
+The rect is the same one the template draws (`budgetBarLayout` feeds both), so it never drifts from the bar.
 
 ## Motion options on any scene (visual-flex P5)
 
