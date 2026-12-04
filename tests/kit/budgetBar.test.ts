@@ -12,6 +12,7 @@ import {BudgetBarScene} from '../../src/kit/scenes/budgetBarScene';
 import {BUDGET_DEMO_SCENES} from '../../src/kit/scenes/BudgetDemo';
 import {SCENE_DEMO_SCENES} from '../../src/kit/scenes/SceneDemo';
 import {layoutSceneSequence} from '../../src/kit/scenes/sequence';
+import {ChartsDemoFrame} from '../../src/kit/demo/ChartsDemo';
 import type {BudgetBarSceneData, SceneDefinition} from '../../src/kit/scenes/types';
 import {EPISODE_REQUIRED_FIELDS, EPISODE_SCENE_TYPES} from '../../src/kit/project/sceneTypes';
 
@@ -210,6 +211,9 @@ describe('budgetBar registration', () => {
     const block = /export interface BudgetBarSceneData extends SceneBase \{(.*?)\n\}/s.exec(src)?.[1] ?? '';
     const fields = [...block.matchAll(/^ {2}(\w+): /gm)].map((f) => f[1]).filter((f) => f !== 'type');
     expect(fields).toEqual([...EPISODE_REQUIRED_FIELDS.budgetBar]);
+  });
+  it('renders the charts demo SegmentBar slide (the QA motion audit renders every slide)', () => {
+    expect(() => renderToStaticMarkup(React.createElement(ChartsDemoFrame, {frame: 34, theme: themes[0]}))).not.toThrow();
   });
   it('registers the demo in the scenes suite', () => {
     expect((SCENE_DEMO_SCENES as readonly SceneDefinition[]).filter((s) => s.type === 'budgetBar').map((s) => s.id)).toEqual(['budget-normal', 'budget-tiny', 'budget-negative']);

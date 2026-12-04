@@ -146,7 +146,7 @@ export const ChartsDemoFrame: React.FC<ChartsDemoProps & {frame: number}> = ({fr
     default:
       body = (
         <div style={{width: W, display: 'flex', flexDirection: 'column', gap: 32 * u}}>
-          <SegmentBar frame={f} start={0.2} theme={theme} width={W} total={3900} format="usd" magnifier
+          <SegmentBar frame={f} start={0.2} theme={theme} width={W} total={3900} format="usd" magnifier hero="left"
             segments={[{id: 'housing', label: 'Housing', value: 1850}, {id: 'food', label: 'Food', value: 620}, {id: 'transport', label: 'Transport', value: 480}, {id: 'left', label: 'Left', value: 'remainder'}]} />
         </div>
       );
