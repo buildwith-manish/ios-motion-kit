@@ -24,3 +24,4 @@ export {CHART_SKINS, isChartSkin, validateChartSkin, skinSpec, skinThickness, pa
 export {bodyPaint, type BodyPaint} from './skinPaint';
 export * from './more';
 export {segmentBarLayout, heroSegmentRect, resolveSegmentValues, minSliverWidth, clampSliver, DEFAULT_OVERFLOW_CAP, type SegmentInput, type SegmentBarSpec, type SegmentPlace, type SegmentBarLayout, type Rect as SegmentRect} from './segmentBar';
+export {segmentProgress, segmentBarSizing, heroStartTime, segmentSettleTime, SEGMENT_STAGGER, SEGMENT_RESPONSE, HERO_MAX_OVERSHOOT, HERO_SETTLE_SECONDS} from './segmentMotion';

@@ -1,4 +1,5 @@
 import {describe, expect, it} from 'vitest';
+import {HERO_MAX_OVERSHOOT, HERO_SETTLE_SECONDS, SEGMENT_STAGGER, heroStartTime, segmentBarSizing, segmentProgress, segmentSettleTime} from '../../src/kit/charts/segmentMotion';
 import {clampSliver, heroSegmentRect, minSliverWidth, resolveSegmentValues, segmentBarLayout, type SegmentBarSpec} from '../../src/kit/charts/segmentBar';
 
 const spec = (over: Partial<SegmentBarSpec> = {}): SegmentBarSpec => ({
@@ -93,5 +94,52 @@ describe('segmentBar hero rect', () => {
     expect(r?.x).toBeCloseTo(1000);
     expect(r?.width).toBeCloseTo(200);
     expect(heroSegmentRect(spec({hero: undefined, segments: [{id: 'a', label: 'A', value: 400}, {id: 'b', label: 'B', value: 600}]}), 1000, 100)).toBeUndefined();
+  });
+});
+
+describe('segmentBar motion', () => {
+  const N = 4;
+  it('is 0 before its start and 1 once settled, for every segment', () => {
+    for (let i = 0; i < N; i++) {
+      const hero = i === N - 1;
+      expect(segmentProgress(0.4 - 0.01, 0.5, i, N, hero)).toBe(0);
+      expect(segmentProgress(segmentSettleTime(0.5, N) + 0.01, 0.5, i, N, hero)).toBe(1);
+    }
+  });
+  it('staggers non-hero segments in order and starts the hero after all of them', () => {
+    const t = 0.5 + 0.2;
+    const p = [0, 1, 2].map((i) => segmentProgress(t, 0.5, i, N, false));
+    expect(p[0]).toBeGreaterThan(p[1]);
+    expect(p[1]).toBeGreaterThan(p[2]);
+    expect(heroStartTime(0.5, N)).toBeGreaterThan(0.5 + (N - 1) * SEGMENT_STAGGER);
+    expect(segmentProgress(heroStartTime(0.5, N) - 0.001, 0.5, N - 1, N, true)).toBe(0);
+  });
+  it('lands the hero last', () => {
+    const reach = (i: number, hero: boolean) => {
+      for (let t = 0; t < 4; t += 1 / 120) if (segmentProgress(t, 0, i, N, hero) >= 0.98) return t;
+      return Infinity;
+    };
+    const heroAt = reach(N - 1, true);
+    for (let i = 0; i < N - 1; i++) expect(reach(i, false)).toBeLessThan(heroAt);
+  });
+  it('overshoots 1 on the hero (capped), then settles on 1; others never pass 1', () => {
+    let max = 0;
+    for (let t = 0; t < 4; t += 1 / 240) max = Math.max(max, segmentProgress(t, 0, N - 1, N, true));
+    expect(max).toBeGreaterThan(1);
+    expect(max).toBeLessThanOrEqual(1 + HERO_MAX_OVERSHOOT + 1e-9);
+    for (let t = 0; t < 4; t += 1 / 240) expect(segmentProgress(t, 0, 0, N, false)).toBeLessThanOrEqual(1);
+    expect(segmentProgress(heroStartTime(0, N) + HERO_SETTLE_SECONDS, 0, N - 1, N, true)).toBe(1);
+  });
+  it('is deterministic', () => {
+    for (const t of [0, 0.3, 0.77, 1.4, 3]) expect(segmentProgress(t, 0.2, 2, N, true)).toBe(segmentProgress(t, 0.2, 2, N, true));
+  });
+  it('sizes mini bars slim with no legend, and keeps numbers >= 36 px', () => {
+    const mini = segmentBarSizing(true, 1);
+    const full = segmentBarSizing(false, 1);
+    expect(mini.showLegend).toBe(false);
+    expect(full.showLegend).toBe(true);
+    expect(mini.barHeight).toBeLessThan(full.barHeight);
+    expect(mini.numberPx).toBeGreaterThanOrEqual(36);
+    expect(segmentBarSizing(true, 1, 50, true)).toMatchObject({barHeight: 50, showLegend: true});
   });
 });
