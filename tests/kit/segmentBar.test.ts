@@ -92,6 +92,6 @@ describe('segmentBar hero rect', () => {
     const r = heroSegmentRect(spec({segments: [{id: 'a', label: 'A', value: 1200}, {id: 'left', label: 'L', value: 'remainder'}]}), 1000, 100);
     expect(r?.x).toBeCloseTo(1000);
     expect(r?.width).toBeCloseTo(200);
-    expect(heroSegmentRect(spec({hero: undefined}), 1000, 100)).toBeUndefined();
+    expect(heroSegmentRect(spec({hero: undefined, segments: [{id: 'a', label: 'A', value: 400}, {id: 'b', label: 'B', value: 600}]}), 1000, 100)).toBeUndefined();
   });
 });
