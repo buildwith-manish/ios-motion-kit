@@ -1,5 +1,5 @@
 import {describe, expect, it} from 'vitest';
-import {HERO_MAX_OVERSHOOT, HERO_SETTLE_SECONDS, SEGMENT_STAGGER, heroStartTime, segmentBarSizing, segmentProgress, segmentSettleTime} from '../../src/kit/charts/segmentMotion';
+import {HERO_MAX_OVERSHOOT, HERO_SETTLE_SECONDS, SEGMENT_STAGGER, heroStartTime, segmentBarSizing, segmentProgress, segmentSettleTime, withMinus} from '../../src/kit/charts/segmentMotion';
 import {clampSliver, heroSegmentRect, minSliverWidth, resolveSegmentValues, segmentBarLayout, type SegmentBarSpec} from '../../src/kit/charts/segmentBar';
 
 const spec = (over: Partial<SegmentBarSpec> = {}): SegmentBarSpec => ({
@@ -141,5 +141,15 @@ describe('segmentBar motion', () => {
     expect(mini.barHeight).toBeLessThan(full.barHeight);
     expect(mini.numberPx).toBeGreaterThanOrEqual(36);
     expect(segmentBarSizing(true, 1, 50, true)).toMatchObject({barHeight: 50, showLegend: true});
+  });
+});
+
+describe('segmentBar minus sign', () => {
+  it('adds a minus to a negative figure that lacks one and leaves the rest alone', () => {
+    expect(withMinus('$200', -200)).toBe('\u2212$200');
+    expect(withMinus('\u2212$200', -200)).toBe('\u2212$200');
+    expect(withMinus('-200', -200)).toBe('-200');
+    expect(withMinus('($200)', -200)).toBe('($200)');
+    expect(withMinus('$200', 200)).toBe('$200');
   });
 });

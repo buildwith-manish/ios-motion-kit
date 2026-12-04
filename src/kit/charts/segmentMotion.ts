@@ -42,3 +42,6 @@ export const segmentBarSizing = (mini: boolean, u: number, barHeight?: number, l
   showLegend: legend ?? !mini,
   numberPx: Math.max(36, 36 * u),
 });
+
+/** A negative figure always shows a minus sign, whatever the format (accounting parentheses already say it). */
+export const withMinus = (text: string, value: number): string => (value < 0 && !/^[\s(]*[-\u2212\u2013]/.test(text) && !text.trimStart().startsWith('(') ? `\u2212${text}` : text);
