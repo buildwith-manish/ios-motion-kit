@@ -14,6 +14,7 @@ import type {EmphasisFocus} from '../charts/emphasis';
 import type {ObjectOptions, PhotoSource, PlateOptions} from '../photos/types';
 import type {BakedCityId, HighlightRegionInput, MapLevel} from './regionData';
 import type {IconName} from '../icons';
+import type {RevealStackOptions} from '../reveal/revealStack';
 
 export interface SceneTransition {
   kind?: TransitionKind;
@@ -64,6 +65,10 @@ export interface StatSceneData extends SceneBase {
   delta?: string;
   /** Opt-in choreography (staggered enter). Default off. */
   choreo?: boolean;
+  /** Opt-in RevealStack presentation. Default off. With `from`, the prior value stacks behind the current one. */
+  stack?: boolean;
+  /** RevealStack depth, orientation and variation options. Only used when `stack` is true. */
+  stackOptions?: RevealStackOptions;
 }
 
 /** Where a ranked item is: a US state (USPS code, FIPS or name; drawn as a locator on the US tile map) or a city (name, optional state; drawn as a pin chip). */
@@ -115,6 +120,10 @@ export interface RankingSceneData extends SceneBase {
   timing?: RankTimingPreset | RankTimingSpec;
   /** Countdown form: draw a CountdownRail (count..1) in the top-right of the header band, lit in step with the reveals. Default off. The band is kept free either way, so a CountdownRail you place yourself at the default corner never overlaps the scene. */
   rail?: boolean;
+  /** Countdown form: opt-in RevealStack presentation. Default off; the existing hero-plus-list rail form is unchanged. */
+  stack?: boolean;
+  /** RevealStack depth, orientation and variation options. Only used when `stack` is true. */
+  stackOptions?: RevealStackOptions;
 }
 
 export interface ComparisonSceneData extends SceneBase {

@@ -101,7 +101,7 @@ const SceneTemplateBody: React.FC<{frame: number; theme: Theme; placement: Scene
     case 'hook':
       return <Hook frame={frame} start={start} theme={theme} title={scene.title} eyebrow={scene.eyebrow} body={scene.body} />;
     case 'stat':
-      return <StatCard frame={frame} start={start} theme={theme} label={scene.label} value={scene.value} from={scene.from} format={scene.format} prefix={scene.prefix} suffix={scene.suffix} decimals={scene.decimals} delta={scene.delta} choreo={scene.choreo} />;
+      return <StatCard frame={frame} start={start} theme={theme} label={scene.label} value={scene.value} from={scene.from} format={scene.format} prefix={scene.prefix} suffix={scene.suffix} decimals={scene.decimals} delta={scene.delta} choreo={scene.choreo} stack={scene.stack} stackOptions={scene.stackOptions} />;
     case 'ranking':
       if (scene.items) return <RankRevealScene frame={frame} start={start} theme={theme} scene={scene} />;
       return <Ranking frame={frame} start={start} theme={theme} title={scene.title} data={scene.data ?? []} highlight={scene.highlight} choreo={scene.choreo} />;

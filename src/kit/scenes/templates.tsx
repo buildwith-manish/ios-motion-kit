@@ -10,6 +10,9 @@ import type {Theme} from '../tokens';
 import {rgba} from '../tokens/color';
 import {PlatformTapDemo} from '../production/PlatformEndCard';
 import type {EndCardPlatform} from '../production/logic';
+import {RankCard} from '../reveal/RankCard';
+import {RevealStack} from '../reveal/RevealStack';
+import type {RevealStackOptions} from '../reveal/revealStack';
 
 /** Opt-in choreography: fade and rise 18px as the item's progress goes 0 -> 1. */
 export const choreoStyle = (item: ChoreoItem | undefined, time: number): React.CSSProperties => {
@@ -96,11 +99,56 @@ export interface StatCardProps extends SceneTemplateProps {
   delta?: string;
   /** Opt-in staggered enter for label, number and delta. Default off (unchanged behavior). */
   choreo?: boolean;
+  /** Opt-in RevealStack presentation. Default off. */
+  stack?: boolean;
+  stackOptions?: RevealStackOptions;
 }
 
-export const StatCard: React.FC<StatCardProps> = ({frame, start, theme, label, value, from, format, prefix, suffix, decimals, delta, choreo}) => {
+export const StatCard: React.FC<StatCardProps> = ({frame, start, theme, label, value, from, format, prefix, suffix, decimals, delta, choreo, stack, stackOptions}) => {
   const u = unit(theme);
   const time = frame / theme.canvas.fps;
+  if (stack) {
+    const revealTimes = from === undefined ? [start + 0.2] : [start + 0.2, start + 0.65];
+    const values = from === undefined ? [value] : [from, value];
+    const currentIndex = values.length - 1;
+    const orientation = stackOptions?.orientation ?? (theme.canvas.height > theme.canvas.width ? 'topRail' : 'stack');
+    const items = values.map((itemValue, index) => ({
+      id: index === currentIndex ? 'current' : 'previous',
+      content: (
+        <RankCard
+          theme={theme}
+          kitRole={index === currentIndex ? 'hero' : 'secondary'}
+          rank={index === currentIndex ? 'NOW' : 'FROM'}
+          title={label}
+          heroNumber={
+            <NumberText
+              frame={frame}
+              start={revealTimes[index]}
+              duration={index === currentIndex && from !== undefined ? 0.9 : 0.45}
+              theme={theme}
+              to={itemValue}
+              from={index === currentIndex ? from ?? 0 : itemValue}
+              format={format}
+              prefix={prefix}
+              suffix={suffix}
+              decimals={decimals}
+              role="number"
+              fontSize={104 * u}
+            />
+          }
+        >
+          {index === currentIndex && delta ? <div style={{...textStyle(theme, 'caption', {color: 'accent', weight: 'bold'})}}>{delta}</div> : null}
+        </RankCard>
+      ),
+    }));
+    return (
+      <SceneLayout frame={frame} start={start} theme={theme}>
+        <div style={{width: '100%', height: Math.min(safeRect(theme, 'title').height, 560 * u), display: 'flex', justifyContent: 'center'}}>
+          <RevealStack frame={frame} theme={theme} items={items} currentIndex={currentIndex} revealTimes={revealTimes} width={Math.min(1120 * u, safeRect(theme, 'title').width)} height={Math.min(560 * u, safeRect(theme, 'title').height)} {...stackOptions} orientation={orientation} />
+        </div>
+      </SceneLayout>
+    );
+  }
   const c = choreo ? enterStack(3, {start: start + 0.05, stagger: 0.1}) : [];
   return (
     <SceneLayout frame={frame} start={start} theme={theme}>

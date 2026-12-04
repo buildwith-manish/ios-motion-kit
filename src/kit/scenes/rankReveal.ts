@@ -5,6 +5,7 @@ import {FORMAT_PRESETS, type FormatPresetName, type FormatSpec} from '../text/fo
 import {stateRow} from './regionData';
 import {iosEase, SPRING, emphasize, iosSpring} from '../motion';
 import {idleShift} from './valueShift';
+import {validateRevealStackOptions} from '../reveal/revealStack';
 import type {RankCountdownItem, RankTimingPreset, RankTimingSpec, RankingSceneData, SceneDefinition} from './types';
 
 export const MIN_RANK_ITEMS = 3;
@@ -29,6 +30,8 @@ export const validateRankReveal = (scene: SceneDefinition): void => {
   const s = scene as RankingSceneData;
   if (s.items === undefined) {
     for (const key of ['count', 'better', 'format', 'rail', 'timing'] as const) if (s[key] !== undefined) bad(s, `${key} needs items (the countdown form)`);
+    if (s.stack === true) bad(s, 'stack needs items (the countdown form)');
+    if (s.stackOptions !== undefined) bad(s, 'stackOptions needs items (the countdown form)');
     return;
   }
   if (!text(s.title)) bad(s, 'title is required');
@@ -61,6 +64,9 @@ export const validateRankReveal = (scene: SceneDefinition): void => {
   }
   if (s.better !== undefined && s.better !== 'higher' && s.better !== 'lower') bad(s, `better must be "higher" or "lower" (got ${JSON.stringify(s.better)})`);
   if (s.rail !== undefined && typeof s.rail !== 'boolean') bad(s, 'rail must be true or false');
+  if (s.stack !== undefined && typeof s.stack !== 'boolean') bad(s, 'stack must be true or false');
+  if (s.stackOptions !== undefined && s.stack !== true) bad(s, 'stackOptions needs stack: true');
+  if (s.stackOptions !== undefined) validateRevealStackOptions(s.stackOptions, `Scene "${String(s.id)}" stackOptions`);
   validateTiming(s);
   if (badFormat(s.format)) bad(s, `format must be a preset name (${Object.keys(FORMAT_PRESETS).join(', ')}) or a format object (got ${JSON.stringify(s.format)})`);
 };

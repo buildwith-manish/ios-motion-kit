@@ -22,6 +22,7 @@ export * from './scenes';
 export * from './morph';
 export * from './host';
 export * from './intro';
+export * from './reveal';
 export * from './map';
 export * from './charts';
 export * from './data/manifest';

@@ -20,6 +20,11 @@ const duration = sceneSequenceDuration(scenes); // seconds
 atmosphere; use `transition: false` or `atmosphere: false` to disable either. `fitSceneTitle` provides conservative
 title sizing within the theme's safe area.
 
+`stat` and the countdown form of `ranking` also accept `stack: true` (default off) plus optional `stackOptions`
+(`maxVisibleDepth`, `orientation`, `variation`, and spring responses). This uses `kit/reveal`'s `RevealStack` and
+`RankCard`; the existing ranking hero/list form and `rail: true` `CountdownRail` remain unchanged. The stat form
+stacks `from` behind `value` when `from` is present. Details: `src/kit/reveal/README.md`.
+
 `layoutSceneSequence`, `sceneSequenceDuration`, and `sceneSequenceFrames` are pure timeline helpers. Adjacent
 transitions may not overlap inside a scene; invalid durations, ids, or transition settings throw a `RangeError`.
 `SceneSequence` composes the kit's `TransitionScene`, optional `Atmosphere`, and optional `Finish`.

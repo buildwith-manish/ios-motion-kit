@@ -7,6 +7,7 @@ import {Icon} from '../icons';
 import {TILE_GRID_CELLS, tileGridLayout} from '../map/tileGridLayout';
 import {CountdownRail} from '../production/CountdownRail';
 import {formatNumber} from '../text/format';
+import {NumberText} from '../text/NumberText';
 import {buildRollSegments, rollValueAt} from '../text/numberRoll';
 import {radius, space, textStyle, unit} from '../tokens';
 import type {Theme} from '../tokens';
@@ -15,6 +16,8 @@ import {rankHeroMotion, rankRevealMotion, rankTimeline, resolveRankReveal, type 
 import {rankCityText, rankRevealLayout, rankShapeKind, rankStateCode, RANK_SCALE, type RankRevealLayout} from './rankRevealLayout';
 import type {SceneTemplateProps} from './templates';
 import type {RankingSceneData} from './types';
+import {RankCard} from '../reveal/RankCard';
+import {RevealStack} from '../reveal/RevealStack';
 
 /** Opacity other rows dim to when #1 lands. Never below the theme's contrast-checked dim floor; 0.75 keeps the rank numbers of rows 2 and 3 at 4.5:1 or better on the list glass (0.55 measured 3.9 to 4.3). */
 export const RANK_DIM_TO = 0.75;
@@ -88,6 +91,68 @@ export const RankRevealScene: React.FC<SceneTemplateProps & {scene: RankingScene
   });
   const curId = cur >= 0 ? rv.revealOrder[cur].item.id : undefined;
   const rowOpacity = (rank: number): number => (rank === 1 ? 1 : 1 - (1 - floor) * m.dim);
+
+  if (scene.stack) {
+    const stackOptions = scene.stackOptions ?? {};
+    const currentIndex = Math.max(0, cur);
+    const stackItems = rv.revealOrder.map((ranked, index) => {
+      const item = ranked.item;
+      const code = rankStateCode(item);
+      const city = rankCityText(item);
+      const label = code ?? (city ? city.slice(0, 2).toUpperCase() : item.name.slice(0, 2).toUpperCase());
+      return {
+        id: item.id,
+        content: (
+          <RankCard
+            theme={theme}
+            kitRole={index === currentIndex ? 'hero' : 'secondary'}
+            rank={`#${ranked.rank}`}
+            monogram={{id: item.id, label, size: 'lg', borderTint: 'a'}}
+            title={item.name}
+            heroNumber={<NumberText frame={frame} start={tl.reveals[index]} duration={ranked.rank === 1 ? 1.6 : 0.9} theme={theme} to={item.value} format={rv.spec} role="number" fontSize={116 * u} />}
+          >
+            {(item.icon || code || city) && (
+              <div style={{display: 'flex', alignItems: 'center', gap: space(theme, 3), ...textStyle(theme, 'caption', {color: 'secondary'})}}>
+                {item.icon && <Icon name={item.icon} size={32 * u} tone="secondary" theme={theme} />}
+                <span>{code ?? city ?? ''}</span>
+              </div>
+            )}
+          </RankCard>
+        ),
+      };
+    });
+    const railNumbers = Array.from({length: n}, (_, i) => n - i);
+    const railCur = Math.max(0, cur);
+    const rail = scene.rail ? (
+      <div style={{position: 'absolute', top: 0, right: 0, width: L.railW, height: L.railH}}>
+        <CountdownRail frame={frame} theme={theme} variant="glass" numbers={railNumbers} current={rv.revealOrder[railCur].rank} at={tl.reveals[railCur]} prev={railCur > 0 ? rv.revealOrder[railCur - 1].rank : undefined} corner={false} style={{position: 'absolute', right: 0, top: 0}} />
+      </div>
+    ) : null;
+    return (
+      <div style={{position: 'absolute', left: L.box.left, top: L.box.top, width: L.box.width, height: L.box.height, boxSizing: 'border-box', display: 'flex', flexDirection: 'column', gap: L.gap}}>
+        <div style={{position: 'relative', height: L.headerH, flex: 'none'}}>
+          <div data-kit-role="secondary" style={{position: 'absolute', left: 0, bottom: 0, width: L.titleW, opacity: m.title, transform: `translateY(${(1 - m.title) * 18 * u + m.idle.title * 2 * u}px)`}}>
+            <div style={{...textStyle(theme, 'title', {weight: 'bold'}), fontSize: L.titleFont, lineHeight: 1.06, maxWidth: '100%'}}>{scene.title}</div>
+          </div>
+          {rail}
+        </div>
+        <div style={{height: L.mainH, flex: 'none'}}>
+          <RevealStack
+            frame={frame}
+            theme={theme}
+            items={stackItems}
+            currentIndex={currentIndex}
+            revealTimes={tl.reveals}
+            width={L.box.width}
+            height={L.mainH}
+            {...stackOptions}
+            orientation={stackOptions.orientation ?? (L.portrait ? 'topRail' : 'stack')}
+            variation={stackOptions.variation ?? 'none'}
+          />
+        </div>
+      </div>
+    );
+  }
 
   // The running list re-ranks with FLIP: each reveal adds the new best-so-far row at the top and the others slide down.
   const rankById = new Map(rv.ranked.map((r) => [r.item.id, r.rank]));

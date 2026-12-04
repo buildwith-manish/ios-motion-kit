@@ -7,9 +7,19 @@ import {validateVersus} from './versus';
 import {validateRankReveal} from './rankReveal';
 import {validateMoney} from './money';
 import {validateBudgetBar} from './budgetBar';
+import {validateRevealStackOptions} from '../reveal/revealStack';
 
 const finitePositive = (value: number, label: string): void => {
   if (!Number.isFinite(value) || value <= 0) throw new RangeError(`${label} must be finite and positive`);
+};
+
+const validateStackScene = (scene: SceneDefinition): void => {
+  if (scene.type !== 'stat' && scene.type !== 'ranking') return;
+  const stack = scene.stack;
+  if (stack !== undefined && typeof stack !== 'boolean') throw new RangeError(`Scene "${scene.id}": stack must be true or false`);
+  if (scene.stackOptions !== undefined && stack !== true) throw new RangeError(`Scene "${scene.id}": stackOptions needs stack: true`);
+  if (scene.stackOptions !== undefined) validateRevealStackOptions(scene.stackOptions, `Scene "${scene.id}" stackOptions`);
+  if (stack === true && scene.type === 'ranking' && !scene.items) throw new RangeError(`Scene "${scene.id}": stack needs items (the countdown form)`);
 };
 
 /** Computes absolute scene intervals; transition windows overlap the outgoing and incoming scenes. */
@@ -33,6 +43,7 @@ export const layoutSceneSequence = (
     validateValueChange(scene);
     validateVersus(scene);
     validateRankReveal(scene);
+    validateStackScene(scene);
     validateMoney(scene);
     validateBudgetBar(scene);
     return scene.duration;

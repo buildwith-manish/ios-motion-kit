@@ -3,6 +3,20 @@
 Newest first. One section per tag; features that were never tagged are listed under their commit range. "Migrating" = what a video repo that uses this kit as a submodule must do. Bump the kit in a video repo with:
 `git -C kit fetch --tags && git -C kit checkout <tag> && git add kit && git commit -m "kit <tag>"` (then `npm ci --prefix kit` if kit/package-lock.json changed).
 
+## reveal-stack-v1
+
+An opt-in card-stack reveal for countdown rankings and stats. New `RevealStack` and `RankCard` live in
+`src/kit/reveal/`, with pure depth geometry, reveal timing and per-card variation helpers. Cards scale and offset by
+depth, fade behind the active card, slam in on an iOS spring and push the previous card back one depth.
+
+- `RankCard` provides rank, optional `MonogramTile` with a theme-tint border, title, hero-number and children slots.
+- `stack: true` on `stat` and countdown `ranking` scenes enables the new presentation; `stackOptions` controls
+  `maxVisibleDepth`, `orientation` (`stack`, `topRail`, `bottomRail`) and `variation` (`none`, `alternate`, `left`,
+  `right`). The existing ranking list and `CountdownRail` remain the defaults and continue to work with `rail: true`.
+- Demo compositions: `Kit-RevealStack-Demo`, `Kit-RevealStack-Demo-Vertical`; tests: `tests/kit/revealStack.test.ts`.
+
+Migrating: none. `stack` defaults to off and existing scenes render unchanged.
+
 ## segment-bar-v1
 
 One glass bar for a total split into labelled segments, and a `budgetBar` scene that puts it on screen. Everything is

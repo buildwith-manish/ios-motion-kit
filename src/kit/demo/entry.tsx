@@ -31,8 +31,9 @@ import {KitUiCompositions as KitUiRoot} from '../ui/UiDemo';
 import {KitSceneCompositions as KitSceneRoot} from '../scenes/SceneDemo';
 import {KitDeviceCompositions as KitDeviceRoot} from '../device/DeviceDemo';
 import {KitEpisodeCompositions as KitEpisodeRoot} from '../project/EpisodeDemo';
+import {KitRevealStackCompositions} from '../reveal/RevealStackDemo';
 
-registerRoot(withKitFonts(() => <KitAllCompositions />));
+registerRoot(withKitFonts(() => <><KitAllCompositions /><KitRevealStackCompositions /></>));
 export {KitNumberRollCompositions} from './NumberRollDemo';
 export {KitFinishCompositions} from './FinishDemo';
 export {KitIconsCompositions} from '../icons/IconsDemo';
