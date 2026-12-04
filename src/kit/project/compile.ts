@@ -4,7 +4,7 @@ import {bindDatasetIds, resolveBind} from './bind';
 import {resolvePackLook} from '../styles/build';
 import type {PackOverrides} from '../styles/types';
 import {EPISODE_CANVAS, EPISODE_LOOK_PRESETS, EPISODE_PRESETS, EpisodePresetError} from './presets';
-import {EPISODE_NUMERIC_FIELDS, EPISODE_REQUIRED_FIELDS, EPISODE_SOURCE_SLOT_TYPES} from './sceneTypes';
+import {EPISODE_NUMERIC_FIELDS, EPISODE_REQUIRED_FIELDS, EPISODE_REQUIRED_ONE_OF, EPISODE_SOURCE_SLOT_TYPES} from './sceneTypes';
 import {checkEpisode} from './validate';
 import {EpisodeError, type EpisodeContext, type EpisodeIssue, type EpisodeProject, type EpisodeScene} from './types';
 
@@ -80,6 +80,8 @@ export const compileEpisode = (project: unknown, ctx: EpisodeContext): CompiledE
     if (typeof raw.motionTier === 'string' && scene.motionTier === undefined) scene.motionTier = raw.motionTier;
     for (const k of ['plate', 'object'] as const) if (!(k === 'object' && s.type === 'device') && raw[k] !== undefined && scene[k] === undefined) scene[k] = clone(raw[k]);
     for (const f of EPISODE_REQUIRED_FIELDS[String(s.type)] ?? []) if (scene[f] === undefined) fail(`${path}.props.${f}`, `scene "${s.id}" (${String(s.type)}) is missing "${f}"`);
+    const oneOf = EPISODE_REQUIRED_ONE_OF[String(s.type)] ?? [];
+    if (oneOf.length && !oneOf.some((f) => scene[f] !== undefined)) fail(`${path}.props.${oneOf[0]}`, `scene "${s.id}" (${String(s.type)}) needs one of ${oneOf.map((f) => `"${f}"`).join(' or ')}`);
     if (String(s.type) === 'intro' && scene.channelPack === undefined) scene.channelPack = clone(p.channelPack);
     const sceneSkin = (s as {skin?: string}).skin ?? p.skin;
     if (sceneSkin && scene.skin === undefined && String(s.type) === 'chartHeadline') scene.skin = sceneSkin;

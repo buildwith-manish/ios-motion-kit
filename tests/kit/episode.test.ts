@@ -1,6 +1,6 @@
 import {readFileSync} from 'node:fs';
 import {describe, expect, it} from 'vitest';
-import {EPISODE_REQUIRED_FIELDS, EPISODE_SCENE_TYPES, EpisodeError, checkEpisode, compileEpisode, compileEpisodeOrDraft, resolveBind} from '../../src/kit/project';
+import {EPISODE_REQUIRED_FIELDS, EPISODE_REQUIRED_ONE_OF, EPISODE_SCENE_TYPES, EpisodeError, checkEpisode, compileEpisode, compileEpisodeOrDraft, resolveBind} from '../../src/kit/project';
 import project from '../../src/kit/project/sample/video.project.json';
 import manifest from '../../src/kit/project/sample/data.manifest.json';
 import ranking from '../../src/kit/project/sample/data/sample-ranking.json';
@@ -29,6 +29,13 @@ describe('episode project', () => {
   it('reports a missing required field with its path', () => {
     const issues = checkEpisode(withScenes([{id: 'a', type: 'valueChange', duration: 3, props: {label: 'x'}, bind: {from: 'sample-change.before', to: 'sample-change.after'}}]), ctx);
     expect(issues.map((i) => i.path)).toEqual(['scenes[0].props.title']);
+  });
+
+  it('accepts either ranking form and rejects a ranking with neither', () => {
+    expect(EPISODE_REQUIRED_ONE_OF.ranking).toEqual(['data', 'items']);
+    const items = [{id: 'a', name: 'Alpha', value: 1}, {id: 'b', name: 'Bravo', value: 2}, {id: 'c', name: 'Charlie', value: 3}];
+    expect(checkEpisode(withScenes([{id: 'a', type: 'ranking', duration: 20, props: {title: 'Stack', items}}]), ctx)).toEqual([]);
+    expect(checkEpisode(withScenes([{id: 'a', type: 'ranking', duration: 20, props: {title: 'Stack'}}]), ctx).map((i) => i.path)).toEqual(['scenes[0].props.data']);
   });
 
   it('resolves dotted paths, indexes and slices', () => {

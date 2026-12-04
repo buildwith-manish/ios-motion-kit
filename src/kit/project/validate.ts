@@ -1,6 +1,6 @@
 import {bindDatasetId, bindDatasetIds, resolveBind} from './bind';
 import {EPISODE_PRESETS} from './presets';
-import {EPISODE_REQUIRED_FIELDS} from './sceneTypes';
+import {EPISODE_REQUIRED_FIELDS, EPISODE_REQUIRED_ONE_OF} from './sceneTypes';
 import {checkPropsDensity} from '../styles/density';
 import {resolvePackLook, validateLook} from '../styles/build';
 import {unknownNameMessage, validNames, type RegistryKind} from './registries';
@@ -77,6 +77,8 @@ export const checkEpisode = (project: unknown, ctx: EpisodeContext): EpisodeIssu
     if (hasType && typeof raw.type === 'string' && EPISODE_REQUIRED_FIELDS[raw.type]) {
       const have = new Set([...Object.keys(isObj(raw.props) ? raw.props : {}), ...Object.keys(isObj(raw.bind) ? raw.bind : {})]);
       for (const f of EPISODE_REQUIRED_FIELDS[raw.type]) if (!have.has(f)) add(`${p}.props.${f}`, `scene type "${raw.type}" needs "${f}" (in props or bind)`);
+      const oneOf = EPISODE_REQUIRED_ONE_OF[raw.type];
+      if (oneOf && !oneOf.some((f) => have.has(f))) add(`${p}.props.${oneOf[0]}`, `scene type "${raw.type}" needs one of ${oneOf.map((f) => `"${f}"`).join(' or ')} (in props or bind)`);
     }
     if (hasPreset) {
       const preset = typeof raw.preset === 'string' ? EPISODE_PRESETS[raw.preset] : undefined;
