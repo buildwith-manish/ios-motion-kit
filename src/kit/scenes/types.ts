@@ -648,7 +648,7 @@ export interface DeviceSceneData extends SceneBase {
   /** appScreen: generic text fields that type in, followed by a rolling numeric result. Times are seconds from scene start. */
   fields?: readonly AppScreenField[];
   result?: AppScreenResult;
-  /** Replaces the mock app screen inside the device frame with a public asset or absolute recording URL. */
+  /** Replaces the mock app screen in the same box with a public asset or absolute recording URL. */
   capture?: AppScreenCapture;
 }
 
