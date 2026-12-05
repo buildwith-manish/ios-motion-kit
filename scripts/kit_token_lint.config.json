@@ -17,7 +17,8 @@
     "src/kit/charts/moreEntry.tsx",
     "src/kit/gallery",
     "src/kit/photos",
-    "src/kit/reveal"
+    "src/kit/reveal",
+    "src/kit/motion"
   ],
   "allowHex": [
     "src/kit/styles/palettes.ts"
