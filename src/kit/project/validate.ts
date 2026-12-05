@@ -1,6 +1,6 @@
 import {bindDatasetId, bindDatasetIds, resolveBind} from './bind';
 import {EPISODE_PRESETS} from './presets';
-import {EPISODE_REQUIRED_FIELDS, EPISODE_REQUIRED_ONE_OF} from './sceneTypes';
+import {EPISODE_REQUIRED_FIELDS, EPISODE_REQUIRED_ONE_OF, EPISODE_SCENE_TIME_FIELDS} from './sceneTypes';
 import {checkPropsDensity} from '../styles/density';
 import {resolvePackLook, validateLook} from '../styles/build';
 import {unknownNameMessage, validNames, type RegistryKind} from './registries';
@@ -60,6 +60,13 @@ export const checkEpisode = (project: unknown, ctx: EpisodeContext): EpisodeIssu
   const seen = new Set<string>();
   const claimed = new Map<string, string>();
   const lineIds = ctx.scriptLineIds ? new Set(ctx.scriptLineIds) : undefined;
+  const checkSceneTime = (value: unknown, field: string, path: string, duration: unknown): void => {
+    if (typeof value !== 'number' || !Number.isFinite(value) || value < 0) {
+      add(path, `${field} must be a finite, non-negative number of seconds`);
+    } else if (typeof duration === 'number' && Number.isFinite(duration) && value >= duration) {
+      add(path, `${field} (${value}) must be earlier than duration (${duration})`);
+    }
+  };
   project.scenes.forEach((raw, i) => {
     const p = `scenes[${i}]`;
     if (!isObj(raw)) { add(p, 'scene must be an object'); return; }
@@ -100,6 +107,12 @@ export const checkEpisode = (project: unknown, ctx: EpisodeContext): EpisodeIssu
       }
     }
     if (raw.props !== undefined && !isObj(raw.props)) add(`${p}.props`, 'props must be an object');
+    const sceneTimeFields = typeof raw.type === 'string' ? EPISODE_SCENE_TIME_FIELDS[raw.type] ?? [] : [];
+    const props = isObj(raw.props) ? raw.props : {};
+    const binds = isObj(raw.bind) ? raw.bind : {};
+    for (const field of sceneTimeFields) {
+      if (props[field] !== undefined && binds[field] === undefined) checkSceneTime(props[field], field, `${p}.props.${field}`, raw.duration);
+    }
     // Named selections (a string value); object/boolean values such as the existing `transition` are not names.
     for (const kind of ['layout', 'transition', 'camera', 'textStyle', 'skin'] as const) {
       nameAt(kind, raw[kind], `${p}.${kind}`);
@@ -134,7 +147,11 @@ export const checkEpisode = (project: unknown, ctx: EpisodeContext): EpisodeIssu
         if (typeof path !== 'string' || !path) { add(bp, 'bind path must be a string like "rent.rows.0.value"'); continue; }
         if (UNKNOWN.test(path)) continue;
         if (!bindDatasetIds(path).every((id) => knownId(id, bp))) continue;
-        if (ctx.datasets) { const r = resolveBind(path, ctx.datasets); if (!r.ok) add(bp, r.error); }
+        if (ctx.datasets) {
+          const r = resolveBind(path, ctx.datasets);
+          if (!r.ok) add(bp, r.error);
+          else if (sceneTimeFields.includes(field)) checkSceneTime(r.value, field, bp, raw.duration);
+        }
       }
     }
     if (raw.sources !== undefined) {

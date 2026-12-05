@@ -71,37 +71,37 @@ export const sceneTierOf = (theme: Theme, scene: {motionTier?: MotionTier}, sequ
 const asOptions = <T extends {name: string}>(v: string | T | false | undefined): T | undefined => (!v ? undefined : typeof v === 'string' ? ({name: v} as T) : v);
 
 /** Opt-in `plate` / `object`: plate and object take the first third of the canvas, the template is laid out in the rest. Scenes without either are untouched. */
-const SceneTemplate: React.FC<{frame: number; theme: Theme; placement: ScenePlacement}> = ({frame, theme, placement}) => {
+const SceneTemplate: React.FC<{frame: number; theme: Theme; placement: ScenePlacement; motionTier: MotionTier}> = ({frame, theme, placement, motionTier}) => {
   const {scene, start} = placement;
   const plate = asOptions(scene.plate);
   // `device` scenes already use `object` for lockScreen / walletCard: unchanged, so they take no photo object.
   const object = scene.type === 'device' ? undefined : asOptions(scene.object);
-  if (!plate && !object) return <SceneTemplateBody frame={frame} theme={theme} placement={placement} />;
+  if (!plate && !object) return <SceneTemplateBody frame={frame} theme={theme} placement={placement} motionTier={motionTier} />;
   const inner = contentTheme(theme);
   const {content} = plateRegions(theme.canvas);
   return (
     <>
       {plate && <PhotoLayer frame={frame} start={start} theme={theme} {...plate} />}
       <div style={{position: 'absolute', left: content.left, top: content.top, width: content.width, height: content.height, overflow: 'hidden'}}>
-        <ThemeProvider theme={inner}><SceneTemplateBody frame={frame} theme={inner} placement={placement} /></ThemeProvider>
+        <ThemeProvider theme={inner}><SceneTemplateBody frame={frame} theme={inner} placement={placement} motionTier={motionTier} /></ThemeProvider>
       </div>
       {object && <ObjectStage frame={frame} start={start} theme={theme} {...object} />}
     </>
   );
 };
 
-const SceneTemplateBody: React.FC<{frame: number; theme: Theme; placement: ScenePlacement}> = ({frame, theme, placement}) => {
+const SceneTemplateBody: React.FC<{frame: number; theme: Theme; placement: ScenePlacement; motionTier: MotionTier}> = ({frame, theme, placement, motionTier}) => {
   const {scene, start} = placement;
   const layout = sceneLayoutOf(scene, theme);
   if (layout !== 'default') {
-    const laidOut = renderLaidOutScene(theme, frame, start, scene, layout);
+    const laidOut = renderLaidOutScene(theme, frame, start, scene, layout, motionTier);
     if (laidOut) return <>{laidOut}</>;
   }
   switch (scene.type) {
     case 'hook':
-      return <Hook frame={frame} start={start} theme={theme} title={scene.title} eyebrow={scene.eyebrow} body={scene.body} />;
+      return <Hook frame={frame} start={start} theme={theme} motionTier={motionTier} title={scene.title} eyebrow={scene.eyebrow} body={scene.body} impactAt={scene.impactAt} />;
     case 'stat':
-      return <StatCard frame={frame} start={start} theme={theme} label={scene.label} value={scene.value} from={scene.from} format={scene.format} prefix={scene.prefix} suffix={scene.suffix} decimals={scene.decimals} delta={scene.delta} choreo={scene.choreo} stack={scene.stack} stackOptions={scene.stackOptions} />;
+      return <StatCard frame={frame} start={start} theme={theme} motionTier={motionTier} label={scene.label} value={scene.value} from={scene.from} format={scene.format} prefix={scene.prefix} suffix={scene.suffix} decimals={scene.decimals} delta={scene.delta} choreo={scene.choreo} stack={scene.stack} stackOptions={scene.stackOptions} impactAt={scene.impactAt} />;
     case 'ranking':
       if (scene.items) return <RankRevealScene frame={frame} start={start} theme={theme} scene={scene} />;
       return <Ranking frame={frame} start={start} theme={theme} title={scene.title} data={scene.data ?? []} highlight={scene.highlight} choreo={scene.choreo} />;
@@ -116,7 +116,7 @@ const SceneTemplateBody: React.FC<{frame: number; theme: Theme; placement: Scene
     case 'budgetBar':
       return <BudgetBarScene frame={frame} start={start} theme={theme} scene={scene} />;
     case 'valueChange':
-      return <ValueChangeScene frame={frame} start={start} theme={theme} scene={scene} />;
+      return <ValueChangeScene frame={frame} start={start} theme={theme} motionTier={motionTier} scene={scene} />;
     case 'versus':
       return <VersusScene frame={frame} start={start} theme={theme} scene={scene} />;
     case 'rankChange':
@@ -167,11 +167,12 @@ const SceneLayer: React.FC<{
   motionTier?: MotionTier;
 }> = ({frame, theme, placement, defaultAtmosphere, depth = 'off', motionTier}) => {
   const preset = placement.scene.atmosphere === undefined ? defaultAtmosphere : placement.scene.atmosphere;
-  const content = <SceneTemplate frame={frame} theme={theme} placement={placement} />;
+  const tier = sceneTierOf(theme, placement.scene, motionTier);
+  const content = <SceneTemplate frame={frame} theme={theme} placement={placement} motionTier={tier} />;
 
   if (placement.scene.cameraMove) {
     return (
-      <CameraMoveLayer frame={frame} theme={theme} move={placement.scene.cameraMove} tier={sceneTierOf(theme, placement.scene, motionTier)} start={placement.start} end={placement.end} atmosphere={preset}>
+      <CameraMoveLayer frame={frame} theme={theme} move={placement.scene.cameraMove} tier={tier} start={placement.start} end={placement.end} atmosphere={preset}>
         {content}
       </CameraMoveLayer>
     );

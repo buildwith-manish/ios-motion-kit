@@ -1,11 +1,13 @@
 import React from 'react';
 import {Glass} from '../glass';
 import {ShortfallBars, Ticker} from '../dataviz';
+import {Impact, impactIsEnabled} from '../motion';
 import {NumberText} from '../text';
 import {fitSceneTitle} from '../scenes/templates';
 import type {ComparisonSceneData, HookSceneData, NeededVsEarnedSceneData, RankingSceneData, SceneDefinition, StatSceneData, TakeawaySceneData} from '../scenes/types';
 import {radius, space, textStyle, unit} from '../tokens';
 import type {Theme} from '../tokens';
+import type {MotionTier} from '../transitions/types';
 import {formatOfCanvas} from './geometry';
 import {LayoutFrame} from './LayoutFrame';
 import {resolveLayout} from './support';
@@ -26,17 +28,30 @@ const titleText = (theme: Theme, text: string, g: LayoutGeometry): React.ReactNo
   <div style={{...textStyle(theme, 'title', {weight: 'bold'}), fontSize: fitSceneTitle(text, g.title.width, theme.type.title.size * unit(theme), 30 * unit(theme)), lineHeight: 1.08}}>{text}</div>
 );
 
-const hookLike = (theme: Theme, s: HookSceneData | TakeawaySceneData) => (g: LayoutGeometry): SlotContent => ({
-  title: eyebrow(theme, s.eyebrow),
-  hero: headline(theme, s.title, g.hero.width, g.hero.align),
-  support: s.body ? <div style={{...textStyle(theme, 'body', {color: 'secondary'}), lineHeight: 1.45}}>{s.body}</div> : undefined,
-});
+const hookLike = (theme: Theme, frame: number, start: number, s: HookSceneData | TakeawaySceneData, motionTier?: MotionTier) => (g: LayoutGeometry): SlotContent => {
+  const title = headline(theme, s.title, g.hero.width, g.hero.align);
+  const impactAt = 'impactAt' in s ? s.impactAt : undefined;
+  const hero = impactAt === undefined || !impactIsEnabled(true, motionTier)
+    ? title
+    : <Impact frame={frame} fps={theme.canvas.fps} at={start + impactAt} motionTier={motionTier}>{title}</Impact>;
+  return {
+    title: eyebrow(theme, s.eyebrow),
+    hero,
+    support: s.body ? <div style={{...textStyle(theme, 'body', {color: 'secondary'}), lineHeight: 1.45}}>{s.body}</div> : undefined,
+  };
+};
 
-const stat = (theme: Theme, frame: number, start: number, s: StatSceneData) => (): SlotContent => ({
-  title: <div style={textStyle(theme, 'body', {color: 'secondary', weight: 'bold'})}>{s.label}</div>,
-  hero: <NumberText frame={frame} start={start + 0.25} duration={0.9} theme={theme} to={s.value} from={s.from} format={s.format} prefix={s.prefix} suffix={s.suffix} decimals={s.decimals} fontSize={104 * unit(theme)} />,
-  support: s.delta ? <div style={textStyle(theme, 'caption', {color: 'accent', weight: 'bold'})}>{s.delta}</div> : undefined,
-});
+const stat = (theme: Theme, frame: number, start: number, s: StatSceneData, motionTier?: MotionTier) => (): SlotContent => {
+  const number = <NumberText frame={frame} start={start + 0.25} duration={0.9} theme={theme} to={s.value} from={s.from} format={s.format} prefix={s.prefix} suffix={s.suffix} decimals={s.decimals} fontSize={104 * unit(theme)} />;
+  const hero = s.impactAt === undefined || !impactIsEnabled(true, motionTier)
+    ? number
+    : <Impact frame={frame} fps={theme.canvas.fps} at={start + s.impactAt} motionTier={motionTier}>{number}</Impact>;
+  return {
+    title: <div style={textStyle(theme, 'body', {color: 'secondary', weight: 'bold'})}>{s.label}</div>,
+    hero,
+    support: s.delta ? <div style={textStyle(theme, 'caption', {color: 'accent', weight: 'bold'})}>{s.delta}</div> : undefined,
+  };
+};
 
 const comparison = (theme: Theme, frame: number, start: number, s: ComparisonSceneData) => (g: LayoutGeometry): SlotContent => {
   const row = g.hero.width >= g.hero.height * 1.1;
@@ -63,11 +78,11 @@ const needed = (theme: Theme, frame: number, start: number, s: NeededVsEarnedSce
  * Draws a scene in a non-default layout, or returns null when the scene type has no layout adapter (the caller then
  * draws the normal template). Pure function of `frame`.
  */
-export const renderLaidOutScene = (theme: Theme, frame: number, start: number, scene: SceneDefinition, layout: Concrete): React.ReactNode => {
+export const renderLaidOutScene = (theme: Theme, frame: number, start: number, scene: SceneDefinition, layout: Concrete, motionTier?: MotionTier): React.ReactNode => {
   let content: ((g: LayoutGeometry) => SlotContent) | undefined;
   switch (scene.type) {
-    case 'hook': case 'takeaway': content = hookLike(theme, scene); break;
-    case 'stat': content = stat(theme, frame, start, scene); break;
+    case 'hook': case 'takeaway': content = hookLike(theme, frame, start, scene, motionTier); break;
+    case 'stat': content = stat(theme, frame, start, scene, motionTier); break;
     case 'comparison': content = comparison(theme, frame, start, scene); break;
     case 'ranking': if (scene.items) return null; content = ranking(theme, frame, start, scene); break;
     case 'neededVsEarned': content = needed(theme, frame, start, scene); break;

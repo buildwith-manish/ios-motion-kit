@@ -5,7 +5,14 @@ export const EPISODE_SCENE_TYPES = ['hook', 'stat', 'ranking', 'comparison', 'wa
 export const EPISODE_SOURCE_SLOT_TYPES: readonly string[] = ['method', 'choropleth', 'tileGrid', 'stateMap', 'regionHighlight', 'flyToCity', 'chartHeadline'];
 
 /** Bound fields that must resolve to a finite number. */
-export const EPISODE_NUMERIC_FIELDS: readonly string[] = ['value', 'from', 'to', 'startValue', 'end'];
+export const EPISODE_NUMERIC_FIELDS: readonly string[] = ['value', 'from', 'to', 'startValue', 'end', 'impactAt'];
+
+/** Optional scene-relative time props checked against each scene's duration. */
+export const EPISODE_SCENE_TIME_FIELDS: Readonly<Record<string, readonly string[]>> = {
+  hook: ['impactAt'],
+  stat: ['impactAt'],
+  valueChange: ['impactAt'],
+};
 
 /** Required fields per scene type, besides id/type/duration (parity with `src/kit/scenes/types.ts` is a unit test). */
 export const EPISODE_REQUIRED_FIELDS: Readonly<Record<string, readonly string[]>> = {'hook': ['title'], 'stat': ['label', 'value'], 'ranking': ['title'], 'comparison': ['title', 'left', 'right'], 'waterfall': ['title', 'startValue', 'steps'], 'longRanking': ['title', 'rows'], 'breakdown': ['title', 'parts'], 'budgetBar': ['title', 'total', 'segments'], 'valueChange': ['title', 'label', 'from', 'to'], 'versus': ['title', 'a', 'b'], 'rankChange': ['title', 'stages', 'items'], 'stepChart': ['title', 'tiers', 'xMax'], 'recap': ['title', 'rows'], 'method': ['title', 'bullets'], 'neededVsEarned': ['title', 'data'], 'takeaway': ['title'], 'endCard': ['title'], 'chapter': ['chapters', 'current'], 'disclaimer': ['text'], 'mapHero': ['title'], 'choropleth': ['title', 'data'], 'tileGrid': ['title', 'data'], 'stateMap': ['title', 'data'], 'regionHighlight': ['title', 'regions'], 'flyToCity': ['title', 'city'], 'chartHeadline': ['title', 'chart'], 'device': ['title'], 'intro': []};

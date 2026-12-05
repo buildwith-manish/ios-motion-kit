@@ -6,7 +6,7 @@ Work on `main` only. Tasks 1 and 2 are already tagged; leave their files unchang
 
 - [x] Part 1: inspect existing motion/audio patterns; add pure impact math and tests.
 - [x] Part 2: add `Impact` and export the component and helper.
-- [ ] Part 3: wire opt-in scene timing, calm-tier behavior, and a fitting existing sound cue if available.
+- [x] Part 3: wire opt-in scene timing, calm-tier behavior, and a fitting existing sound cue if available.
 - [ ] Part 4: add the demo and README/CHANGELOG entries; run requested local checks; commit `[qa]`, push, watch CI, and tag `impact-punch-v1`.
 
 ## Task 4 — toggle-stretch
@@ -50,3 +50,4 @@ Work on `main` only. Tasks 1 and 2 are already tagged; leave their files unchang
 - Task 3 check-first: no existing `Impact` component or `impactAt` helper. `handheld` is deterministic in seconds; `motionTier` exposes `calm`; the existing `impact-soft` SFX family fits, so reuse it in `impactCue(at)`.
 - Task 3 part 1: added `impactAt`, the tier gate helper, and the requested pure tests. Focused local Vitest is unavailable because this checkout has no `node_modules`/Vitest; no install was attempted inside the submodule.
 - Task 3 part 2: added a CSS-transform-only wrapper, module exports, and token-lint coverage for `src/kit/motion`; `npm run kit:token-lint` passes.
+- Task 3 part 3: wired `impactAt` to hook/stat/valueChange targets, passed the resolved `motionTier`, validated scene-relative time props, reused `impact-soft` via `impactCue(at)`, and added a neutral Motion demo slide.

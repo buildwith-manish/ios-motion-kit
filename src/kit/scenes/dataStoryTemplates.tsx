@@ -12,7 +12,7 @@ import {NumberText} from '../text';
 import {consistentFormat} from '../text/consistentFormat';
 import {formatNumber, MINUS} from '../text/format';
 import {Glass} from '../glass';
-import {emphasize, enterStack, handoff, iosSpring, SPRING, type ChoreoItem} from '../motion';
+import {Impact, emphasize, enterStack, handoff, impactIsEnabled, iosSpring, SPRING, type ChoreoItem} from '../motion';
 import {Icon} from '../icons';
 import {radius, safeRect, space, textStyle, unit} from '../tokens';
 import {rgba} from '../tokens/color';
@@ -76,7 +76,7 @@ export const BreakdownScene: React.FC<SceneProps<BreakdownSceneData | MoneyBreak
   );
 };
 
-export const ValueChangeScene: React.FC<SceneProps<ValueChangeSceneData>> = ({frame, start, theme, scene}) => {
+export const ValueChangeScene: React.FC<SceneProps<ValueChangeSceneData>> = ({frame, start, theme, motionTier, scene}) => {
   const u = unit(theme);
   const time = frame / theme.canvas.fps;
   const portrait = theme.canvas.height > theme.canvas.width;
@@ -98,6 +98,10 @@ export const ValueChangeScene: React.FC<SceneProps<ValueChangeSceneData>> = ({fr
   const pin = springIn(tl.pin);
   const worth = scene.worth ? fillWorth(scene.worth, scene.from, scene.to, spec) : undefined;
   const worthP = springIn(tl.worth);
+  const number = <NumberText frame={frame} start={tl.rollAt} duration={tl.rollFor} theme={theme} from={scene.from} to={scene.to} format={spec} fontSize={150 * u} />;
+  const heroNumber = scene.impactAt === undefined || !impactIsEnabled(true, motionTier)
+    ? number
+    : <Impact frame={frame} fps={theme.canvas.fps} at={start + scene.impactAt} motionTier={motionTier}>{number}</Impact>;
   const pinChip = showPin ? (
     <div style={{display: 'inline-flex', marginTop: space(theme, 4), opacity: pin, transform: `translateY(${(1 - pin) * 18 * u + idle(VALUE_SHIFT_IDLE.pin) * 2.5 * u}px)`}}>
       <Glass tier="chip" theme={theme} style={{display: 'inline-flex', alignItems: 'center', gap: space(theme, 2), padding: `${space(theme, 2)}px ${space(theme, 4)}px`, borderRadius: radius(theme, 'pill')}}>
@@ -127,7 +131,7 @@ export const ValueChangeScene: React.FC<SceneProps<ValueChangeSceneData>> = ({fr
         <div style={{display: 'flex', flexDirection: 'column', alignItems: 'center', gap: space(theme, 6), minWidth: 0}}>
           <div style={{...textStyle(theme, 'body', {color: 'secondary', weight: 'bold'}), opacity: labelP, transform: `translateY(${(1 - labelP) * 18 * u}px)`}}><span style={{fontSize: Math.max(36, 36 * u)}}>{scene.label}</span></div>
           <div style={{opacity: numberP, transform: `scale(${(0.94 + 0.06 * numberP) * (1 + 0.06 * pulse + 0.006 * idle(VALUE_SHIFT_IDLE.number))})`}}>
-            <NumberText frame={frame} start={tl.rollAt} duration={tl.rollFor} theme={theme} from={scene.from} to={scene.to} format={spec} fontSize={150 * u} />
+            {heroNumber}
           </div>
           <div style={{opacity: drop, transform: `translateY(${(drop - 1) * 32 * u + idle(VALUE_SHIFT_IDLE.chip) * 3 * u}px)`}}>
             <Delta frame={frame} start={chip.start} theme={theme} scale={1.25} showSign data={{from: scene.from, to: scene.to, mode, invert: scene.invert, ...(mode === 'absolute' ? {format: consistentFormat([scene.to - scene.from], scene.format ?? 'int')} : {})}} />

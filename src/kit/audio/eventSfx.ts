@@ -25,6 +25,9 @@ export const DEFAULT_EVENT_RULES: Readonly<Record<EventKind, EventSfxRule>> = {
   land: {name: 'impact-soft', gain: 0.85},
 };
 
+/** Existing soft hit cue with its loudest sample aligned to the supplied beat time. */
+export const impactCue = (at: number): Cue => cue('impact-soft', at, {gain: 0.85, anchor: 'peak'});
+
 /** Options for {@link eventCues}. */
 export interface EventCueOptions {
   /** Composition fps. */

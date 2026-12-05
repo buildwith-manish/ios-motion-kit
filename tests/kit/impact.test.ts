@@ -1,5 +1,16 @@
 import {describe, expect, it} from 'vitest';
+import {impactCue} from '../../src/kit/audio/eventSfx';
 import {impactAt, impactIsEnabled} from '../../src/kit/motion/impact';
+import {checkEpisode} from '../../src/kit/project';
+import manifest from '../../src/kit/project/sample/data.manifest.json';
+import project from '../../src/kit/project/sample/video.project.json';
+
+const episode = (impactAt: unknown) => ({
+  ...project,
+  datasets: [],
+  scenes: [{id: 'impact', type: 'stat', duration: 2, props: {label: 'Value', value: 12, impactAt}}],
+});
+const projectContext = {file: 'video.project.json', manifest: manifest as never, datasets: {}};
 
 describe('impactAt', () => {
   it('is identity before the beat and after its duration', () => {
@@ -33,5 +44,18 @@ describe('impactAt', () => {
     expect(impactIsEnabled(true, 'calm')).toBe(false);
     expect(impactIsEnabled(true, 'normal')).toBe(true);
     expect(impactIsEnabled(false, 'normal')).toBe(false);
+  });
+
+  it('aligns the existing soft hit cue peak to the impact time', () => {
+    expect(impactCue(1.25)).toEqual({name: 'impact-soft', at: 1.25, gain: 0.85, anchor: 'peak'});
+  });
+
+  it('reports invalid scene impact times with the project file and prop path', () => {
+    for (const impactAt of [-0.1, 2, 'soon']) {
+      const issues = checkEpisode(episode(impactAt), projectContext);
+      expect(issues).toHaveLength(1);
+      expect(issues[0]).toMatchObject({file: 'video.project.json', path: 'scenes[0].props.impactAt', level: 'error'});
+      expect(issues[0].message).toContain('impactAt');
+    }
   });
 });

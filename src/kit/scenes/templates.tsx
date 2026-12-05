@@ -2,11 +2,12 @@ import React from 'react';
 import type {ReactNode} from 'react';
 import {Glass} from '../glass';
 import {ShortfallBars, Ticker, type ShortfallBarsData, type TickerStep} from '../dataviz';
-import {iosSpring, enterStack, type ChoreoItem} from '../motion';
+import {Impact, impactIsEnabled, iosSpring, enterStack, type ChoreoItem} from '../motion';
 import {NumberText} from '../text';
 import type {FormatPresetName, FormatSpec} from '../text/format';
 import {radius, safeRect, space, textStyle, unit} from '../tokens';
 import type {Theme} from '../tokens';
+import type {MotionTier} from '../transitions/types';
 import {rgba} from '../tokens/color';
 import {PlatformTapDemo} from '../production/PlatformEndCard';
 import type {EndCardPlatform} from '../production/logic';
@@ -25,6 +26,7 @@ export interface SceneTemplateProps {
   frame: number;
   start: number;
   theme: Theme;
+  motionTier?: MotionTier;
 }
 
 interface SceneLayoutProps extends SceneTemplateProps {
@@ -78,15 +80,26 @@ export const SectionTitleContent: React.FC<SectionTitleContentProps> = ({theme, 
   );
 };
 
-export const SectionTitle: React.FC<SectionTitleProps> = ({frame, start, theme, ...props}) => (
-  <SceneLayout frame={frame} start={start} theme={theme} align={props.align}>
-    <SectionTitleContent theme={theme} {...props} />
+export const SectionTitle: React.FC<SectionTitleProps> = (props) => (
+  <SceneLayout frame={props.frame} start={props.start} theme={props.theme} align={props.align}>
+    <SectionTitleContent theme={props.theme} title={props.title} eyebrow={props.eyebrow} body={props.body} align={props.align} />
   </SceneLayout>
 );
 
-export interface HookProps extends SectionTitleProps {}
+export interface HookProps extends SectionTitleProps {
+  /** Optional haptic-style punch on the hook, in seconds from scene start. Default off. */
+  impactAt?: number;
+}
 
-export const Hook: React.FC<HookProps> = (props) => <SectionTitle {...props} />;
+export const Hook: React.FC<HookProps> = ({frame, start, theme, motionTier, impactAt, ...props}) => {
+  const content = <SectionTitle frame={frame} start={start} theme={theme} title={props.title} eyebrow={props.eyebrow} body={props.body} align={props.align} />;
+  if (impactAt === undefined || !impactIsEnabled(true, motionTier)) return content;
+  return (
+    <Impact frame={frame} fps={theme.canvas.fps} at={start + impactAt} motionTier={motionTier} style={{position: 'absolute', inset: 0, width: '100%', height: '100%', display: 'block'}}>
+      {content}
+    </Impact>
+  );
+};
 
 export interface StatCardProps extends SceneTemplateProps {
   label: string;
@@ -102,46 +115,54 @@ export interface StatCardProps extends SceneTemplateProps {
   /** Opt-in RevealStack presentation. Default off. */
   stack?: boolean;
   stackOptions?: RevealStackOptions;
+  impactAt?: number;
 }
 
-export const StatCard: React.FC<StatCardProps> = ({frame, start, theme, label, value, from, format, prefix, suffix, decimals, delta, choreo, stack, stackOptions}) => {
+export const StatCard: React.FC<StatCardProps> = ({frame, start, theme, motionTier, label, value, from, format, prefix, suffix, decimals, delta, choreo, stack, stackOptions, impactAt}) => {
   const u = unit(theme);
   const time = frame / theme.canvas.fps;
+  const withImpact = (node: ReactNode): ReactNode =>
+    impactAt !== undefined && impactIsEnabled(true, motionTier)
+      ? <Impact frame={frame} fps={theme.canvas.fps} at={start + impactAt} motionTier={motionTier}>{node}</Impact>
+      : node;
   if (stack) {
     const revealTimes = from === undefined ? [start + 0.2] : [start + 0.2, start + 0.65];
     const values = from === undefined ? [value] : [from, value];
     const finalIndex = values.length - 1;
     const currentIndex = Math.max(0, revealStackCurrentIndex(revealTimes, time));
     const orientation = stackOptions?.orientation ?? (theme.canvas.height > theme.canvas.width ? 'topRail' : 'stack');
-    const items = values.map((itemValue, index) => ({
-      id: index === finalIndex ? 'current' : 'previous',
-      content: (
-        <RankCard
+    const items = values.map((itemValue, index) => {
+      const number = (
+        <NumberText
+          frame={frame}
+          start={revealTimes[index]}
+          duration={index === finalIndex && from !== undefined ? 0.9 : 0.45}
           theme={theme}
-          kitRole={index === currentIndex ? 'hero' : 'secondary'}
-          rank={index === finalIndex ? 'NOW' : 'FROM'}
-          title={label}
-          heroNumber={
-            <NumberText
-              frame={frame}
-              start={revealTimes[index]}
-              duration={index === finalIndex && from !== undefined ? 0.9 : 0.45}
-              theme={theme}
-              to={itemValue}
-              from={index === finalIndex ? from ?? 0 : itemValue}
-              format={format}
-              prefix={prefix}
-              suffix={suffix}
-              decimals={decimals}
-              role="number"
-              fontSize={104 * u}
-            />
-          }
-        >
-          {index === finalIndex && delta ? <div style={{...textStyle(theme, 'caption', {color: 'accent', weight: 'bold'})}}>{delta}</div> : null}
-        </RankCard>
-      ),
-    }));
+          to={itemValue}
+          from={index === finalIndex ? from ?? 0 : itemValue}
+          format={format}
+          prefix={prefix}
+          suffix={suffix}
+          decimals={decimals}
+          role="number"
+          fontSize={104 * u}
+        />
+      );
+      return {
+        id: index === finalIndex ? 'current' : 'previous',
+        content: (
+          <RankCard
+            theme={theme}
+            kitRole={index === currentIndex ? 'hero' : 'secondary'}
+            rank={index === finalIndex ? 'NOW' : 'FROM'}
+            title={label}
+            heroNumber={index === finalIndex ? withImpact(number) : number}
+          >
+            {index === finalIndex && delta ? <div style={{...textStyle(theme, 'caption', {color: 'accent', weight: 'bold'})}}>{delta}</div> : null}
+          </RankCard>
+        ),
+      };
+    });
     return (
       <SceneLayout frame={frame} start={start} theme={theme}>
         <div style={{width: '100%', height: Math.min(safeRect(theme, 'title').height, 560 * u), display: 'flex', justifyContent: 'center'}}>
@@ -156,7 +177,7 @@ export const StatCard: React.FC<StatCardProps> = ({frame, start, theme, label, v
       <Glass tier="card" theme={theme} kitRole="hero" style={{width: 'min(100%, 1120px)', boxSizing: 'border-box', padding: space(theme, 8), borderRadius: radius(theme, 'xxl'), textAlign: 'center'}}>
         <div style={{...textStyle(theme, 'body', {color: 'secondary', weight: 'bold'}), marginBottom: space(theme, 4), ...choreoStyle(c[0], time)}}>{label}</div>
         <div style={choreoStyle(c[1], time)}>
-          <NumberText frame={frame} start={start + 0.25} duration={0.9} theme={theme} to={value} from={from} format={format} prefix={prefix} suffix={suffix} decimals={decimals} fontSize={104 * u} />
+          {withImpact(<NumberText frame={frame} start={start + 0.25} duration={0.9} theme={theme} to={value} from={from} format={format} prefix={prefix} suffix={suffix} decimals={decimals} fontSize={104 * u} />)}
         </div>
         {delta && <div style={{...textStyle(theme, 'caption', {color: 'accent', weight: 'bold'}), marginTop: space(theme, 4), ...choreoStyle(c[2], time)}}>{delta}</div>}
       </Glass>

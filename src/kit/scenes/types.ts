@@ -49,6 +49,8 @@ export interface HookSceneData extends SceneBase {
   eyebrow?: string;
   title: string;
   body?: string;
+  /** Optional haptic-style punch, in seconds from scene start. Default off. */
+  impactAt?: number;
 }
 
 export interface StatSceneData extends SceneBase {
@@ -69,6 +71,8 @@ export interface StatSceneData extends SceneBase {
   stack?: boolean;
   /** RevealStack depth, orientation and variation options. Only used when `stack` is true. */
   stackOptions?: RevealStackOptions;
+  /** Optional haptic-style punch on the hero number, in seconds from scene start. Default off. */
+  impactAt?: number;
 }
 
 /** Where a ranked item is: a US state (USPS code, FIPS or name; drawn as a locator on the US tile map) or a city (name, optional state; drawn as a pin chip). */
@@ -268,6 +272,8 @@ export interface ValueChangeSceneData extends SceneBase {
   /** 1-3 labelled steps that explain the change. `amount` is signed, in the same units as `from` / `to`; a negative amount is a loss. They need not add up to `to - from`. */
   adjustments?: readonly ValueChangeAdjustment[];
   choreo?: boolean;
+  /** Optional haptic-style punch on the hero number, in seconds from scene start. Default off. */
+  impactAt?: number;
 }
 
 export interface ValueChangeAdjustment {
