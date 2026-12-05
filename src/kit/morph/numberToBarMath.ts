@@ -30,7 +30,7 @@ const assertRect = (name: string, rect: Rect): void => {
 };
 
 /** Window length chosen from the spring response; default = 1.5 seconds. */
-export const numberToBarDuration = (response = SPRING.SMOOTH): number => {
+export const numberToBarDuration = (response: number = SPRING.SMOOTH): number => {
   if (!Number.isFinite(response) || response <= 0) throw new RangeError('numberToBarDuration: response must be > 0');
   return response * 3;
 };
