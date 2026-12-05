@@ -200,6 +200,10 @@ const scenes: SceneDefinition[] = [
 ```
 
 The rect is the same one the template draws (`budgetBarLayout` feeds both), so it never drifts from the bar.
+Scene morphs accept `kind?: 'rect' | 'numberToBar'`; the default is `rect` and keeps the existing shared-element
+rendering. With `kind: 'numberToBar'` on the matching scene pair, the number fades and scales down while its box and
+theme-colored fill travel to the bar segment. The final box is exactly the target rect. See `src/kit/morph/README.md`
+for the component and pure helper APIs; `Kit-Morph-Demo` includes the opt-in example.
 
 ## Motion options on any scene (visual-flex P5)
 

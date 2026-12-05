@@ -3,6 +3,18 @@
 Newest first. One section per tag; features that were never tagged are listed under their commit range. "Migrating" = what a video repo that uses this kit as a submodule must do. Bump the kit in a video repo with:
 `git -C kit fetch --tags && git -C kit checkout <tag> && git add kit && git commit -m "kit <tag>"` (then `npm ci --prefix kit` if kit/package-lock.json changed).
 
+## number-to-bar-v1
+
+An opt-in morph that carries a number's box into a theme-colored bar segment. The box travels on a spring; its number
+fades and scales down while the segment fill appears, with the final geometry matching the target rect.
+
+- New `numberToBarState` pure helper and `<NumberToBar>` component in `src/kit/morph/`.
+- Scene `morph.kind` accepts `rect` (the unchanged default) or `numberToBar`; the `Kit-Morph-Demo` number lands on a
+  `budgetBarHeroRect`.
+- Tests: `tests/kit/numberToBar.test.ts`.
+
+Migrating: none. Existing scenes keep the rectangle morph unless they opt in with `kind: 'numberToBar'`.
+
 ## toggle-stretch-v1
 
 An opt-in stretch for the existing iOS toggle thumb, plus a value swap that keeps the switch and its changing number

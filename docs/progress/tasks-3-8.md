@@ -23,7 +23,7 @@ Work on `main` only. Tasks 1 and 2 are already tagged; leave their files unchang
 - [x] Part 1: inspect existing morph declarations; add pure morph state and tests.
 - [x] Part 2: add `NumberToBar` and export it.
 - [x] Part 3: add opt-in morph kind and scene wiring, then add the existing morph-demo slide.
-- [ ] Part 4: update the morph README and CHANGELOG; run the requested local checks.
+- [x] Part 4: update the morph README and CHANGELOG; run the requested local checks.
 - [ ] Release: commit the task's final change with `[qa]`, push, watch CI, and tag `number-to-bar-v1` after it passes.
 
 ## Task 6 — map-flight-pitch
@@ -70,4 +70,6 @@ Work on `main` only. Tasks 1 and 2 are already tagged; leave their files unchang
 - Task 5 part 1: added pure `numberToBarState` with exact endpoints, a spring-driven first-40% number fade, and an initial-velocity input; the requested four tests are in place.
 - Task 5 part 2: added the transform/opacity-only `NumberToBar` wrapper and module exports; the morph folder now participates in token lint.
 - Task 5 part 3: added validated `kind?: 'rect' | 'numberToBar'`, scene rendering through `NumberToBar`, and a `Kit-Morph-Demo` pair that targets `budgetBarHeroRect`; the default rect morph keeps its original render branch.
+- Task 5 docs decision: there was no morph module README, so added `src/kit/morph/README.md` with the module API table and linked it from the scenes README.
+- Task 5 part 4 checks: `numberToBar.test.ts` passes (6/6), token lint, contrast, and static iOS checks pass. Style check passes against the sample project; the default command has no root `video.project.json` to inspect. Full typecheck is left to CI.
 - Task 5 resolver decision: the requested `numberToBar.ts` / `NumberToBar.tsx` filenames collide in case-sensitive bundlers, so their public files re-export internal `numberToBarMath.ts` / `NumberToBarComponent.tsx` modules; the barrel imports the unique names.
