@@ -3,6 +3,19 @@
 Newest first. One section per tag; features that were never tagged are listed under their commit range. "Migrating" = what a video repo that uses this kit as a submodule must do. Bump the kit in a video repo with:
 `git -C kit fetch --tags && git -C kit checkout <tag> && git add kit && git commit -m "kit <tag>"` (then `npm ci --prefix kit` if kit/package-lock.json changed).
 
+## toggle-stretch-v1
+
+An opt-in stretch for the existing iOS toggle thumb, plus a value swap that keeps the switch and its changing number
+visually linked. `toggleThumbGeometry` preserves the original geometry when stretch is off and clamps the thumb inside
+the track while it travels.
+
+- `Toggle` accepts `stretch` (default false); `ToggleSwap` rolls numbers with `NumberText` and swaps strings with
+  `NumberToWord`.
+- Tone changes follow a spring; a negative destination uses the semantic negative tone with a minus sign and down arrow.
+- Demo: `Kit-Ui-Demo[-Vertical]`. Tests: `tests/kit/toggleGeometry.test.ts`.
+
+Migrating: none. Existing toggles retain their previous layout unless `stretch` is enabled.
+
 ## impact-punch-v1
 
 A small, deterministic haptic-style punch for a hero beat. `impactAt(t, at, opts?)` is seconds-based, uses a damped

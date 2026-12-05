@@ -5,12 +5,14 @@ and can spring out at `end`. No component reads the Remotion clock. Styles inher
 glass tiers from the supplied theme or nearest `ThemeProvider`.
 
 ```tsx
-import {Button, ListGroup, Pill, Widget} from '../kit';
+import {Button, ListGroup, Pill, Toggle, ToggleSwap, Widget} from '../kit';
 
 <Pill frame={frame} start={0.3} expandAt={1.2} label="Budget" expandedContent="Monthly plan" />;
 <Widget frame={frame} start={0.5} label="Rent" value="$2,000" delta="+2.4%" />;
 <ListGroup frame={frame} start={0.8} rows={[{id: 'home', icon: 'wallet', label: 'Housing', value: '$2,000'}]} />;
 <Button frame={frame} start={1} pressAt={2.4} label="Review" variant="primary" />;
+<Toggle frame={frame} start={0.4} changedAt={1.4} checked stretch />;
+<ToggleSwap frame={frame} start={0.4} changedAt={1.4} from={{value: 72}} to={{value: 64, tone: 'negative'}} format="int" />;
 ```
 
 ## API
@@ -20,7 +22,9 @@ import {Button, ListGroup, Pill, Widget} from '../kit';
 | `<Pill>` | Compact-to-expanded glass capsule. | `frame`, `start`, `expandAt`, `end` |
 | `<Chip>` / `<Badge>` | Compact label and semantic status. | `frame`, `start`, `end` |
 | `<Button>` | Primary/secondary visual control with a spring press. | `frame`, `start`, `pressAt`, `end` |
-| `<Toggle>` / `<Segmented>` | Animated state and selection indicators. | `frame`, `start`, `changedAt` / `selectionAt`, `end` |
+| `<Toggle>` | Animated state indicator; `stretch` opts into a traveling thumb stretch (default off). | `frame`, `start`, `changedAt`, `end` |
+| `<ToggleSwap>` | Rolls numbers with `NumberText`, swaps strings with `NumberToWord`; negative tone adds a minus and down arrow. | `frame`, `start`, `changedAt` |
+| `<Segmented>` | Animated selection indicator. | `frame`, `start`, `selectionAt`, `end` |
 | `<ListGroup>` / `<ListRow>` | Rounded grouped rows with icon tiles and dividers. | `frame`, `start`, `rowStagger`, `end` |
 | `<AlertCard>` | Generic icon, title and body card. | `frame`, `start`, `end` |
 | `<Widget>` | Label, number, optional sparkline and delta slot. | `frame`, `start`, `end` |
