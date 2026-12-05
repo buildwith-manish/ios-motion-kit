@@ -18,7 +18,8 @@
     "src/kit/gallery",
     "src/kit/photos",
     "src/kit/reveal",
-    "src/kit/motion"
+    "src/kit/motion",
+    "src/kit/morph"
   ],
   "allowHex": [
     "src/kit/styles/palettes.ts"
