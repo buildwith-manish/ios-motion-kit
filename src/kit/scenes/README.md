@@ -60,6 +60,15 @@ const scenes = [
 `regionsFromRows(rows, {...})` / `regionsFromCsv(text, {...})` turn rows with a state name, USPS code or FIPS into `data`.
 Timings (`reveal`, `at`, `hold`) are seconds from the scene start.
 
+`flyToCity` also accepts optional `pitch` (0..60 degrees), `bearing` (-180..180 degrees), and `dimOthers` (0..0.6).
+Pitch and bearing follow each flight leg on a spring through the existing `Tilt3D` mechanism. `dimOthers` holds a
+theme-colored opacity layer over the base map during the lead-in, then releases it on a spring; the highlighted outline
+and pins stay clear. Pin entries accept `drop: true` for a spring that lands at the time assigned by the scene and grows
+a ground shadow; on `<MapPin>`, `at` is the landing time when `drop` is set. These options default off and the existing
+`MapPin` motion remains when `drop` is omitted. The updated example
+is in `Kit-MapScenes-Demo[-Vertical]`; validation issues include the project file and prop path, for example
+`video.project.json: scenes[0].props.pitch: pitch must be between 0 and 60 degrees`.
+
 ## `chartHeadline`: a chart that makes one claim
 
 ```ts

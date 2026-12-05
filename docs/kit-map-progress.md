@@ -106,3 +106,14 @@ Not verified / known problems:
 - Metros need a county-merge bake; not started.
 - Timings are per still (include page load), not per frame inside a video render; video-render cost was not measured.
 - `tsc --noEmit` exit 0 was reported on the commit that added the component; not re-run on this docs commit.
+
+## M6: optional flight pitch, bearing, pin drop and pre-flight dim
+
+`FlightLeg` accepts optional pitch (0..60 degrees) and bearing (-180..180 degrees); `flightPlan` exposes a seconds-based
+orientation sample only when a leg sets one. Scene `flyToCity` can set those values for both legs. Rendering reuses
+`Tilt3D`; the unset path keeps its previous camera keyframes and map wrapper.
+
+`MapPin drop` opts into a landing-timed spring and a growing, theme-colored ground shadow. With `drop` omitted, the
+legacy pin motion stays intact. Scene `dimOthers` (0..0.6) dims the base layers and supporting labels during the
+pre-flight lead-in, then clears on a spring; the highlighted outline and pins remain clear. Demo: the existing
+`Kit-MapScenes-Demo[-Vertical]`. No new baked map data is required.

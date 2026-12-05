@@ -3,6 +3,20 @@
 Newest first. One section per tag; features that were never tagged are listed under their commit range. "Migrating" = what a video repo that uses this kit as a submodule must do. Bump the kit in a video repo with:
 `git -C kit fetch --tags && git -C kit checkout <tag> && git add kit && git commit -m "kit <tag>"` (then `npm ci --prefix kit` if kit/package-lock.json changed).
 
+## map-flight-pitch-v1
+
+Adds opt-in spring pitch and bearing to map flight legs, a landing-timed spring pin drop with a growing ground shadow,
+and a pre-flight dim that clears as the camera starts moving. `Tilt3D` renders the camera orientation, and the dim layer
+uses theme tokens and opacity.
+
+- `FlightLeg` accepts `pitch` (0..60 degrees) and `bearing` (-180..180 degrees); `flyToCity` scenes can set either for
+  all legs. With both omitted, existing camera keyframes and rendering stay unchanged.
+- `MapPin drop` opts into a spring that lands at its `at` time. `dimOthers` (0..0.6) dims base layers and supporting
+  overlays while keeping pins and the highlighted outline clear.
+- Demo: `Kit-MapScenes-Demo[-Vertical]`. Tests: `tests/kit/mapScenes.test.ts`.
+
+Migrating: none. All scene options default off; `MapPin` keeps its current motion unless `drop` is set.
+
 ## number-to-bar-v1
 
 An opt-in morph that carries a number's box into a theme-colored bar segment. The box travels on a spring; its number

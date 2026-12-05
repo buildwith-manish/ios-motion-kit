@@ -31,7 +31,7 @@ Work on `main` only. Tasks 1 and 2 are already tagged; leave their files unchang
 - [x] Part 1: inspect map camera, pin, and validation patterns; add pitch/bearing and drop math with tests.
 - [x] Part 2: add pin drop rendering and scene dimming.
 - [x] Part 3: wire optional map scene props, validation, and the existing map demo.
-- [ ] Part 4: update map docs and CHANGELOG; run the requested local checks.
+- [x] Part 4: update map docs and CHANGELOG; run the requested local checks.
 - [ ] Release: commit the task's final change with `[qa]`, push, watch CI, and tag `map-flight-pitch-v1` after it passes.
 
 ## Task 7 — dot-grid
@@ -78,4 +78,5 @@ Work on `main` only. Tasks 1 and 2 are already tagged; leave their files unchang
 - Task 6 part 1: added optional per-leg pitch/bearing segments sampled on a spring (the legacy `flightPlan` result and keyframes stay identical when unset), plus pure landing-time pin drop/shadow geometry. The focused map suite passes (26/26); token lint passes with the two new pure files included.
 - Task 6 part 2: `MapPin drop` opts into the landing-timed spring and growing theme-colored ground shadow; unset keeps the old rendering. `FlyMap dimOthers` uses a theme overlay between base map layers and the highlighted outline/pin overlays, with a spring release from the pre-flight dim. Map tests pass (27/27); token lint passes with all three new pure helpers included.
 - Task 6 part 3: wired scene-level pitch/bearing through the existing `Tilt3D`, pre-flight dimming through `FlyMap`, and per-pin `drop`; added typed scene props plus range/boolean checks in both map and project validation with file/path errors. `Kit-MapScenes-Demo` now exercises all three options. Map tests pass (28/28).
+- Task 6 part 4: updated map and scene API tables, map progress notes, and one `map-flight-pitch-v1` CHANGELOG section. Map tests pass (28/28); token lint, contrast, static iOS, and style check with the sample project pass. Full typecheck remains CI-only.
 - Task 5 resolver decision: the requested `numberToBar.ts` / `NumberToBar.tsx` filenames collide in case-sensitive bundlers, so their public files re-export internal `numberToBarMath.ts` / `NumberToBarComponent.tsx` modules; the barrel imports the unique names.
