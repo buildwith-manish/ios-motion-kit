@@ -521,18 +521,32 @@ export interface FlyCalloutData {
   at?: number;
 }
 
+export interface FlyMapPinData {
+  lat: number;
+  lng: number;
+  label?: string;
+  /** Opts into a landing-timed spring and growing ground shadow; unset preserves the existing pin motion. */
+  drop?: boolean;
+}
+
 export interface FlyToCitySceneData extends SceneBase {
   type: 'flyToCity';
   title: string;
   subtitle?: string;
   /** One of the ten baked cities. */
   city: BakedCityId;
+  /** Optional camera pitch along each flight leg, in degrees (0..60). Default 0. */
+  pitch?: number;
+  /** Optional camera bearing along each flight leg, in degrees (-180..180). Default 0. */
+  bearing?: number;
+  /** Pre-flight dim amount for the base map and supporting layers (0..0.6). Default off. */
+  dimOthers?: number;
   /** Country-scale beat before the dive: pins, an arc between two places, callouts. Omit all to fly straight in. */
-  countryPins?: readonly {lat: number; lng: number; label?: string}[];
+  countryPins?: readonly FlyMapPinData[];
   arc?: {from: {lat: number; lng: number}; to: {lat: number; lng: number}};
   countryCallouts?: readonly FlyCalloutData[];
   /** City scale (inside the 14 km baked box around the city centre). */
-  pins?: readonly {lat: number; lng: number; label?: string}[];
+  pins?: readonly FlyMapPinData[];
   route?: readonly {lat: number; lng: number}[];
   callouts?: readonly FlyCalloutData[];
   source?: string;

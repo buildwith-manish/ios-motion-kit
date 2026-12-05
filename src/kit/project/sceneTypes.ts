@@ -14,6 +14,20 @@ export const EPISODE_SCENE_TIME_FIELDS: Readonly<Record<string, readonly string[
   valueChange: ['impactAt'],
 };
 
+/** Optional numeric scene props with inclusive ranges. Project issues include the file and JSON path. */
+export const EPISODE_SCENE_NUMERIC_RANGES: Readonly<Record<string, Readonly<Record<string, {min: number; max: number; unit?: string}>>>> = {
+  flyToCity: {
+    pitch: {min: 0, max: 60, unit: 'degrees'},
+    bearing: {min: -180, max: 180, unit: 'degrees'},
+    dimOthers: {min: 0, max: 0.6},
+  },
+};
+
+/** Boolean settings on scene-owned arrays, keyed by array prop and nested field. */
+export const EPISODE_SCENE_ARRAY_BOOLEAN_FIELDS: Readonly<Record<string, Readonly<Record<string, readonly string[]>>>> = {
+  flyToCity: {countryPins: ['drop'], pins: ['drop']},
+};
+
 /** Supported shared-element morph renderings. */
 export const EPISODE_MORPH_KINDS = ['rect', 'numberToBar'] as const;
 

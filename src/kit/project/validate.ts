@@ -1,6 +1,9 @@
 import {bindDatasetId, bindDatasetIds, resolveBind} from './bind';
 import {EPISODE_PRESETS} from './presets';
-import {EPISODE_MORPH_KINDS, EPISODE_REQUIRED_FIELDS, EPISODE_REQUIRED_ONE_OF, EPISODE_SCENE_TIME_FIELDS} from './sceneTypes';
+import {
+  EPISODE_MORPH_KINDS, EPISODE_REQUIRED_FIELDS, EPISODE_REQUIRED_ONE_OF, EPISODE_SCENE_ARRAY_BOOLEAN_FIELDS,
+  EPISODE_SCENE_NUMERIC_RANGES, EPISODE_SCENE_TIME_FIELDS,
+} from './sceneTypes';
 import {checkPropsDensity} from '../styles/density';
 import {resolvePackLook, validateLook} from '../styles/build';
 import {unknownNameMessage, validNames, type RegistryKind} from './registries';
@@ -110,6 +113,25 @@ export const checkEpisode = (project: unknown, ctx: EpisodeContext): EpisodeIssu
     const sceneTimeFields = typeof raw.type === 'string' ? EPISODE_SCENE_TIME_FIELDS[raw.type] ?? [] : [];
     const props = isObj(raw.props) ? raw.props : {};
     const binds = isObj(raw.bind) ? raw.bind : {};
+    const numericRanges = typeof raw.type === 'string' ? EPISODE_SCENE_NUMERIC_RANGES[raw.type] : undefined;
+    if (numericRanges) for (const [field, range] of Object.entries(numericRanges)) {
+      const value = props[field];
+      if (value !== undefined && (typeof value !== 'number' || !Number.isFinite(value) || value < range.min || value > range.max)) {
+        add(`${p}.props.${field}`, `${field} must be between ${range.min} and ${range.max}${range.unit ? ` ${range.unit}` : ''}`);
+      }
+    }
+    const arrayBooleanFields = typeof raw.type === 'string' ? EPISODE_SCENE_ARRAY_BOOLEAN_FIELDS[raw.type] : undefined;
+    if (arrayBooleanFields) for (const [arrayField, nestedFields] of Object.entries(arrayBooleanFields)) {
+      const values = props[arrayField];
+      if (Array.isArray(values)) values.forEach((entry, index) => {
+        if (!isObj(entry)) return;
+        for (const nestedField of nestedFields) {
+          if (entry[nestedField] !== undefined && typeof entry[nestedField] !== 'boolean') {
+            add(`${p}.props.${arrayField}[${index}].${nestedField}`, `${nestedField} must be a boolean`);
+          }
+        }
+      });
+    }
     if (props.morph !== undefined) {
       if (!isObj(props.morph)) add(`${p}.props.morph`, 'morph must be an object');
       else if (props.morph.kind !== undefined && !EPISODE_MORPH_KINDS.includes(props.morph.kind as never)) {

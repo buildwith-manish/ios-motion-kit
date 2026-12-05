@@ -1,5 +1,8 @@
 import {describe, expect, it} from 'vitest';
 import {geoIdentity} from 'd3-geo';
+import {checkEpisode} from '../../src/kit/project';
+import manifest from '../../src/kit/project/sample/data.manifest.json';
+import sampleProject from '../../src/kit/project/sample/video.project.json';
 import {TILE_GRID_CELLS, TILE_GRID_COLS, TILE_GRID_ROWS, tileGridLayout, inkOn} from '../../src/kit/map/tileGridLayout';
 import {flightPlan, flyTo} from '../../src/kit/map/mapCamera';
 import {flightOrientationAt} from '../../src/kit/map/flightOrientation';
@@ -169,6 +172,13 @@ describe('pre-flight map dim', () => {
 
 describe('scene validation', () => {
   const base = {transition: false as const};
+  const projectContext = {file: 'video.project.json', manifest: manifest as never, datasets: {}};
+  const mapProject = (props: Record<string, unknown>) => ({
+    ...sampleProject,
+    datasets: [],
+    scenes: [{id: 'flight', type: 'flyToCity', duration: 12.5, props: {title: 'A route', city: 'chicago', ...props}}],
+  });
+
   it('is wired into layoutSceneSequence', () => {
     const bad: SceneDefinition = {id: 'm', type: 'choropleth', duration: 5, title: 'x', data: {Narnia: 1}, ...base};
     expect(() => layoutSceneSequence([bad])).toThrow(/Scene "m".*unknown states id/);
@@ -193,6 +203,26 @@ describe('scene validation', () => {
     expect(() => validateMapScene({...f, pins: [{lat: 42.5, lng: -87.6}]})).toThrow(/baked street box/);
     expect(() => validateMapScene({...f, duration: 6})).toThrow(/at least 6\.4 s/);
     expect(() => validateMapScene({...f, arc: {from: BAKED_CITIES['los-angeles'], to: BAKED_CITIES['new-york']}})).toThrow(/at least 11\.4 s/);
+  });
+
+  it('validates pitch, bearing, dimming and pin drops with file and JSON paths', () => {
+    const f = {id: 'f', type: 'flyToCity', duration: 12.5, title: 't', city: 'chicago', ...base} as const;
+    expect(() => validateMapScene({...f, pitch: 61})).toThrow(/mapSceneValidation\.ts: scenes\["f"\]\.props\.pitch:/);
+    expect(() => validateMapScene({...f, bearing: 181})).toThrow(/mapSceneValidation\.ts: scenes\["f"\]\.props\.bearing:/);
+    expect(() => validateMapScene({...f, dimOthers: 0.61})).toThrow(/mapSceneValidation\.ts: scenes\["f"\]\.props\.dimOthers:/);
+    expect(() => validateMapScene({...f, pins: [{lat: 41.9, lng: -87.6, drop: 'yes' as never}]})).toThrow(/pins\[0\]\.drop: drop must be a boolean/);
+    expect(() => validateMapScene({...f, pitch: 0, bearing: -180, dimOthers: 0.6, pins: [{lat: 41.9, lng: -87.6, drop: true}]})).not.toThrow();
+
+    const episodeIssue = (props: Record<string, unknown>, path: string) =>
+      checkEpisode(mapProject(props), projectContext).find((issue) => issue.path === path);
+    for (const [field, value] of [['pitch', 61], ['bearing', -181], ['dimOthers', 0.61]] as const) {
+      const path = `scenes[0].props.${field}`;
+      expect(episodeIssue({[field]: value}, path)).toMatchObject({file: 'video.project.json', path});
+    }
+    const dropPath = 'scenes[0].props.pins[0].drop';
+    expect(episodeIssue({pins: [{lat: 41.9, lng: -87.6, drop: 'yes'}]}, dropPath))
+      .toMatchObject({file: 'video.project.json', path: dropPath, message: 'drop must be a boolean'});
+    expect(episodeIssue({pitch: 0, bearing: 180, dimOthers: 0.6, pins: [{lat: 41.9, lng: -87.6, drop: true}]}, 'scenes[0].props.pitch')).toBeUndefined();
   });
 });
 
@@ -237,6 +267,9 @@ describe('map scenes demo video', () => {
     expect(canonicalRegionData('d', 'states', SAMPLE_RENT)).toBeTruthy();
     for (const s of MAP_SCENES_DEMO_SCENES) validateMapScene(s);
     expect(MAP_SCENES_DEMO_SCENES.map((s) => s.type)).toEqual(['hook', 'choropleth', 'regionHighlight', 'tileGrid', 'flyToCity', 'takeaway', 'endCard']);
+    const flight = MAP_SCENES_DEMO_SCENES.find((scene) => scene.type === 'flyToCity');
+    expect(flight).toMatchObject({pitch: 14, bearing: -12, dimOthers: 0.42});
+    if (flight?.type === 'flyToCity') expect(flight.pins?.[0].drop).toBe(true);
     expect(layoutSceneSequence(MAP_SCENES_DEMO_SCENES).duration).toBeGreaterThan(40);
   });
 });

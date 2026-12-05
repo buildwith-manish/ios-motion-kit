@@ -20,7 +20,7 @@ const smooth = (a: number, b: number, x: number) => {
 export interface MapPinProps {
   lat: number;
   lng: number;
-  /** Second the pin drops (default 0). */
+  /** Seconds: legacy drop starts here; with `drop`, the pin lands here. Default 0. */
   at?: number;
   /** Uses a landing-timed spring and expanding ground shadow; unset preserves the legacy spring drop. */
   drop?: boolean;
@@ -35,8 +35,9 @@ export interface MapPinProps {
 }
 
 /**
- * Glass map pin: drops from above on an iOS spring, lands with a soft ripple, then idles with a gentle bob and a slow
- * ripple. The tip stays on the place at every camera pose. Must be inside <FlyMap>. Pure function of the frame.
+ * Glass map pin: its legacy entrance drops from above on an iOS spring; `drop` opts into a landing-timed spring and
+ * growing ground shadow. It then idles with a gentle bob and ripple. The tip stays on the place at every camera pose.
+ * Must be inside <FlyMap>. Pure function of the frame.
  */
 export const MapPin: React.FC<MapPinProps> = ({lat, lng, at = 0, drop, scale = 1, label, zoomRange, color = 'accent'}) => {
   const theme = useTheme();

@@ -28,9 +28,10 @@ export const MAP_SCENES_DEMO_SCENES: readonly SceneDefinition[] = [
   {id: 'rent-tiles', type: 'tileGrid', duration: 7, title: 'Every state at a glance', subtitle: 'Median rent, $ per month', data: SAMPLE_RENT, format: 'usd', legendTitle: 'Median gross rent', source: SOURCE},
   {
     id: 'fly-nyc', type: 'flyToCity', duration: 12.5, title: 'Zoom in on one city', subtitle: 'New York', city: 'new-york', source: SOURCE,
-    countryPins: [{lat: 41.882, lng: -87.635, label: 'Chicago'}, {lat: 40.7128, lng: -74.006, label: 'New York'}],
+    pitch: 14, bearing: -12, dimOthers: 0.42,
+    countryPins: [{lat: 41.882, lng: -87.635, label: 'Chicago', drop: true}, {lat: 40.7128, lng: -74.006, label: 'New York'}],
     arc: {from: {lat: 41.882, lng: -87.635}, to: {lat: 40.7128, lng: -74.006}},
-    pins: [{lat: 40.7075, lng: -74.0113, label: 'Lower Manhattan'}, {lat: 40.7549, lng: -73.984, label: 'Midtown'}, {lat: 40.6782, lng: -73.9442, label: 'Brooklyn'}],
+    pins: [{lat: 40.7075, lng: -74.0113, label: 'Lower Manhattan', drop: true}, {lat: 40.7549, lng: -73.984, label: 'Midtown'}, {lat: 40.6782, lng: -73.9442, label: 'Brooklyn'}],
     callouts: [
       {lat: 40.7075, lng: -74.0113, title: 'Lower Manhattan', value: 3900, prefix: '$'},
       {lat: 40.7549, lng: -73.984, title: 'Midtown', value: 4300, prefix: '$'},

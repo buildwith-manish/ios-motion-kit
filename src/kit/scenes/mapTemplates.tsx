@@ -1,7 +1,7 @@
 import React, {useEffect, useMemo, useState} from 'react';
 import {continueRender, delayRender, staticFile} from 'remotion';
 import {geoAlbers, geoAlbersUsa} from 'd3-geo';
-import {sampleCamera} from '../camera';
+import {sampleCamera, Tilt3D} from '../camera';
 import {enterStack, iosSpring} from '../motion';
 import {safeRect, tabularNums, textStyle, unit, useTheme} from '../tokens';
 import type {Theme} from '../tokens';
@@ -9,9 +9,9 @@ import {rgba} from '../tokens/color';
 import {formatNumber} from '../text/format';
 import type {FormatPresetName, FormatSpec} from '../text/format';
 import {
-  allFeatures, Arc, Choropleth, featureById, fitExtent, flightPlan, FlyMap, HighlightStage, highlightProgress, makeColorScale,
+  allFeatures, Arc, Choropleth, featureById, fitExtent, flightOrientationAt, flightPlan, FlyMap, HighlightStage, highlightProgress, makeColorScale,
   MapCallouts, MapCanvas, MapLegend, StateHeat, TileGridMap, MapPin, MapSourceLine, RegionLayer, RouteDraw, topoFeatures, useBakedTopo, useCity,
-  useCityAlignment, useRegionShapes, regionFile, useUsProjection,
+  preflightDimAt, useCityAlignment, useRegionShapes, regionFile, useUsProjection,
   type RegionKind,
 } from '../map';
 import {
@@ -267,28 +267,31 @@ export const FlyToCityScene: React.FC<FlyToCitySceneProps> = ({frame, start, the
   const alignment = useCityAlignment(scene.city);
   const plan = useMemo(() => {
     if (!projection) return null;
+    const cameraTarget = {pitch: scene.pitch, bearing: scene.bearing};
     const legs = [
-      ...(timing.country ? [{lat: US_CENTRE.lat, lng: US_CENTRE.lng, zoom: US_CENTRE.zoom, duration: timing.country.duration, hold: timing.country.hold}] : []),
-      {lat: city.lat, lng: city.lng, zoom: 8.3, duration: timing.metro.duration, hold: timing.metro.hold},
+      ...(timing.country ? [{lat: US_CENTRE.lat, lng: US_CENTRE.lng, zoom: US_CENTRE.zoom, duration: timing.country.duration, hold: timing.country.hold, ...cameraTarget}] : []),
+      {lat: city.lat, lng: city.lng, zoom: 8.3, duration: timing.metro.duration, hold: timing.metro.hold, ...cameraTarget},
     ];
     return flightPlan({projection, canvas: theme.canvas, from: timing.country ? {lat: 47.6, lng: -122.3, zoom: 3} : US_CENTRE, start: start + timing.leadIn, legs});
-  }, [projection, theme.canvas, timing, city.lat, city.lng, start]);
+  }, [projection, theme.canvas, timing, city.lat, city.lng, start, scene.pitch, scene.bearing]);
   if (!projection || !plan || !cityData || !alignment) return null;
 
   const t = frame / theme.canvas.fps;
+  const orientation = flightOrientationAt(plan.orientation, t);
+  const dimAmount = scene.dimOthers === undefined ? 0 : preflightDimAt(t, start, start + timing.leadIn, scene.dimOthers);
+  const supportingOpacity = 1 - dimAmount;
   const metroLeg = plan.legs[plan.legs.length - 1];
   const countryLeg = timing.country ? plan.legs[0] : null;
   const metroPose = sampleCamera(plan.keyframes, metroLeg.lands);
   const countryPose = countryLeg ? sampleCamera(plan.keyframes, countryLeg.lands) : null;
   const countryOpacity = countryLeg ? 1 - smooth(metroLeg.departs, metroLeg.departs + 1.2, t) : 0;
   const stagger = (i: number, base: number) => base + i * 0.3;
-
-  return (
-    <div style={{position: 'absolute', inset: 0}}>
-      <FlyMap frame={frame} keyframes={plan.keyframes} projection={projection} metro={{city: cityData, alignment}} blend={[6.2, 7.6]} outlineId={city.cbsa}>
-        {countryLeg && countryPose && countryOpacity > 0.002 ? (
-          <div style={{position: 'absolute', inset: 0, opacity: countryOpacity}}>
-            {(scene.countryPins ?? []).map((p, i) => <MapPin key={`cp${i}`} lat={p.lat} lng={p.lng} label={p.label} at={countryLeg.lands - 0.2 + i * 0.4} />)}
+  const flyMap = (
+    <FlyMap frame={frame} keyframes={plan.keyframes} projection={projection} metro={{city: cityData, alignment}} blend={[6.2, 7.6]} outlineId={city.cbsa} dimOthers={dimAmount}>
+      {countryLeg && countryPose && countryOpacity > 0.002 ? (
+        <div style={{position: 'absolute', inset: 0, opacity: countryOpacity}}>
+          {(scene.countryPins ?? []).map((p, i) => <MapPin key={`cp${i}`} lat={p.lat} lng={p.lng} label={p.label} at={countryLeg.lands - 0.2 + i * 0.4} drop={p.drop} />)}
+          <div style={{position: 'absolute', inset: 0, opacity: supportingOpacity}}>
             {scene.arc ? <Arc from={scene.arc.from} to={scene.arc.to} at={countryLeg.lands + 0.7} response={1.4} /> : null}
             {scene.countryCallouts?.length ? (
               <MapCallouts
@@ -297,8 +300,10 @@ export const FlyToCityScene: React.FC<FlyToCitySceneProps> = ({frame, start, the
               />
             ) : null}
           </div>
-        ) : null}
-        {(scene.pins ?? []).map((p, i) => <MapPin key={`p${i}`} lat={p.lat} lng={p.lng} label={p.label} at={metroLeg.lands - 0.1 + i * 0.3} scale={i === 0 ? 1.1 : 1} />)}
+        </div>
+      ) : null}
+      {(scene.pins ?? []).map((p, i) => <MapPin key={`p${i}`} lat={p.lat} lng={p.lng} label={p.label} at={metroLeg.lands - 0.1 + i * 0.3} drop={p.drop} scale={i === 0 ? 1.1 : 1} />)}
+      <div style={{position: 'absolute', inset: 0, opacity: supportingOpacity}}>
         {scene.route && scene.route.length > 1 ? <RouteDraw points={[...scene.route]} at={metroLeg.lands + 0.9} response={1.4} /> : null}
         {scene.callouts?.length ? (
           <MapCallouts
@@ -306,9 +311,18 @@ export const FlyToCityScene: React.FC<FlyToCitySceneProps> = ({frame, start, the
             items={scene.callouts.map((c, i) => ({id: `c${i}`, lat: c.lat, lng: c.lng, title: c.title, value: c.value, decimals: c.decimals, prefix: c.prefix, suffix: c.suffix, at: metroLeg.lands + (c.at ?? stagger(i, 1.5))}))}
           />
         ) : null}
-      </FlyMap>
-      <Heading theme={theme} title={scene.title} subtitle={scene.subtitle} left={safe.left} top={safe.top} />
-      {scene.source ? <MapSourceLine text={scene.source} style={{position: 'absolute', left: safe.left, bottom: bottomInset - 8 * u}} /> : null}
+      </div>
+    </FlyMap>
+  );
+  const mapLayer = orientation && (orientation.pitch !== 0 || orientation.bearing !== 0)
+    ? <Tilt3D rotateX={orientation.pitch} rotateY={orientation.bearing} maxTilt={180} width={theme.canvas.width} height={theme.canvas.height} style={{position: 'absolute', inset: 0}}>{flyMap}</Tilt3D>
+    : flyMap;
+
+  return (
+    <div style={{position: 'absolute', inset: 0}}>
+      {mapLayer}
+      <Heading theme={theme} title={scene.title} subtitle={scene.subtitle} left={safe.left} top={safe.top} opacity={supportingOpacity} />
+      {scene.source ? <MapSourceLine text={scene.source} style={{position: 'absolute', left: safe.left, bottom: bottomInset - 8 * u, opacity: supportingOpacity}} /> : null}
     </div>
   );
 };
