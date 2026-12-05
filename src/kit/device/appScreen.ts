@@ -140,9 +140,16 @@ export const appScreenContent = (capture?: AppScreenCapture): AppScreenContent =
 
 /** Validates the appScreen-only fields and returns project-ready paths. */
 export const appScreenValidationIssues = (input: unknown, prefix = '', duration?: number): AppScreenValidationIssue[] => {
-  if (!isRecord(input) || input.object !== 'appScreen') return [];
+  if (!isRecord(input)) return [];
   const issues: AppScreenValidationIssue[] = [];
   const add = (path: string, message: string): void => issues.push({path: pathAt(prefix, path), message});
+  if (input.object !== 'appScreen') {
+    for (const field of ['fields', 'result', 'capture'] as const) {
+      if (input[field] !== undefined) add('object', `${field} requires object: appScreen`);
+    }
+    return issues;
+  }
+  if (typeof input.title !== 'string' || !input.title.trim()) add('title', 'title must be non-empty text');
   const fields = input.fields;
   if (!Array.isArray(fields) || fields.length < 1 || fields.length > APP_SCREEN_MAX_FIELDS) {
     add('fields', `appScreen needs 1 to ${APP_SCREEN_MAX_FIELDS} field rows`);

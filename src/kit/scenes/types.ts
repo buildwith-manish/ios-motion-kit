@@ -16,6 +16,7 @@ import type {BakedCityId, HighlightRegionInput, MapLevel} from './regionData';
 import type {IconName} from '../icons';
 import type {RevealStackOptions} from '../reveal/revealStack';
 import type {DotGridOrigin, DotGridReveal} from '../charts/dotGrid';
+import type {AppScreenCapture, AppScreenField, AppScreenResult} from '../device/appScreen';
 
 export type SceneMorphKind = 'rect' | 'numberToBar';
 
@@ -633,8 +634,8 @@ export interface ChartHeadlineSceneData extends SceneBase {
 
 export interface DeviceSceneData extends SceneBase {
   type: 'device';
-  /** Object on stage: a phone lock screen (default) or a wallet card. */
-  object?: 'lockScreen' | 'walletCard';
+  /** Object on stage: a phone lock screen (default), wallet card or generic app screen. */
+  object?: 'lockScreen' | 'walletCard' | 'appScreen';
   eyebrow?: string;
   title: string;
   body?: string;
@@ -644,6 +645,11 @@ export interface DeviceSceneData extends SceneBase {
   notifications?: readonly {app: string; title: string; body?: string; when?: string}[];
   /** walletCard: card details. */
   card?: {number?: string; holder?: string; expires?: string; brand?: string};
+  /** appScreen: generic text fields that type in, followed by a rolling numeric result. Times are seconds from scene start. */
+  fields?: readonly AppScreenField[];
+  result?: AppScreenResult;
+  /** Replaces the mock app screen inside the device frame with a public asset or absolute recording URL. */
+  capture?: AppScreenCapture;
 }
 
 /** Channel intro sting as a scene. The channelPack comes from the project (JSON `channelPack`); `duration` is seconds, 1.2-3.0. */

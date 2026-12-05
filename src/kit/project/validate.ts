@@ -1,7 +1,7 @@
 import {bindDatasetId, bindDatasetIds, resolveBind} from './bind';
 import {EPISODE_PRESETS} from './presets';
 import {
-  EPISODE_MORPH_KINDS, EPISODE_REQUIRED_FIELDS, EPISODE_REQUIRED_ONE_OF, EPISODE_SCENE_ARRAY_BOOLEAN_FIELDS,
+  EPISODE_DEVICE_OBJECTS, EPISODE_MORPH_KINDS, EPISODE_REQUIRED_FIELDS, EPISODE_REQUIRED_ONE_OF, EPISODE_SCENE_ARRAY_BOOLEAN_FIELDS,
   EPISODE_SCENE_NUMERIC_RANGES, EPISODE_SCENE_TIME_FIELDS,
 } from './sceneTypes';
 import {checkPropsDensity} from '../styles/density';
@@ -12,6 +12,7 @@ import {validateChannelPack} from '../brand/channelPack';
 import {validateIntroSpec} from '../intro/pure';
 import {validateTypeSystem} from '../type/validate';
 import {dotGridValidationIssues} from '../charts/dotGrid';
+import {appScreenValidationIssues} from '../device/appScreen';
 import {EPISODE_FORMATS, EPISODE_LOOKS, type EpisodeContext, type EpisodeIssue} from './types';
 
 const UNKNOWN = /\bUNKNOWN\b/;
@@ -116,6 +117,14 @@ export const checkEpisode = (project: unknown, ctx: EpisodeContext): EpisodeIssu
     const binds = isObj(raw.bind) ? raw.bind : {};
     if (raw.type === 'dotGrid') {
       for (const issue of dotGridValidationIssues(props, `${p}.props`)) add(issue.path, issue.message);
+    }
+    if (raw.type === 'device') {
+      if (props.object !== undefined && !EPISODE_DEVICE_OBJECTS.includes(props.object as never)) {
+        add(`${p}.props.object`, `object must be one of ${EPISODE_DEVICE_OBJECTS.join(', ')}`);
+      }
+      for (const issue of appScreenValidationIssues(props, `${p}.props`, typeof raw.duration === 'number' ? raw.duration : undefined)) {
+        add(issue.path, issue.message);
+      }
     }
     const numericRanges = typeof raw.type === 'string' ? EPISODE_SCENE_NUMERIC_RANGES[raw.type] : undefined;
     if (numericRanges) for (const [field, range] of Object.entries(numericRanges)) {

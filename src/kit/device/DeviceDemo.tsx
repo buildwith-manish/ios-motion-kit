@@ -30,6 +30,21 @@ export const DEVICE_DEMO_SCENES: readonly SceneDefinition[] = [
     body: 'A glass card with a specular sweep.',
     card: {number: '4242424242424242', holder: 'ALEX MORGAN', expires: '09/29', brand: 'Kit Pay'},
   },
+  {
+    id: 'app-screen',
+    type: 'device',
+    object: 'appScreen',
+    duration: 7,
+    eyebrow: 'App screen',
+    title: 'Activity summary',
+    body: 'Fields type in before the result updates.',
+    fields: [
+      {label: 'First entry', value: '42', at: 0.4},
+      {label: 'Second entry', value: '18', at: 1.5},
+      {label: 'Third entry', value: '7', at: 2.6},
+    ],
+    result: {label: 'Total', value: 67, format: 'int', at: 4.3},
+  },
 ];
 
 const DeviceDemoComposition: React.FC<{canvas: Canvas}> = ({canvas}) => {

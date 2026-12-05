@@ -1,6 +1,11 @@
 import {describe, expect, it} from 'vitest';
-import {appScreenContent, appScreenLayout, cursorOn, fieldCursorOn, typedText} from '../../src/kit/device/appScreen';
+import {checkEpisode} from '../../src/kit/project';
+import manifest from '../../src/kit/project/sample/data.manifest.json';
+import project from '../../src/kit/project/sample/video.project.json';
+import {appScreenContent, appScreenLayout, appScreenValidationIssues, cursorOn, fieldCursorOn, typedText} from '../../src/kit/device/appScreen';
 import {deviceGeometry} from '../../src/kit/device/geometry';
+
+const projectContext = {file: 'video.project.json', manifest: manifest as never, datasets: {}};
 
 describe('typedText', () => {
   it('reveals a deterministic substring at several seconds-based times', () => {
@@ -43,5 +48,31 @@ describe('appScreenLayout', () => {
       expect(box.x + box.w).toBeLessThanOrEqual(screen.w + 1e-8);
       expect(box.y + box.h).toBeLessThanOrEqual(screen.h + 1e-8);
     }
+  });
+});
+
+describe('appScreen validation', () => {
+  it('requires fields before a result and reports project file paths', () => {
+    const props = {
+      object: 'appScreen',
+      title: 'Activity summary',
+      fields: [{label: 'First entry', value: '42', at: 0.2}],
+      result: {label: 'Total', value: 42, format: 'int', at: 1},
+    };
+    expect(appScreenValidationIssues(props, 'scenes[0].props', 6)).toEqual([]);
+
+    const episode = {
+      ...project,
+      datasets: [],
+      scenes: [{id: 'app', type: 'device', duration: 6, props}],
+    };
+    expect(checkEpisode(episode, projectContext)).toEqual([]);
+    const bad = {
+      ...episode,
+      scenes: [{id: 'app', type: 'device', duration: 6, props: {...props, result: {...props.result, at: 0.25}}}],
+    };
+    const issue = checkEpisode(bad, projectContext).find((item) => item.path === 'scenes[0].props.result.at');
+    expect(issue).toMatchObject({file: 'video.project.json', path: 'scenes[0].props.result.at'});
+    expect(issue?.message).toContain('after the final field finishes typing');
   });
 });

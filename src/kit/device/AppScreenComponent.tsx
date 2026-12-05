@@ -7,7 +7,7 @@ import {radius, space, textStyle, unit, useTheme} from '../tokens';
 import {rgba} from '../tokens/color';
 import type {Theme} from '../tokens/types';
 import {
-  appScreenContent, appScreenLayout, fieldCursorOn, typedText,
+  appScreenContent, appScreenLayout, appScreenValidationIssues, fieldCursorOn, typedText,
   type AppScreenCapture, type AppScreenField, type AppScreenResult,
 } from './appScreen';
 
@@ -43,6 +43,11 @@ export const AppScreen: React.FC<AppScreenProps> = ({
   const contextTheme = useTheme();
   const theme = themeProp ?? contextTheme;
   if (!Number.isFinite(frame)) throw new RangeError('AppScreen: frame must be finite');
+  if (![width, height].every(Number.isFinite) || width <= 0 || height <= 0) {
+    throw new RangeError('AppScreen: width and height must be finite and positive screen pixels');
+  }
+  const issues = appScreenValidationIssues({object: 'appScreen', title, fields, result, capture});
+  if (issues.length) throw new RangeError(`AppScreen: ${issues[0].path}: ${issues[0].message}`);
   const content = appScreenContent(capture);
   if (content.kind === 'capture') {
     return (

@@ -9,10 +9,12 @@ import {validateMoney} from './money';
 import {validateBudgetBar} from './budgetBar';
 import {validateRevealStackOptions} from '../reveal/revealStack';
 import {dotGridValidationIssues} from '../charts/dotGrid';
+import {appScreenValidationIssues} from '../device/appScreen';
 
 const finitePositive = (value: number, label: string): void => {
   if (!Number.isFinite(value) || value <= 0) throw new RangeError(`${label} must be finite and positive`);
 };
+const DEVICE_SCENE_OBJECTS = ['lockScreen', 'walletCard', 'appScreen'] as const;
 
 const validateStackScene = (scene: SceneDefinition): void => {
   if (scene.type !== 'stat' && scene.type !== 'ranking') return;
@@ -49,6 +51,13 @@ export const layoutSceneSequence = (
     validateBudgetBar(scene);
     if (scene.type === 'dotGrid') {
       const issue = dotGridValidationIssues(scene)[0];
+      if (issue) throw new RangeError(`Scene "${scene.id}": ${issue.path}: ${issue.message}`);
+    }
+    if (scene.type === 'device') {
+      if (scene.object !== undefined && !DEVICE_SCENE_OBJECTS.includes(scene.object as never)) {
+        throw new RangeError(`Scene "${scene.id}": object must be one of ${DEVICE_SCENE_OBJECTS.join(', ')}`);
+      }
+      const issue = appScreenValidationIssues(scene, 'props', scene.duration)[0];
       if (issue) throw new RangeError(`Scene "${scene.id}": ${issue.path}: ${issue.message}`);
     }
     return scene.duration;

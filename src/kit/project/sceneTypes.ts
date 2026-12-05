@@ -28,6 +28,9 @@ export const EPISODE_SCENE_ARRAY_BOOLEAN_FIELDS: Readonly<Record<string, Readonl
   flyToCity: {countryPins: ['drop'], pins: ['drop']},
 };
 
+/** Device scene objects available to plain `video.project.json` data. */
+export const EPISODE_DEVICE_OBJECTS = ['lockScreen', 'walletCard', 'appScreen'] as const;
+
 /** Supported shared-element morph renderings. */
 export const EPISODE_MORPH_KINDS = ['rect', 'numberToBar'] as const;
 
