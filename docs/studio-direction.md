@@ -2,6 +2,8 @@
 
 Status: direction document for all videos made with this kit. It is not tied to any one video. [style-guide.md](style-guide.md) governs the kit's own scene templates and packs (the iOS look is their default, not a requirement) and holds the universal rules that apply to bespoke scenes too.
 
+Order of work, finishing standard and review loop: [studio-production-plan.md](studio-production-plan.md).
+
 ## The idea in one paragraph
 
 The kit's job is to make motion feel as smooth and effortless as iOS and to catch mistakes before a render. It does not decide what a video looks like. A top-class video gives every beat of its story its own visual idea, built around the data, in one consistent world. The kit supplies the physics, the camera, the checks and the render pipeline; the video's own code supplies the design.
