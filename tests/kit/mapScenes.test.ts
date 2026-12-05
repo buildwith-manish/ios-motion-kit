@@ -4,6 +4,7 @@ import {TILE_GRID_CELLS, TILE_GRID_COLS, TILE_GRID_ROWS, tileGridLayout, inkOn} 
 import {flightPlan, flyTo} from '../../src/kit/map/mapCamera';
 import {flightOrientationAt} from '../../src/kit/map/flightOrientation';
 import {pinDropAt} from '../../src/kit/map/mapPinMotion';
+import {preflightDimAt} from '../../src/kit/map/mapDimming';
 import {MAP_SCENES_DEMO_SCENES, SAMPLE_RENT} from '../../src/kit/scenes/mapScenesDemoData';
 import {
   BAKED_CITIES, US_STATES, canonicalRegionData, flyTiming, highlightSteps, layoutSceneSequence, normalizeStateId, parseRegionNumber,
@@ -151,6 +152,18 @@ describe('pin drop motion', () => {
 
   it('caps spring bounce at 0.3', () => {
     expect(pinDropAt(1.8, 2, 150, {bounce: 0.8})).toEqual(pinDropAt(1.8, 2, 150, {bounce: 0.3}));
+  });
+});
+
+describe('pre-flight map dim', () => {
+  it('holds the requested opacity through the lead-in and releases it on a spring', () => {
+    expect(preflightDimAt(1.9, 2, 2.7, 0.6)).toBe(0);
+    expect(preflightDimAt(2.2, 2, 2.7, 0.6)).toBe(0.6);
+    expect(preflightDimAt(2.7, 2, 2.7, 0.6)).toBe(0.6);
+    const releasing = preflightDimAt(2.88, 2, 2.7, 0.6);
+    expect(releasing).toBeGreaterThan(0);
+    expect(releasing).toBeLessThan(0.6);
+    expect(preflightDimAt(3.06, 2, 2.7, 0.6)).toBe(0);
   });
 });
 

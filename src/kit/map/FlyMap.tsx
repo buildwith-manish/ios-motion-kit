@@ -78,6 +78,8 @@ export interface FlyMapProps {
   projection: GeoProjection;
   /** The metro to dissolve into: a baked city and its alignment entry. Omit for a country-only map. */
   metro?: {city: CityData; alignment: CityAlignment};
+  /** Opacity of the theme-colored dim layer over the base map only. Default 0. */
+  dimOthers?: number;
   /** Census CBSA id of that metro (e.g. '16980'). Its outline is drawn above both layers and stays anchored. */
   outlineId?: string;
   /** Camera zoom range of the country-to-metro dissolve: starts at the first, finished at the second. Default [4.2, 5.6]. */
@@ -99,8 +101,9 @@ export interface FlyMapProps {
  * baked alignment (centre, scale, rotation, Albers north-south scale), so both layers show the same place at the same
  * pixels at every zoom (scripts/map_camera_check.ts measures the difference). Pure function of `frame`.
  */
-export const FlyMap: React.FC<FlyMapProps> = ({frame, keyframes, projection, metro, outlineId, blend = [4.2, 5.6], counties = true, metroMode = 'hero', style: styleProp, children}) => {
+export const FlyMap: React.FC<FlyMapProps> = ({frame, keyframes, projection, metro, dimOthers = 0, outlineId, blend = [4.2, 5.6], counties = true, metroMode = 'hero', style: styleProp, children}) => {
   const theme = useTheme();
+  if (!Number.isFinite(dimOthers) || dimOthers < 0 || dimOthers > 0.6) throw new RangeError('FlyMap: dimOthers must be between 0 and 0.6');
   const canvas = theme.canvas;
   const {width, height} = canvas;
   const style = styleProp ?? mapStyleFromTheme(theme);
@@ -131,6 +134,7 @@ export const FlyMap: React.FC<FlyMapProps> = ({frame, keyframes, projection, met
             />
           </div>
         ) : null}
+        {dimOthers > 0 ? <div aria-hidden style={{position: 'absolute', inset: 0, background: theme.colors.background.deep, opacity: dimOthers, pointerEvents: 'none'}} /> : null}
         {outlineId && p > 0 ? (
           <ShapeLayer file="cbsa.json" projection={projection} view={mv.view} style={style} width={width} height={height} zoom={mv.zoom} fill="none" stroke="highlight" weight={2} idPrefix={outlineId} opacity={smooth(0, 0.6, p)} maxPoints={4000} />
         ) : null}

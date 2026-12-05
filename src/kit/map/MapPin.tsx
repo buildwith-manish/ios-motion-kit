@@ -3,6 +3,7 @@ import {Glass} from '../glass';
 import {iosSpring, idleDrift} from '../motion';
 import {rgba, unit, useTheme, textStyle} from '../tokens';
 import {useMapView} from './mapView';
+import {pinDropAt, PIN_DROP_DURATION_SECONDS} from './mapPinMotion';
 import {overlayInk, type OverlayColor} from './overlayInk';
 
 /** Pin geometry in design px (1080 short side), before the `scale` prop. */
@@ -21,6 +22,8 @@ export interface MapPinProps {
   lng: number;
   /** Second the pin drops (default 0). */
   at?: number;
+  /** Uses a landing-timed spring and expanding ground shadow; unset preserves the legacy spring drop. */
+  drop?: boolean;
   /** Size multiplier (default 1). */
   scale?: number;
   /** Optional short label in a glass pill beside the head. */
@@ -35,11 +38,12 @@ export interface MapPinProps {
  * Glass map pin: drops from above on an iOS spring, lands with a soft ripple, then idles with a gentle bob and a slow
  * ripple. The tip stays on the place at every camera pose. Must be inside <FlyMap>. Pure function of the frame.
  */
-export const MapPin: React.FC<MapPinProps> = ({lat, lng, at = 0, scale = 1, label, zoomRange, color = 'accent'}) => {
+export const MapPin: React.FC<MapPinProps> = ({lat, lng, at = 0, drop, scale = 1, label, zoomRange, color = 'accent'}) => {
   const theme = useTheme();
   const {time, zoom, toScreen, canvas} = useMapView();
   const t = time - at;
-  if (t <= 0) return null;
+  const dropState = drop ? pinDropAt(time, at, PIN.drop * unit(theme) * scale) : null;
+  if (drop ? time < at - PIN_DROP_DURATION_SECONDS : t <= 0) return null;
   const u = unit(theme) * scale;
   const [x, y] = toScreen(lat, lng);
   const m = 120 * u;
@@ -50,11 +54,11 @@ export const MapPin: React.FC<MapPinProps> = ({lat, lng, at = 0, scale = 1, labe
   if (vis < 0.005) return null;
 
   const fall = 1 - iosSpring(t, 0.55);
-  const appear = Math.min(1, t / 0.12);
+  const appear = drop ? Math.min(1, Math.max(0, (time - (at - PIN_DROP_DURATION_SECONDS)) / 0.12)) : Math.min(1, t / 0.12);
   const bob = t > 0.9 ? idleDrift(t, 3.2) * 1.6 * u * Math.min(1, (t - 0.9) / 0.6) : 0;
   const head = PIN.head * u, stem = PIN.stem * u, dot = PIN.dot * u;
-  const lift = -PIN.drop * u * fall + bob;
-  const landed = t - 0.3;
+  const lift = (dropState?.offsetY ?? -PIN.drop * u * fall) + bob;
+  const landed = drop ? t : t - 0.3;
   const ripple = (phase: number) => (phase >= 0 && phase <= 1 ? {r: (14 + 34 * phase) * u, a: 0.42 * (1 - phase) * (1 - phase)} : null);
   const r1 = ripple(landed / 0.9);
   const idleP = landed > 1.2 ? ((landed - 1.2) % 3.2) / 3.2 : -1;
@@ -64,7 +68,7 @@ export const MapPin: React.FC<MapPinProps> = ({lat, lng, at = 0, scale = 1, labe
     <div style={{position: 'absolute', left: x, top: y, width: 0, height: 0, opacity: vis, pointerEvents: 'none'}}>
       <svg width={160 * u} height={80 * u} viewBox="-80 -40 160 80" style={{position: 'absolute', left: -80 * u, top: -40 * u, overflow: 'visible'}}>
         {[r1, r2].map((r, i) => (r ? <ellipse key={i} cx={0} cy={0} rx={r.r / u} ry={r.r / u * 0.5} fill="none" stroke={rgba(ink, r.a)} strokeWidth={1.6} /> : null))}
-        <ellipse cx={0} cy={0} rx={5.5} ry={2.8} fill={rgba(theme.colors.background.deep, 0.55 * appear)} />
+        <ellipse cx={0} cy={0} rx={dropState ? 5.5 * dropState.shadowScale : 5.5} ry={dropState ? 2.8 * dropState.shadowScale : 2.8} fill={rgba(theme.colors.background.deep, dropState?.shadowOpacity ?? 0.55 * appear)} />
         <ellipse cx={0} cy={0} rx={3} ry={1.6} fill={rgba(ink, appear)} />
       </svg>
       <div style={{position: 'absolute', left: -u, top: -stem + lift + head / 2, width: 2 * u, height: stem - head / 2, background: `linear-gradient(${rgba(ink, 0.9 * appear)}, ${rgba(ink, 0.35 * appear)})`}} />

@@ -21,7 +21,8 @@
     "src/kit/motion",
     "src/kit/morph",
     "src/kit/map/flightOrientation.ts",
-    "src/kit/map/mapPinMotion.ts"
+    "src/kit/map/mapPinMotion.ts",
+    "src/kit/map/mapDimming.ts"
   ],
   "allowHex": [
     "src/kit/styles/palettes.ts"

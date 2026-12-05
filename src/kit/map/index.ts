@@ -24,6 +24,7 @@ export {useCityAlignment} from './metroData';
 export * from './mapCamera';
 export * from './flightOrientation';
 export * from './mapPinMotion';
+export * from './mapDimming';
 export * from './mapView';
 export {FlyMap, type FlyMapProps} from './FlyMap';
 export * from './overlayGeometry';

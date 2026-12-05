@@ -17,11 +17,13 @@ export interface PinDropState {
   shadowOpacity: number;
 }
 
+export const PIN_DROP_DURATION_SECONDS = 0.48;
+
 const clamp01 = (value: number): number => Math.min(1, Math.max(0, value));
 
 /** Spring drop whose `at` time is the landing time. Uses seconds and a caller-supplied pixel distance. */
 export const pinDropAt = (time: number, at: number, dropDistance: number, options: PinDropOptions = {}): PinDropState => {
-  const {duration = 0.48, response = duration * 0.62, bounce = 0.18} = options;
+  const {duration = PIN_DROP_DURATION_SECONDS, response = duration * 0.62, bounce = 0.18} = options;
   if (![time, at, dropDistance, duration, response, bounce].every(Number.isFinite)) {
     throw new RangeError('pinDropAt: time, distance and spring options must be finite');
   }
