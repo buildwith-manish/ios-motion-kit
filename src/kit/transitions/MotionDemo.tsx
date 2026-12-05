@@ -21,7 +21,7 @@ export const motionDemoScenes = (): SceneDefinition[] => [
   {id: 'calm', type: 'comparison', duration: BEAT, transition: {kind: 'slideParallax'}, motionTier: 'calm', title: 'Calm tier: less travel, same story', left: {label: 'Before', value: 240}, right: {label: 'After', value: 315}, prefix: '$', suffix: '/mo'},
   {id: 'rank', type: 'ranking', duration: BEAT, transition: 'numberMorph', title: 'Next: number morph', highlight: 'home', data: [{at: 0.3, rows: [{id: 'home', label: 'Housing', value: 1800, prefix: '$'}, {id: 'food', label: 'Food', value: 560, prefix: '$'}, {id: 'care', label: 'Family care', value: 420, prefix: '$'}]}]},
   {id: 'end', type: 'takeaway', duration: BEAT, eyebrow: 'Motion pack', title: 'One look, four personalities', body: 'Each pack picks a default; any scene can override it.'},
-  {id: 'impact', type: 'stat', duration: BEAT, transition: 'fadeThroughColor', label: 'Impact beat', value: 428, delta: 'A restrained hit on the beat', impactAt: 0.9},
+  {id: 'impact', type: 'stat', duration: BEAT, label: 'Impact beat', value: 428, delta: 'A restrained hit on the beat', impactAt: 0.9},
 ];
 
 /** Seconds from the sequence start to the middle of each scene's clear window (no transition running). */

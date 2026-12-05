@@ -1,6 +1,6 @@
 import {describe, expect, it} from 'vitest';
 import {impactCue} from '../../src/kit/audio/eventSfx';
-import {impactAt, impactIsEnabled} from '../../src/kit/motion/impact.ts';
+import {impactAt, impactIsEnabled} from '../../src/kit/motion/impactMath';
 import {checkEpisode} from '../../src/kit/project';
 import manifest from '../../src/kit/project/sample/data.manifest.json';
 import project from '../../src/kit/project/sample/video.project.json';
