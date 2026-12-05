@@ -1,12 +1,15 @@
 import React from 'react';
 import type {CSSProperties, ReactNode} from 'react';
+import {toneColor, type Tone} from '../dataviz/common';
 import {Glass} from '../glass';
-import {IconTile} from '../icons';
+import {Icon, IconTile} from '../icons';
 import type {IconName} from '../icons';
+import {NumberText, NumberToWord} from '../text';
+import {MINUS, resolveSpec, type FormatPresetName, type FormatSpec} from '../text/format';
 import {rgba} from '../tokens/color';
 import {radius, safeRect, space, textStyle, unit} from '../tokens';
 import type {Theme} from '../tokens';
-import {springProgress, uiMotionStyle, useUIMotion, type UIMotionProps} from './motion';
+import {springProgress, toggleThumbGeometry, uiMotionStyle, useUIMotion, type UIMotionProps} from './motion';
 
 export interface PillProps extends UIMotionProps {
   label: ReactNode;
@@ -101,9 +104,11 @@ export interface ToggleProps extends UIMotionProps {
   checked: boolean;
   changedAt?: number;
   label?: ReactNode;
+  /** Opt-in stretching of the thumb while it travels. Default off. */
+  stretch?: boolean;
 }
 
-export const Toggle: React.FC<ToggleProps> = ({checked, changedAt, label, ...props}) => {
+export const Toggle: React.FC<ToggleProps> = ({checked, changedAt, label, stretch = false, ...props}) => {
   const {theme, motion} = useUIMotion(props);
   const u = unit(theme);
   const from = checked ? 0 : 1;
@@ -111,13 +116,68 @@ export const Toggle: React.FC<ToggleProps> = ({checked, changedAt, label, ...pro
   const trackWidth = 60 * u;
   const trackHeight = 34 * u;
   const thumb = 26 * u;
-  const offset = (trackWidth - trackHeight) * progress;
+  const thumbGeometry = toggleThumbGeometry(progress, {thumb, trackWidth, trackHeight, inset: 4 * u, stretch});
   return (
     <div className={props.className} style={{...uiMotionStyle(motion), display: 'inline-flex', alignItems: 'center', gap: space(theme, 3), ...props.style}}>
       <span role="switch" aria-checked={progress >= 0.5} style={{position: 'relative', width: trackWidth, height: trackHeight, flex: 'none', borderRadius: radius(theme, 'pill'), background: progress > 0.01 ? rgba(theme.colors.accent, 0.88 * progress + 0.12) : rgba(theme.colors.text.primary, 0.18), boxShadow: `inset 0 0 0 1px ${rgba(theme.colors.text.primary, 0.12)}`}}>
-        <span style={{position: 'absolute', left: 4 * u + offset, top: (trackHeight - thumb) / 2, width: thumb, height: thumb, borderRadius: radius(theme, 'pill'), background: progress > 0.5 ? theme.colors.onAccent : theme.colors.text.primary, boxShadow: `0 2px 6px ${rgba(theme.colors.background.deep, 0.34)}`}} />
+        <span style={{position: 'absolute', left: thumbGeometry.left, top: (trackHeight - thumb) / 2, width: thumbGeometry.width, height: thumb, borderRadius: radius(theme, 'pill'), background: progress > 0.5 ? theme.colors.onAccent : theme.colors.text.primary, boxShadow: `0 2px 6px ${rgba(theme.colors.background.deep, 0.34)}`}} />
       </span>
       {label && <span style={textStyle(theme, 'body')}>{label}</span>}
+    </div>
+  );
+};
+
+export interface ToggleSwapValue {
+  value: number | string;
+  tone?: Tone;
+}
+
+export interface ToggleSwapProps extends UIMotionProps {
+  changedAt: number;
+  from: ToggleSwapValue;
+  to: ToggleSwapValue;
+  format?: FormatPresetName | FormatSpec;
+}
+
+/** Rolling number or shared-baseline string swap paired with the toggle's change beat. */
+export const ToggleSwap: React.FC<ToggleSwapProps> = ({frame, start, changedAt, from, to, format, ...motionProps}) => {
+  const {theme, motion} = useUIMotion({frame, start, ...motionProps});
+  const u = unit(theme);
+  const progress = springProgress(motion.time, changedAt, motionProps.response ?? theme.motion.spring.SNAPPY);
+  const fromTone = from.tone ?? 'primary';
+  const toTone = to.tone ?? 'primary';
+  const fromColor = toneColor(theme, fromTone);
+  const toColor = toneColor(theme, toTone);
+  const toPercent = Math.round(progress * 100);
+  const color = `color-mix(in srgb, ${fromColor} ${100 - toPercent}%, ${toColor} ${toPercent}%)`;
+  const fontSize = theme.type.number.size * u;
+  const fromLoss = from.tone === 'negative';
+  const toLoss = to.tone === 'negative';
+  const lossOpacity = fromLoss && toLoss ? 1 : fromLoss ? 1 - progress : toLoss ? progress : 0;
+  const numberSwap = typeof from.value === 'number' && typeof to.value === 'number';
+  const fromNumber = typeof from.value === 'number' && fromLoss ? Math.abs(from.value) : from.value;
+  const toNumber = typeof to.value === 'number' && toLoss ? Math.abs(to.value) : to.value;
+  const numberFormat = fromLoss || toLoss
+    ? format === undefined ? undefined : {...resolveSpec(format), sign: 'auto' as const}
+    : format;
+  const displayString = (entry: ToggleSwapValue): string => {
+    const text = String(entry.value);
+    return entry.tone === 'negative' ? text.replace(/^\s*[−-]\s*/, '') : text;
+  };
+
+  return (
+    <div className={motionProps.className} style={{...uiMotionStyle(motion), display: 'inline-flex', alignItems: 'center', gap: space(theme, 2), ...motionProps.style}}>
+      {lossOpacity > 0 && (
+        <span aria-hidden style={{display: 'inline-flex', alignItems: 'center', gap: space(theme, 1), color: toneColor(theme, 'negative'), opacity: lossOpacity}}>
+          <span style={{...textStyle(theme, 'number', {weight: 'bold'}), fontSize, color: toneColor(theme, 'negative')}}>{MINUS}</span>
+          <Icon name="arrow-down" size={18 * u} tone="negative" theme={theme} />
+        </span>
+      )}
+      {numberSwap ? (
+        <NumberText frame={frame} start={changedAt} duration={0.9} theme={theme} from={fromNumber as number} to={toNumber as number} format={numberFormat} fontSize={fontSize} color={color} />
+      ) : (
+        <NumberToWord frame={frame} start={changedAt} from={displayString(from)} to={displayString(to)} duration={0.7} fontSize={fontSize} color={color} theme={theme} fps={theme.canvas.fps} />
+      )}
     </div>
   );
 };
