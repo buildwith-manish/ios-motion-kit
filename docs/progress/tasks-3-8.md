@@ -45,7 +45,7 @@ Work on `main` only. Tasks 1 and 2 are already tagged; leave their files unchang
 ## Task 8 — app-screen
 
 - [x] Part 1: inspect device/text/video patterns; add pure typing, cursor, layout, and capture-state helpers with tests.
-- [ ] Part 2: add `AppScreen` and exports.
+- [x] Part 2: add `AppScreen` and exports.
 - [ ] Part 3: wire the `device` scene option and Device demo.
 - [ ] Part 4: update device docs and CHANGELOG; run the requested local checks.
 - [ ] Release: commit the task's final change with `[qa]`, push, watch CI, and tag `app-screen-v1` after it passes.
@@ -92,4 +92,5 @@ Work on `main` only. Tasks 1 and 2 are already tagged; leave their files unchang
 - Task 8 check-first: no `AppScreen` exists. `DeviceFrame` exposes its screen through `deviceGeometry(h).screen`; `DeviceScene` currently supports lock screen and wallet card, and `NumberText` takes `frame` plus seconds-based `start`. There is no existing `OffthreadVideo` usage; `staticFile` is only used to load baked map data. Reuse `Kit-Device-Demo[-Vertical]`; `capture.src` will resolve relative paths under `public/`, and `startFrom` stays seconds before conversion to Remotion's frame trim.
 - Task 8 API decision: use the existing device scene `title` as the mock screen title; hide the duplicated outer title for the mock, but keep the scene title outside when a capture replaces the mock. Scene field/result `at` values are relative seconds and the template offsets them by the scene start.
 - Task 8 part 1: added seconds-based typing and cursor math, a 1.5-second field cap, device-screen row layout, and capture/mock state selection. Focused tests pass (5/5); `startFrom` remains seconds in the public helper.
+- Task 8 part 2: added `AppScreen` with themed form rows, deterministic typing/cursor, rolling result and `OffthreadVideo` capture replacement. Relative `capture.src` paths use `staticFile`; `startFrom` converts seconds to Remotion trim frames. The public `AppScreen.tsx` re-exports `AppScreenComponent.tsx` to avoid a case-path collision with `appScreen.ts`.
 - Task 5 resolver decision: the requested `numberToBar.ts` / `NumberToBar.tsx` filenames collide in case-sensitive bundlers, so their public files re-export internal `numberToBarMath.ts` / `NumberToBarComponent.tsx` modules; the barrel imports the unique names.

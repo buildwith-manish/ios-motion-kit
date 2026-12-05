@@ -27,7 +27,9 @@
     "src/kit/charts/DotGridComponent.tsx",
     "src/kit/charts/DotGrid.tsx",
     "src/kit/scenes/dotGridScene.tsx",
-    "src/kit/device/appScreen.ts"
+    "src/kit/device/appScreen.ts",
+    "src/kit/device/AppScreenComponent.tsx",
+    "src/kit/device/AppScreen.tsx"
   ],
   "allowHex": [
     "src/kit/styles/palettes.ts"
