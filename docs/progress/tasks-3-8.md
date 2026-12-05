@@ -22,7 +22,7 @@ Work on `main` only. Tasks 1 and 2 are already tagged; leave their files unchang
 
 - [x] Part 1: inspect existing morph declarations; add pure morph state and tests.
 - [x] Part 2: add `NumberToBar` and export it.
-- [ ] Part 3: add opt-in morph kind and scene wiring, then add the existing morph-demo slide.
+- [x] Part 3: add opt-in morph kind and scene wiring, then add the existing morph-demo slide.
 - [ ] Part 4: update the morph README and CHANGELOG; run the requested local checks.
 - [ ] Release: commit the task's final change with `[qa]`, push, watch CI, and tag `number-to-bar-v1` after it passes.
 
@@ -68,4 +68,6 @@ Work on `main` only. Tasks 1 and 2 are already tagged; leave their files unchang
 - Task 4 release checkpoint: CI passed for `4c476f4`; annotated `toggle-stretch-v1` is on origin.
 - Task 5 check-first: existing morph links animate rects with `sharedElement`; `budgetBarHeroRect` returns the exact segment target. No number-to-bar component exists. Use the existing velocity-carrying spring helper and keep the default `rect` morph path unchanged.
 - Task 5 part 1: added pure `numberToBarState` with exact endpoints, a spring-driven first-40% number fade, and an initial-velocity input; the requested four tests are in place.
+- Task 5 part 2: added the transform/opacity-only `NumberToBar` wrapper and module exports; the morph folder now participates in token lint.
+- Task 5 part 3: added validated `kind?: 'rect' | 'numberToBar'`, scene rendering through `NumberToBar`, and a `Kit-Morph-Demo` pair that targets `budgetBarHeroRect`; the default rect morph keeps its original render branch.
 - Task 5 resolver decision: the requested `numberToBar.ts` / `NumberToBar.tsx` filenames collide in case-sensitive bundlers, so their public files re-export internal `numberToBarMath.ts` / `NumberToBarComponent.tsx` modules; the barrel imports the unique names.

@@ -1,6 +1,6 @@
 import {bindDatasetId, bindDatasetIds, resolveBind} from './bind';
 import {EPISODE_PRESETS} from './presets';
-import {EPISODE_REQUIRED_FIELDS, EPISODE_REQUIRED_ONE_OF, EPISODE_SCENE_TIME_FIELDS} from './sceneTypes';
+import {EPISODE_MORPH_KINDS, EPISODE_REQUIRED_FIELDS, EPISODE_REQUIRED_ONE_OF, EPISODE_SCENE_TIME_FIELDS} from './sceneTypes';
 import {checkPropsDensity} from '../styles/density';
 import {resolvePackLook, validateLook} from '../styles/build';
 import {unknownNameMessage, validNames, type RegistryKind} from './registries';
@@ -110,6 +110,12 @@ export const checkEpisode = (project: unknown, ctx: EpisodeContext): EpisodeIssu
     const sceneTimeFields = typeof raw.type === 'string' ? EPISODE_SCENE_TIME_FIELDS[raw.type] ?? [] : [];
     const props = isObj(raw.props) ? raw.props : {};
     const binds = isObj(raw.bind) ? raw.bind : {};
+    if (props.morph !== undefined) {
+      if (!isObj(props.morph)) add(`${p}.props.morph`, 'morph must be an object');
+      else if (props.morph.kind !== undefined && !EPISODE_MORPH_KINDS.includes(props.morph.kind as never)) {
+        add(`${p}.props.morph.kind`, `kind must be one of ${EPISODE_MORPH_KINDS.join(', ')}`);
+      }
+    }
     for (const field of sceneTimeFields) {
       if (props[field] !== undefined && binds[field] === undefined) checkSceneTime(props[field], field, `${p}.props.${field}`, raw.duration);
     }

@@ -29,6 +29,7 @@ import {ChapterCard} from '../production/ChapterCard';
 import {DisclaimerCard} from '../production/DisclaimerCard';
 import {layoutSceneSequence} from './sequence';
 import {MorphScene} from '../morph/MorphScene';
+import {NumberToBar} from '../morph/NumberToBarComponent';
 import {renderLaidOutScene, sceneLayoutOf} from '../layouts';
 import {morphAt} from '../morph/link';
 import {ObjectStage, PhotoLayer, PhotoSourceProvider, contentTheme, plateRegions} from '../photos';
@@ -256,7 +257,9 @@ export const SceneSequence: React.FC<SceneSequenceProps> = ({
     <div style={{position: 'absolute', inset: 0, width: theme.canvas.width, height: theme.canvas.height, overflow: 'hidden', background: theme.colors.background.deep}}>
       {content}
       {morph && morphs && (
-        <MorphScene frame={frame} fps={theme.canvas.fps} from={morph.state.rect} to={morph.state.rect} start={0} duration={1}>{morphs(morph.id)}</MorphScene>
+        morph.kind === 'numberToBar'
+          ? <NumberToBar frame={frame} start={morph.start} fromRect={morph.fromRect} toRect={morph.toRect} response={morph.duration / 3}>{morphs(morph.id)}</NumberToBar>
+          : <MorphScene frame={frame} fps={theme.canvas.fps} from={morph.state.rect} to={morph.state.rect} start={0} duration={1}>{morphs(morph.id)}</MorphScene>
       )}
     </div>
   );

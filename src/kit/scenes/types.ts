@@ -16,6 +16,8 @@ import type {BakedCityId, HighlightRegionInput, MapLevel} from './regionData';
 import type {IconName} from '../icons';
 import type {RevealStackOptions} from '../reveal/revealStack';
 
+export type SceneMorphKind = 'rect' | 'numberToBar';
+
 export interface SceneTransition {
   kind?: TransitionKind;
   duration?: number;
@@ -37,7 +39,7 @@ interface SceneBase {
   /** Layout variant (hook, takeaway, stat, comparison, ranking, neededVsEarned); default = the template's own. See src/kit/layouts. */
   layout?: LayoutName;
   /** Links this scene to an adjacent one with the same morph id (shared-element morph); see kit/morph. */
-  morph?: {id: string; fromRect: Rect; toRect: Rect};
+  morph?: {id: string; fromRect: Rect; toRect: Rect; kind?: SceneMorphKind};
   /** Topic plate behind the content (a name such as "housing", or options). The content is laid out in the other two thirds of the canvas. Default off. See src/kit/photos. */
   plate?: string | PlateOptions;
   /** Cutout object (a name such as "house", or options) floating in front of the plate column. Default off. Not for `device` scenes: their `object` (lockScreen / walletCard) keeps its meaning. */
