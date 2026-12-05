@@ -24,7 +24,7 @@ const scenesFor = (c: Canvas): readonly SceneDefinition[] => {
     duration: 3,
     title: 'A split measure',
     total: 100,
-    segments: [{id: 'focus', label: 'Focus', value: 64}, {id: 'other', label: 'Other', value: 'remainder'}],
+    segments: [{id: 'focus', label: 'Focus', value: 64}, {id: 'other', label: 'Other', value: 36}],
     hero: 'focus',
   };
   const barRect = budgetBarHeroRect(theme, targetBar);
