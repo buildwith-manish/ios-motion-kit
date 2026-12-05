@@ -2,6 +2,8 @@
 
 A reusable, video-agnostic **iOS-style motion kit for Remotion** (glass surfaces, spring motion, text, charts, transitions, camera, audio, QA checks). Extracted from `PayRanked-video3` (branch `kit-ios`); see [docs/kit-migration.md](docs/kit-migration.md).
 
+Designing bespoke, studio-grade videos on top of the kit: [docs/studio-direction.md](docs/studio-direction.md).
+
 Pinned: `remotion` / `@remotion/*` **4.0.548**, `react` **18.3.1**, TypeScript strict.
 
 ## Install (standalone, to run the demos)
