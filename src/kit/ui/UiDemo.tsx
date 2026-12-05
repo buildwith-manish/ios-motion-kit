@@ -4,7 +4,7 @@ import {Atmosphere} from '../background';
 import {NumberText} from '../text';
 import {CANVAS, createTheme, safeRect, space, textStyle, ThemeProvider, unit} from '../tokens';
 import type {Canvas, Theme} from '../tokens/types';
-import {AlertCard, Badge, Button, Chip, ListGroup, Pill, Segmented, Sheet, Toggle, Tooltip, Widget} from './components';
+import {AlertCard, Badge, Button, Chip, ListGroup, Pill, Segmented, Sheet, Toggle, ToggleSwap, Tooltip, Widget} from './components';
 
 export const UI_DEMO_SECONDS = 10;
 
@@ -73,7 +73,10 @@ const UiDashboard: React.FC<{frame: number; theme: Theme}> = ({frame, theme}) =>
                 />
                 <div style={{display: 'flex', flexDirection: 'column', gap: space(theme, 3)}}>
                   <AlertCard frame={frame} start={start + 1} icon="shield" tone="positive" title="Plan looks balanced" body="Your monthly essentials stay within the target range." />
-                  <Toggle frame={frame} start={start + 1.1} changedAt={5.2} checked label="Auto-save" />
+                  <div style={{display: 'flex', alignItems: 'center', gap: space(theme, 4), flexWrap: 'wrap'}}>
+                    <Toggle frame={frame} start={start + 1.1} changedAt={5.2} checked label="Auto-save" stretch />
+                    <ToggleSwap frame={frame} start={start + 1.1} changedAt={5.2} from={{value: 72}} to={{value: 64, tone: 'negative'}} format="int" />
+                  </div>
                 </div>
               </div>
             </div>

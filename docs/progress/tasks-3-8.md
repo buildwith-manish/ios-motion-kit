@@ -14,7 +14,7 @@ Work on `main` only. Tasks 1 and 2 are already tagged; leave their files unchang
 
 - [x] Part 1: inspect existing toggle/text patterns; add toggle geometry and tests.
 - [x] Part 2: add opt-in thumb stretch and `ToggleSwap`; export the new API.
-- [ ] Part 3: add the example to the existing UI demo.
+- [x] Part 3: add the example to the existing UI demo.
 - [ ] Part 4: update the UI README and CHANGELOG; run the requested local checks.
 - [ ] Release: commit the task's final change with `[qa]`, push, watch CI, and tag `toggle-stretch-v1` after it passes.
 
@@ -63,4 +63,5 @@ Work on `main` only. Tasks 1 and 2 are already tagged; leave their files unchang
 - Task 4 check-first: the UI has `Toggle` but no `ToggleSwap` or thumb-geometry helper. `springProgress` clamps to 0..1, `NumberText` and `NumberToWord` already cover number/string swaps, and the icon registry has `arrow-down`; use token-backed `toneColor` with a spring-driven `color-mix` for the tone transition.
 - Task 4 part 1: added pure `toggleThumbGeometry` (default geometry matches current Toggle) and tests; all 4 focused tests pass.
 - Task 4 part 2: added `stretch` (off by default), `ToggleSwap`, and UI module exports. Negative tone uses token color, a minus sign, and the existing down arrow.
+- Task 4 part 3: added a stretched Toggle beside a numeric ToggleSwap in the existing UI demo.
 - Task 4 parts 2-3: added opt-in stretch, `ToggleSwap`, UI exports, and the paired demo row in `Kit-Ui-Demo[-Vertical]`.
