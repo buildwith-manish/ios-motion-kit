@@ -97,7 +97,7 @@ export const AppScreen: React.FC<AppScreenProps> = ({
               alignItems: 'center',
               gap: space(theme, 2),
               padding: `${space(theme, 2)}px ${space(theme, 3)}px`,
-              border: `${space(theme, 0.5)}px solid ${rgba(theme.colors.text.primary, 0.12)}`,
+              border: `${space(theme, 1) * 0.5}px solid ${rgba(theme.colors.text.primary, 0.12)}`,
               borderRadius: radius(theme, 'md'),
               background: rgba(theme.colors.text.primary, 0.06),
             }}
@@ -107,7 +107,7 @@ export const AppScreen: React.FC<AppScreenProps> = ({
             </div>
             <div style={{...textStyle(theme, 'body', {weight: 'bold'}), minWidth: 0, flex: 1, fontSize: valueFont, lineHeight: 1.1, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', direction: 'ltr'}}>
               {visible}
-              {showCursor ? <span aria-hidden style={{display: 'inline-block', width: space(theme, 0.5), height: valueFont, marginLeft: space(theme, 0.5), verticalAlign: 'middle', background: theme.colors.accent}} /> : null}
+              {showCursor ? <span aria-hidden style={{display: 'inline-block', width: space(theme, 1) * 0.5, height: valueFont, marginLeft: space(theme, 1) * 0.5, verticalAlign: 'middle', background: theme.colors.accent}} /> : null}
             </div>
           </div>
         );

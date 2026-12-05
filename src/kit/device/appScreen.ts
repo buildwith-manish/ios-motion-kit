@@ -142,7 +142,9 @@ export const appScreenContent = (capture?: AppScreenCapture): AppScreenContent =
 export const appScreenValidationIssues = (input: unknown, prefix = '', duration?: number): AppScreenValidationIssue[] => {
   if (!isRecord(input)) return [];
   const issues: AppScreenValidationIssue[] = [];
-  const add = (path: string, message: string): void => issues.push({path: pathAt(prefix, path), message});
+  const add = (path: string, message: string): void => {
+    issues.push({path: pathAt(prefix, path), message});
+  };
   if (input.object !== 'appScreen') {
     for (const field of ['fields', 'result', 'capture'] as const) {
       if (input[field] !== undefined) add('object', `${field} requires object: appScreen`);
