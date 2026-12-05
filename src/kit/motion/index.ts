@@ -3,4 +3,4 @@ export * from './ios';
 export * from './choreo';
 export * from './blur';
 export * from './impactMath';
-export * from './Impact';
+export * from './ImpactComponent';
