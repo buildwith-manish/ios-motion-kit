@@ -26,3 +26,4 @@ export * from './more';
 export {segmentBarLayout, fittedSegmentBarWidth, heroSegmentRect, resolveSegmentValues, minSliverWidth, clampSliver, DEFAULT_OVERFLOW_CAP, type SegmentInput, type SegmentBarSpec, type SegmentPlace, type SegmentBarLayout, type Rect as SegmentRect} from './segmentBar';
 export {segmentProgress, segmentBarSizing, heroStartTime, segmentSettleTime, magnifierTopRoom, SEGMENT_STAGGER, SEGMENT_RESPONSE, HERO_MAX_OVERSHOOT, HERO_SETTLE_SECONDS, MAGNIFIER_LEADER, withMinus} from './segmentMotion';
 export {SegmentBar, type SegmentBarProps} from './SegmentBar';
+export * from './dotGrid';

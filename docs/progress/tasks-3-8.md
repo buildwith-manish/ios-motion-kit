@@ -32,11 +32,11 @@ Work on `main` only. Tasks 1 and 2 are already tagged; leave their files unchang
 - [x] Part 2: add pin drop rendering and scene dimming.
 - [x] Part 3: wire optional map scene props, validation, and the existing map demo.
 - [x] Part 4: update map docs and CHANGELOG; run the requested local checks.
-- [ ] Release: commit the task's final change with `[qa]`, push, watch CI, and tag `map-flight-pitch-v1` after it passes.
+- [x] Release: pushed `891d0fe`, watched green `kit-main-ci`, `kit-pr`, and typecheck plus the Map scenes render on `c30b16a`, then tagged and pushed `map-flight-pitch-v1`.
 
 ## Task 7 — dot-grid
 
-- [ ] Part 1: add pure dot-grid ordering/layout/reveal math and tests.
+- [x] Part 1: add pure dot-grid ordering/layout/reveal math and tests.
 - [ ] Part 2: add `DotGrid` and exports.
 - [ ] Part 3: add and validate the `dotGrid` scene; wire landscape and vertical demos.
 - [ ] Part 4: update scene/chart docs and CHANGELOG; run the requested local checks.
@@ -81,4 +81,8 @@ Work on `main` only. Tasks 1 and 2 are already tagged; leave their files unchang
 - Task 6 part 4: updated map and scene API tables, map progress notes, and one `map-flight-pitch-v1` CHANGELOG section. Map tests pass (28/28); token lint, contrast, static iOS, and style check with the sample project pass. Full typecheck remains CI-only.
 - Task 6 push checkpoint: final commit `c30b16a` is on `main`; CI is pending.
 - Task 6 CI failure: standalone typecheck on `c30b16a` rejected `geoIdentity()` in the tests because its type is not `GeoProjection`. Fix round 1 changes the fixture to `geoAlbersUsa()`; no other failure was reported.
+- Task 6 fix checkpoint: fix round 1 `891d0fe` is on `main`; CI is pending.
+- Task 6 release checkpoint: `kit-main-ci`, `kit-pr`, and typecheck passed on `891d0fe`; Map scenes rendered landscape, portrait and 4K successfully on `c30b16a`. Annotated tag `map-flight-pitch-v1` is on origin.
+- Task 7 check-first: no `DotGrid` or `dotGrid` scene exists. `Ring` and `GaugeChart` draw arcs, while `budgetBarScene` supplies the pure layout/validator + SceneSequence wiring pattern. Reuse the existing `Kit-StateMap-Demo` and `Kit-StateMap-Demo-Vertical` pair in `SceneDemo.tsx`; `microEventAt` provides a deterministic per-index phase for question dots.
+- Task 7 part 1 decisions: allow a question dot to also be hollow (both are unlit); cap configurable grids at 900 dots to bound plain-div rendering; cap reveal stagger so the last lit-dot start is at or before `start + revealSeconds`. The focused pure suite passes (5/5).
 - Task 5 resolver decision: the requested `numberToBar.ts` / `NumberToBar.tsx` filenames collide in case-sensitive bundlers, so their public files re-export internal `numberToBarMath.ts` / `NumberToBarComponent.tsx` modules; the barrel imports the unique names.
