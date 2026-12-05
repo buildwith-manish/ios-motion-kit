@@ -27,3 +27,4 @@ export {segmentBarLayout, fittedSegmentBarWidth, heroSegmentRect, resolveSegment
 export {segmentProgress, segmentBarSizing, heroStartTime, segmentSettleTime, magnifierTopRoom, SEGMENT_STAGGER, SEGMENT_RESPONSE, HERO_MAX_OVERSHOOT, HERO_SETTLE_SECONDS, MAGNIFIER_LEADER, withMinus} from './segmentMotion';
 export {SegmentBar, type SegmentBarProps} from './SegmentBar';
 export * from './dotGrid';
+export {DotGrid, type DotGridProps} from './DotGridComponent';

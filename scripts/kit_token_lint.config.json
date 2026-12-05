@@ -23,7 +23,9 @@
     "src/kit/map/flightOrientation.ts",
     "src/kit/map/mapPinMotion.ts",
     "src/kit/map/mapDimming.ts",
-    "src/kit/charts/dotGrid.ts"
+    "src/kit/charts/dotGrid.ts",
+    "src/kit/charts/DotGridComponent.tsx",
+    "src/kit/charts/DotGrid.tsx"
   ],
   "allowHex": [
     "src/kit/styles/palettes.ts"

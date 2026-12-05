@@ -25,6 +25,7 @@ export interface DotGridOptions {
   start?: number;
   stagger?: number;
   revealSeconds?: number;
+  label?: string;
 }
 
 export interface DotGridValidationIssue {
