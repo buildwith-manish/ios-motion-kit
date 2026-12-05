@@ -6,7 +6,7 @@ import {build} from 'esbuild';
 import {existsSync, mkdirSync, mkdtempSync, readdirSync, rmSync} from 'node:fs';
 import {createRequire} from 'node:module';
 import path from 'node:path';
-import {pathToFileURL} from 'node:url';
+import {fileURLToPath, pathToFileURL} from 'node:url';
 
 // Remotion can throw outside its own promises (for example when a composition's web font cannot be fetched).
 // Without this the process dies with a bare stack and exit code 1, which here means "checks found problems".
@@ -109,12 +109,35 @@ export const remotionBrowserOptions = async () => ({
 
 export const openRemotionBrowser = async () => openBrowser('chrome', await remotionBrowserOptions());
 
+/**
+ * Where this kit lives: the folder above scripts/. It is the repo root when the kit runs on its own and `kit/` when a video
+ * repo uses it as a git submodule, so scripts never assume the working directory is the kit.
+ */
+export const KIT_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+
+/**
+ * Webpack config for bundle() (the bundler API does not read remotion.config.ts, which is where a video repo normally maps
+ * `ios-motion-kit` to the submodule). Adds that alias when the kit is a submodule of the working directory, and always pins
+ * react, react-dom and remotion to the working directory's copy, so a kit that has its own node_modules cannot load a second
+ * copy (two copies break hooks and Remotion's timeline context).
+ */
+export const kitWebpackOverride = (config) => {
+  const alias = {...(config.resolve?.alias ?? {})};
+  const cwdRequire = createRequire(path.join(process.cwd(), 'package.json'));
+  for (const name of ['react', 'react-dom', 'remotion']) {
+    try { alias[name] = path.dirname(cwdRequire.resolve(`${name}/package.json`)); } catch { /* not installed here: leave to webpack */ }
+  }
+  const kitSrc = path.join(KIT_ROOT, 'src', 'kit');
+  if (path.resolve(KIT_ROOT) !== path.resolve(process.cwd()) && existsSync(kitSrc)) alias['ios-motion-kit'] = kitSrc;
+  return {...config, resolve: {...config.resolve, alias}};
+};
+
 /** Bundles an entry point once. `--serve-url <dir>` reuses an existing bundle directory. */
 export const getBundle = async ({entry = DEFAULT_ENTRY, serveUrl} = {}) => {
   if (serveUrl) return path.resolve(serveUrl);
   if (!existsSync(entry)) fail(`entry not found: ${entry}`);
   console.log(`bundling ${entry} ...`);
-  return bundle({entryPoint: path.resolve(entry)});
+  return bundle({entryPoint: path.resolve(entry), webpackOverride: kitWebpackOverride});
 };
 
 export const parseProps = (raw) => {
@@ -130,8 +153,8 @@ export const pickCompositions = async ({serveUrl, comp, all, inputProps = {}, pu
   return comp.split(',').map((id) => list.find((c) => c.id === id) ?? fail(`no composition "${id}". Available:\n  ${list.map((c) => c.id).join('\n  ')}`));
 };
 
-/** Compiles TypeScript from src/kit for Node, so scripts and demos share one implementation of every rule. */
-export const loadKit = async (modulePath = 'src/kit/qa/index.ts') => {
+/** Compiles TypeScript from the kit's src/kit for Node (the kit root is found from this file, not the working directory), so scripts and demos share one implementation of every rule. */
+export const loadKit = async (modulePath = path.join(KIT_ROOT, 'src', 'kit', 'qa', 'index.ts')) => {
   const dir = mkdtempSync(path.join(process.cwd(), 'node_modules', '.kit-qa-'));
   const outfile = path.join(dir, 'kit.mjs');
   try {

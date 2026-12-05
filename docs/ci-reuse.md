@@ -60,6 +60,7 @@ What you see when a step is missing (wording can differ slightly between GitHub 
 | token cannot read the kit repo (wrong repo, no Contents: read, expired) | the checkout step fails: `fatal: repository 'https://github.com/buildwith-manish/ios-motion-kit.git/' not found`, `Bad credentials` or HTTP 403 |
 | token fine but the submodule URL is `git@github.com:...` | `Permission denied (publickey)` while updating the submodule: use the https URL |
 | `kit:fetch-data` without a token on a private kit | `HTTP 404 (private kit repo? set KIT_TOKEN)`; with an invalid token: `HTTP 401/404 reading release ...` |
+| QA / preview step exits 2 at once with `Could not resolve ".../src/kit/qa/index.ts"` or `Module not found: ios-motion-kit` | an older kit looked for `src/kit` in the working directory and bundled without the `ios-motion-kit` alias, so it only worked inside the kit itself. Fixed in `scripts/kit_qa_common.mjs` (`KIT_ROOT`, `kitWebpackOverride`: kit root found from the script, alias added, react / react-dom / remotion pinned to the video repo's copy). Bump the `kit/` submodule to a kit commit that has it |
 
 ## Self-test
 
