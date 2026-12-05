@@ -31,6 +31,34 @@ export const springProgress = (time: number, at: number, response: number): numb
   return clamp01(iosSpring(time - at, response));
 };
 
+export interface ToggleThumbGeometryOptions {
+  thumb: number;
+  trackWidth: number;
+  trackHeight: number;
+  inset: number;
+  stretch?: boolean;
+}
+
+export interface ToggleThumbGeometry {
+  left: number;
+  width: number;
+}
+
+/** Thumb placement matching Toggle's original geometry, with an opt-in bidirectional stretch around its centre. */
+export const toggleThumbGeometry = (progress: number, options: ToggleThumbGeometryOptions): ToggleThumbGeometry => {
+  const p = clamp01(progress);
+  const {thumb, trackWidth, trackHeight, inset, stretch = false} = options;
+  const left = inset + (trackWidth - trackHeight) * p;
+  if (!stretch) return {left, width: thumb};
+
+  const stretchFactor = 4 * p * (1 - p);
+  const width = Math.min(thumb * (1 + Math.min(0.5, 0.4 * stretchFactor)), Math.max(0, trackWidth - 2 * inset));
+  const extra = width - thumb;
+  const minLeft = inset;
+  const maxLeft = Math.max(minLeft, trackWidth - inset - width);
+  return {left: Math.max(minLeft, Math.min(maxLeft, left - extra / 2)), width};
+};
+
 export const uiMotionAt = (frame: number, fps: number, start: number, end?: number, response = 0.5): UIMotionState => {
   if (!Number.isFinite(frame) || !Number.isFinite(fps) || fps <= 0 || !Number.isFinite(start) || !Number.isFinite(response) || response <= 0) {
     throw new RangeError('UI motion requires finite frame/start and positive fps/response');
