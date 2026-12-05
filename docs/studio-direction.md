@@ -6,7 +6,27 @@ Status: direction document for all videos made with this kit. It is not tied to 
 
 The kit's job is to make motion feel as smooth and effortless as iOS and to catch mistakes before a render. It does not decide what a video looks like. A top-class video gives every beat of its story its own visual idea, built around the data, in one consistent world. The kit supplies the physics, the camera, the checks and the render pipeline; the video's own code supplies the design.
 
-Borrow how iOS moves. Do not imitate how iOS looks: no phone or device frames, no copies of system apps, and no look-alike system UI, unless a video's story is literally about a phone.
+The quality target is the craft of Apple's product films and Apple's design guidelines, applied to original work. Learn the principles and techniques; never copy the assets or the look. No phone or device frames, no copies of system apps, and no look-alike system UI, unless a video's story is literally about a phone.
+
+## Craft reference: Apple's guidelines and ad language, applied originally
+
+**From Apple's Human Interface Guidelines** (written for interfaces, but the principles transfer to film): clarity (content is legible and the hierarchy is obvious at a glance), deference (the design serves the content and nothing decorative competes with it), and depth (layers, blur and motion explain what relates to what). The guideline areas map to video like this:
+
+| Guideline area | In a video |
+|---|---|
+| Typography | Large, confident type with strong weight contrast and few words on screen |
+| Color | Restrained and purposeful: one hero colour per idea, semantic gain and loss |
+| Materials | Translucency and blur used to show depth, not as decoration |
+| Layout | Generous negative space and strict alignment |
+| Motion | Purposeful, physical, brief and continuous; every move explains something |
+
+**From Apple product films** (patterns observed in the ads, not a published guide): one subject per shot; slow, unhurried camera moves with perfect easing; macro detail and deliberate lighting; big type that lands in sync with the voice; a restrained palette with one hero colour; plenty of empty space; a rhythm of slow build then a precise hit; sound design locked to motion.
+
+**Applying it uniquely.** Use the principles and techniques, never the assets, logos, typefaces, signature layouts or recognisable shot compositions. Give each channel or series a signature of its own: one signature motion (for example how a number lands), one signature material, one hero colour and one signature transition, defined once as tokens.
+
+Tests before approving a scene:
+- **Squint test:** the hierarchy is clear in one second with the eyes half closed.
+- **Remove-the-logo test:** it is still recognisably this channel's, and not mistaken for Apple's.
 
 ## Two layers
 
@@ -72,6 +92,7 @@ A video can mix both, but a video that wants to feel studio-grade should make it
 - Every key number lands on its spoken word.
 - The same world appears in every scene: palette, type, light, material.
 - No scene is a plain card carrying a number, except deliberate utility scenes.
+- The squint test and the remove-the-logo test both pass.
 - Gates are green, loudness is on target, subtitles match the spoken words.
 
 ## Anti-patterns
