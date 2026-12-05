@@ -118,3 +118,15 @@ Ten extra kinds, all plain JSON inside a `chartHeadline` scene (`chart.kind`), s
 Rules shared by every kind: `format` is any `formatNumber` preset or spec; labels longer than their slot are cut with one rule (`truncateLabel`: keep n-1 characters, add an ellipsis) after measuring with the theme font; empty data, a single item, nulls and negatives never produce NaN; skins `glass` (default), `flat`, `outline`, `gradient`, `minimal` and `patterns` work on every kind; gain / loss always carry an arrow or sign; colours come from the theme and style pack only. Bad data fails with `Scene "id": chart.items[2].value: must be a finite number ...`; an unknown kind lists the valid kinds.
 
 Used as components: `<DumbbellChart>`, `<BumpChart>`, `<TreemapChart>`, `<CalendarHeatmap>`, `<GaugeChart>`, `<FlowChart>`, `<HistogramChart>`, `<BulletChart>`, `<LabeledScatter>` take `width`, `height`, `frame`, `start`, `emphasis`, `skin`, `patterns`. They draw their own axes and scales (they are not children of `<Chart>`).
+
+## DotGrid
+
+| Export | What |
+| --- | --- |
+| `<DotGrid>` | Spring-revealed square-cell grid; lit dots use the accent, unlit dots use a neutral tone, and optional hollow/question dots stay unlit. Dots are plain `div`s. |
+| `dotGridModel`, `dotGridOrder` | Lit set, ripple/row/seeded ordering, and per-dot reveal times in seconds. Seeded ordering is deterministic. |
+| `dotGridLayout` | Centres square cells inside a landscape or portrait box. |
+| `dotGridValidationIssues` | Pure field and index validation; used by the scene and `video.project.json` checker. |
+
+`DotGrid` rolls its count with `NumberText` and uses `microEventAt` for per-question pulses. Options and the scene example:
+`src/kit/scenes/README.md`, `Kit-StateMap-Demo[-Vertical]`; tests: `tests/kit/dotGrid.test.ts`.

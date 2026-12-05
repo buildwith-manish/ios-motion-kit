@@ -39,7 +39,7 @@ Work on `main` only. Tasks 1 and 2 are already tagged; leave their files unchang
 - [x] Part 1: add pure dot-grid ordering/layout/reveal math and tests.
 - [x] Part 2: add `DotGrid` and exports.
 - [x] Part 3: add and validate the `dotGrid` scene; wire landscape and vertical demos.
-- [ ] Part 4: update scene/chart docs and CHANGELOG; run the requested local checks.
+- [x] Part 4: update scene/chart docs and CHANGELOG; run the requested local checks.
 - [ ] Release: commit the task's final change with `[qa]`, push, watch CI, and tag `dot-grid-v1` after it passes.
 
 ## Task 8 — app-screen
@@ -87,4 +87,5 @@ Work on `main` only. Tasks 1 and 2 are already tagged; leave their files unchang
 - Task 7 part 1 decisions: allow a question dot to also be hollow (both are unlit); cap configurable grids at 900 dots to bound plain-div rendering; cap reveal stagger so the last lit-dot start is at or before `start + revealSeconds`. The focused pure suite passes (5/5).
 - Task 7 part 2: added the plain-div `DotGrid` component, count roll and per-question pulse, plus charts exports and token-lint entries. Kept the requested public `DotGrid.tsx` as a re-export of `DotGridComponent.tsx` to avoid a case-path collision with `dotGrid.ts`; 5 pure tests and token lint pass.
 - Task 7 part 3: added the `dotGrid` scene and project/path validation, wired `SceneSequence`, and appended a neutral example to the existing `Kit-StateMap-Demo[-Vertical]` pair. This reuses both existing orientations without adding a composition. Map-grid and episode parity tests pass (18/18); token lint passes.
+- Task 7 part 4: updated chart/scene README tables and added the single `dot-grid-v1` CHANGELOG section. Focused tests, token lint, contrast, static iOS, and sample-project style checks pass; full typecheck remains CI-only.
 - Task 5 resolver decision: the requested `numberToBar.ts` / `NumberToBar.tsx` filenames collide in case-sensitive bundlers, so their public files re-export internal `numberToBarMath.ts` / `NumberToBarComponent.tsx` modules; the barrel imports the unique names.

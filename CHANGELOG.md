@@ -3,6 +3,17 @@
 Newest first. One section per tag; features that were never tagged are listed under their commit range. "Migrating" = what a video repo that uses this kit as a submodule must do. Bump the kit in a video repo with:
 `git -C kit fetch --tags && git -C kit checkout <tag> && git add kit && git commit -m "kit <tag>"` (then `npm ci --prefix kit` if kit/package-lock.json changed).
 
+## dot-grid-v1
+
+Adds a spring-revealed dot-count grid with ripple, row-major and deterministic seeded reveal orders. Lit dots use the
+theme accent; unlit dots are neutral, with optional hollow and question-mark states. The count rolls from zero with
+`NumberText`, and question dots pulse on deterministic per-dot phases.
+
+- New pure helpers and `<DotGrid>` in `src/kit/charts/`; new `dotGrid` scene in `src/kit/scenes/`.
+- The example runs in the existing `Kit-StateMap-Demo[-Vertical]` compositions. Tests: `tests/kit/dotGrid.test.ts`.
+
+Migrating: none. The scene is additive; no existing scene enables it.
+
 ## map-flight-pitch-v1
 
 Adds opt-in spring pitch and bearing to map flight legs, a landing-timed spring pin drop with a growing ground shadow,

@@ -15,8 +15,8 @@ const duration = sceneSequenceDuration(scenes); // seconds
 <SceneSequence frame={frame} theme={theme} scenes={scenes} atmosphere="deep-ocean" finish="light" />;
 ```
 
-`SceneDefinition` is plain JSON: `hook`, `stat`, `ranking`, `comparison`, `neededVsEarned`, `takeaway`, `endCard`, `device`, or
-`mapHero`. Ranking step times are relative to that scene's start. Each scene can override the default transition and
+`SceneDefinition` is plain JSON: `hook`, `stat`, `ranking`, `comparison`, `neededVsEarned`, `takeaway`, `endCard`, `device`,
+`mapHero`, or `dotGrid`. Ranking step times are relative to that scene's start. Each scene can override the default transition and
 atmosphere; use `transition: false` or `atmosphere: false` to disable either. `fitSceneTitle` provides conservative
 title sizing within the theme's safe area.
 
@@ -68,6 +68,24 @@ a ground shadow; on `<MapPin>`, `at` is the landing time when `drop` is set. The
 `MapPin` motion remains when `drop` is omitted. The updated example
 is in `Kit-MapScenes-Demo[-Vertical]`; validation issues include the project file and prop path, for example
 `video.project.json: scenes[0].props.pitch: pitch must be between 0 and 60 degrees`.
+
+## `dotGrid`: a spring-revealed count
+
+`dotGrid` draws a square-cell grid (10 by 10 by default; at most 900 dots) and rolls the count from zero to the number of lit dots.
+Indices are row-major. `litIndices` selects the lit set directly; otherwise `lit` lights the first N dots. The reveal
+order is `ripple` (default, distance from `origin`, ties by index), `rows`, or a deterministic `seeded` shuffle
+(`seed` defaults to 1). `hollow` draws an outline and `questionIndices` adds a pulsing question mark; both must refer to
+unlit dots and may overlap. `label` defaults to `of <total>` and `format` defaults to `int`.
+
+```ts
+{id: 'progress', type: 'dotGrid', duration: 6, title: 'Progress across the grid',
+ rows: 10, cols: 10, lit: 64, reveal: 'ripple', hollow: [70, 80], questionIndices: [75, 85],
+ label: 'of 100', format: 'int'}
+```
+
+Lit-dot starts use a 0.02-second stagger capped so the final start is within the 1.6-second reveal window. The layout
+fits square cells inside the title-safe area in landscape and portrait. Each dot is a plain `div`; no per-dot glass or
+backdrop filter. The existing `Kit-StateMap-Demo` and `Kit-StateMap-Demo-Vertical` show the scene.
 
 ## `chartHeadline`: a chart that makes one claim
 
