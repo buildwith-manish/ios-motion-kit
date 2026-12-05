@@ -1,5 +1,5 @@
 import {describe, expect, it} from 'vitest';
-import {geoIdentity} from 'd3-geo';
+import {geoAlbersUsa} from 'd3-geo';
 import {checkEpisode} from '../../src/kit/project';
 import manifest from '../../src/kit/project/sample/data.manifest.json';
 import sampleProject from '../../src/kit/project/sample/video.project.json';
@@ -100,7 +100,7 @@ describe('timing math', () => {
 });
 
 describe('flight pitch and bearing', () => {
-  const projection = geoIdentity();
+  const projection = geoAlbersUsa();
   const canvas = {width: 1920, height: 1080};
   const from = {lat: 39, lng: -96, zoom: 0};
 
