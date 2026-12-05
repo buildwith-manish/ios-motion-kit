@@ -47,7 +47,7 @@ Work on `main` only. Tasks 1 and 2 are already tagged; leave their files unchang
 - [x] Part 1: inspect device/text/video patterns; add pure typing, cursor, layout, and capture-state helpers with tests.
 - [x] Part 2: add `AppScreen` and exports.
 - [x] Part 3: wire the `device` scene option and Device demo.
-- [ ] Part 4: update device docs and CHANGELOG; run the requested local checks.
+- [x] Part 4: update device docs and CHANGELOG; run the requested local checks.
 - [ ] Release: commit the task's final change with `[qa]`, push, watch CI, and tag `app-screen-v1` after it passes.
 
 ## Decisions and findings
@@ -94,4 +94,5 @@ Work on `main` only. Tasks 1 and 2 are already tagged; leave their files unchang
 - Task 8 part 1: added seconds-based typing and cursor math, a 1.5-second field cap, device-screen row layout, and capture/mock state selection. Focused tests pass (5/5); `startFrom` remains seconds in the public helper.
 - Task 8 part 2: added `AppScreen` with themed form rows, deterministic typing/cursor, rolling result and `OffthreadVideo` capture replacement. Relative `capture.src` paths use `staticFile`; `startFrom` converts seconds to Remotion trim frames. The public `AppScreen.tsx` re-exports `AppScreenComponent.tsx` to avoid a case-path collision with `appScreen.ts`.
 - Task 8 part 3: added `appScreen` to the `device` scene, project and sequence validation, and the existing landscape/vertical Device demo. App-screen, device-geometry and episode tests pass (26/26); token lint passes.
+- Task 8 part 4: updated device README/API docs and added one `app-screen-v1` CHANGELOG section. Focused tests, token lint, contrast, static iOS and sample-project style checks pass; full typecheck remains CI-only.
 - Task 5 resolver decision: the requested `numberToBar.ts` / `NumberToBar.tsx` filenames collide in case-sensitive bundlers, so their public files re-export internal `numberToBarMath.ts` / `NumberToBarComponent.tsx` modules; the barrel imports the unique names.

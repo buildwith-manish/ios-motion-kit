@@ -3,6 +3,17 @@
 Newest first. One section per tag; features that were never tagged are listed under their commit range. "Migrating" = what a video repo that uses this kit as a submodule must do. Bump the kit in a video repo with:
 `git -C kit fetch --tags && git -C kit checkout <tag> && git add kit && git commit -m "kit <tag>"` (then `npm ci --prefix kit` if kit/package-lock.json changed).
 
+## app-screen-v1
+
+Adds a generic app screen for the device frame. Fields type in deterministically, then a result rolls up with
+`NumberText`; an optional recording replaces the mock screen inside the same screen box.
+
+- New pure typing, cursor, screen-layout and capture helpers in `src/kit/device/appScreen.ts`, plus `<AppScreen>`.
+- The `device` scene accepts `object: 'appScreen'`, with generic `fields`, `result` and optional `capture`.
+- Demo: `Kit-Device-Demo[-Vertical]`. Tests: `tests/kit/appScreen.test.ts`.
+
+Migrating: none. Existing `device` scenes retain `lockScreen` as their default object.
+
 ## dot-grid-v1
 
 Adds a spring-revealed dot-count grid with ripple, row-major and deterministic seeded reveal orders. Lit dots use the
