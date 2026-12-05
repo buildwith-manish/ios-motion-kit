@@ -40,11 +40,11 @@ Work on `main` only. Tasks 1 and 2 are already tagged; leave their files unchang
 - [x] Part 2: add `DotGrid` and exports.
 - [x] Part 3: add and validate the `dotGrid` scene; wire landscape and vertical demos.
 - [x] Part 4: update scene/chart docs and CHANGELOG; run the requested local checks.
-- [ ] Release: commit the task's final change with `[qa]`, push, watch CI, and tag `dot-grid-v1` after it passes.
+- [x] Release: pushed `34bfb13`, watched green `kit-main-ci`, `kit-pr`, typecheck and Map scenes, then tagged and pushed `dot-grid-v1`.
 
 ## Task 8 — app-screen
 
-- [ ] Part 1: inspect device/text/video patterns; add pure typing, cursor, layout, and capture-state helpers with tests.
+- [x] Part 1: inspect device/text/video patterns; add pure typing, cursor, layout, and capture-state helpers with tests.
 - [ ] Part 2: add `AppScreen` and exports.
 - [ ] Part 3: wire the `device` scene option and Device demo.
 - [ ] Part 4: update device docs and CHANGELOG; run the requested local checks.
@@ -79,13 +79,17 @@ Work on `main` only. Tasks 1 and 2 are already tagged; leave their files unchang
 - Task 6 part 2: `MapPin drop` opts into the landing-timed spring and growing theme-colored ground shadow; unset keeps the old rendering. `FlyMap dimOthers` uses a theme overlay between base map layers and the highlighted outline/pin overlays, with a spring release from the pre-flight dim. Map tests pass (27/27); token lint passes with all three new pure helpers included.
 - Task 6 part 3: wired scene-level pitch/bearing through the existing `Tilt3D`, pre-flight dimming through `FlyMap`, and per-pin `drop`; added typed scene props plus range/boolean checks in both map and project validation with file/path errors. `Kit-MapScenes-Demo` now exercises all three options. Map tests pass (28/28).
 - Task 6 part 4: updated map and scene API tables, map progress notes, and one `map-flight-pitch-v1` CHANGELOG section. Map tests pass (28/28); token lint, contrast, static iOS, and style check with the sample project pass. Full typecheck remains CI-only.
-- Task 6 push checkpoint: final commit `c30b16a` is on `main`; CI is pending.
+- Task 6 push checkpoint: final attempt `c30b16a` exposed a test-fixture type error; fix round 1 is `891d0fe`.
 - Task 6 CI failure: standalone typecheck on `c30b16a` rejected `geoIdentity()` in the tests because its type is not `GeoProjection`. Fix round 1 changes the fixture to `geoAlbersUsa()`; no other failure was reported.
-- Task 6 fix checkpoint: fix round 1 `891d0fe` is on `main`; CI is pending.
+- Task 6 fix checkpoint: fix round 1 `891d0fe` passed `kit-main-ci`, `kit-pr`, and typecheck; the Map scenes render on `c30b16a` passed too.
 - Task 6 release checkpoint: `kit-main-ci`, `kit-pr`, and typecheck passed on `891d0fe`; Map scenes rendered landscape, portrait and 4K successfully on `c30b16a`. Annotated tag `map-flight-pitch-v1` is on origin.
 - Task 7 check-first: no `DotGrid` or `dotGrid` scene exists. `Ring` and `GaugeChart` draw arcs, while `budgetBarScene` supplies the pure layout/validator + SceneSequence wiring pattern. Reuse the existing `Kit-StateMap-Demo` and `Kit-StateMap-Demo-Vertical` pair in `SceneDemo.tsx`; `microEventAt` provides a deterministic per-index phase for question dots.
 - Task 7 part 1 decisions: allow a question dot to also be hollow (both are unlit); cap configurable grids at 900 dots to bound plain-div rendering; cap reveal stagger so the last lit-dot start is at or before `start + revealSeconds`. The focused pure suite passes (5/5).
 - Task 7 part 2: added the plain-div `DotGrid` component, count roll and per-question pulse, plus charts exports and token-lint entries. Kept the requested public `DotGrid.tsx` as a re-export of `DotGridComponent.tsx` to avoid a case-path collision with `dotGrid.ts`; 5 pure tests and token lint pass.
 - Task 7 part 3: added the `dotGrid` scene and project/path validation, wired `SceneSequence`, and appended a neutral example to the existing `Kit-StateMap-Demo[-Vertical]` pair. This reuses both existing orientations without adding a composition. Map-grid and episode parity tests pass (18/18); token lint passes.
 - Task 7 part 4: updated chart/scene README tables and added the single `dot-grid-v1` CHANGELOG section. Focused tests, token lint, contrast, static iOS, and sample-project style checks pass; full typecheck remains CI-only.
+- Task 7 release checkpoint: `kit-main-ci`, `kit-pr`, typecheck and Map scenes all passed on `34bfb13`; annotated tag `dot-grid-v1` is on origin.
+- Task 8 check-first: no `AppScreen` exists. `DeviceFrame` exposes its screen through `deviceGeometry(h).screen`; `DeviceScene` currently supports lock screen and wallet card, and `NumberText` takes `frame` plus seconds-based `start`. There is no existing `OffthreadVideo` usage; `staticFile` is only used to load baked map data. Reuse `Kit-Device-Demo[-Vertical]`; `capture.src` will resolve relative paths under `public/`, and `startFrom` stays seconds before conversion to Remotion's frame trim.
+- Task 8 API decision: use the existing device scene `title` as the mock screen title; hide the duplicated outer title for the mock, but keep the scene title outside when a capture replaces the mock. Scene field/result `at` values are relative seconds and the template offsets them by the scene start.
+- Task 8 part 1: added seconds-based typing and cursor math, a 1.5-second field cap, device-screen row layout, and capture/mock state selection. Focused tests pass (5/5); `startFrom` remains seconds in the public helper.
 - Task 5 resolver decision: the requested `numberToBar.ts` / `NumberToBar.tsx` filenames collide in case-sensitive bundlers, so their public files re-export internal `numberToBarMath.ts` / `NumberToBarComponent.tsx` modules; the barrel imports the unique names.
