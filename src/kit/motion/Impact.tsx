@@ -1,7 +1,7 @@
 import React from 'react';
 import type {CSSProperties, ReactNode} from 'react';
 import type {MotionTier} from '../transitions/types';
-import {impactAt, impactIsEnabled, type ImpactOptions} from './impact.js';
+import {impactAt, impactIsEnabled, type ImpactOptions} from './impact.ts';
 
 export interface ImpactProps extends ImpactOptions {
   frame: number;

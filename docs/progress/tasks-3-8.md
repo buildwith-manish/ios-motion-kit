@@ -58,4 +58,5 @@ Work on `main` only. Tasks 1 and 2 are already tagged; leave their files unchang
 - Task 3 part 2: added a CSS-transform-only wrapper, module exports, and token-lint coverage for `src/kit/motion`; `npm run kit:token-lint` passes.
 - Task 3 part 3: wired `impactAt` to hook/stat/valueChange targets, passed the resolved `motionTier`, validated scene-relative time props, reused `impact-soft` via `impactCue(at)`, and added a neutral Motion demo slide.
 - Task 3 part 4: module/scene/audio docs and the single `impact-punch-v1` changelog section are in place. Focused test (7/7), token lint, contrast, static iOS and style checks pass. Full tsc remains CI-only.
-- Task 3 resolver decision: `.js` specifiers resolve the pure `impact.ts` file without the case-only path collision caused by the required `Impact.tsx` filename.
+- Task 3 resolver decision: the required `impact.ts` / `Impact.tsx` names trigger an esbuild case-path collision with extensionless imports. `.js` specifiers passed esbuild locally but failed Webpack in CI; fix round 1 uses explicit `.ts` imports and `allowImportingTsExtensions` (no emit) so both required names stay intact.
+- Task 3 release checkpoint: pushed `4cd51f1` to `main`; CI typecheck/unit passed, but bundles failed on `.js` resolution. Fix round 1 is ready; no tag yet.
