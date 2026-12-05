@@ -3,6 +3,18 @@
 Newest first. One section per tag; features that were never tagged are listed under their commit range. "Migrating" = what a video repo that uses this kit as a submodule must do. Bump the kit in a video repo with:
 `git -C kit fetch --tags && git -C kit checkout <tag> && git add kit && git commit -m "kit <tag>"` (then `npm ci --prefix kit` if kit/package-lock.json changed).
 
+## impact-punch-v1
+
+A small, deterministic haptic-style punch for a hero beat. `impactAt(t, at, opts?)` is seconds-based, uses a damped
+oscillation, and hard caps scale change at 1.5% and shake at 3 px. `<Impact>` applies the translation and scale with a
+wrapper transform only; it adds no filter and the calm motion tier disables it.
+
+- Optional `impactAt` seconds on `hook`, `stat` and `valueChange` scenes; existing scenes remain unchanged when omitted.
+- `impactCue(at)` reuses the `impact-soft` family and aligns its loudest sample to the beat.
+- Demo slide: `Kit-Motion-Demo`. Tests: `tests/kit/impact.test.ts`.
+
+Migrating: none. The scene option and component effect both default off.
+
 ## reveal-stack-v1
 
 An opt-in card-stack reveal for countdown rankings and stats. New `RevealStack` and `RankCard` live in

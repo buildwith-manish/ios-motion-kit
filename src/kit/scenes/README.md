@@ -25,6 +25,9 @@ title sizing within the theme's safe area.
 `RankCard`; the existing ranking hero/list form and `rail: true` `CountdownRail` remain unchanged. The stat form
 stacks `from` behind `value` when `from` is present. Details: `src/kit/reveal/README.md`.
 
+`hook`, `stat` and `valueChange` also accept optional `impactAt` seconds from scene start. It is off by default and
+disabled when the resolved motion tier is `calm`; `impactCue(at)` provides an optional peak-aligned `impact-soft` sound.
+
 `layoutSceneSequence`, `sceneSequenceDuration`, and `sceneSequenceFrames` are pure timeline helpers. Adjacent
 transitions may not overlap inside a scene; invalid durations, ids, or transition settings throw a `RangeError`.
 `SceneSequence` composes the kit's `TransitionScene`, optional `Atmosphere`, and optional `Finish`.
@@ -76,7 +79,7 @@ Topic-agnostic: every label, value, unit and format comes from the scene data. D
 |---|---|---|
 | `longRanking` | `rows [{id,label,value}]` (20-60, in rank order), `highlight?`, `format?` | scrolls to the highlight; 8 rows max (6 landscape) |
 | `breakdown` | `parts [{id,label,value}]`, `labelMode? percent|value`, `highlight?` | stacked bar + chip legend |
-| `valueChange` | `label`, `from`, `to`, `format?`, `deltaMode?`, `invert?`, and the optional `place`, `reason`, `subtitle`, `pin`, `worth`, `adjustments` (below) | one rolling hero number, delta chip, pulse on landing |
+| `valueChange` | `label`, `from`, `to`, `format?`, `deltaMode?`, `invert?`, `impactAt?`, and the optional `place`, `reason`, `subtitle`, `pin`, `worth`, `adjustments` (below) | one rolling hero number, delta chip, pulse on landing |
 | `budgetBar` | `total`, `segments [{id,label,value:number\|'remainder',tone?}]` (2-8), `hero?`, `format?`, `minSliverPx?`, `minSliverFraction?`, `magnifier?`, `totalLabel?`, `choreo?` | one bar with a hero segment, a big rolling hero figure and an optional caption (below) |
 | `versus` | `a`/`b` `{label,value?,lines?,flag?,pin?}`, `better?`, `winsBy?`, `tieText?`, and optional `rows` (3-8, below) | one metric: winner ringed, verdict pill; with `rows`: a comparison table with a winner per row and an overall result |
 | `rankChange` | `stages`, `items [{id,label,ranks}]`, `highlight?` | bump chart |

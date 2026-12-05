@@ -15,6 +15,8 @@ const hero = iosSpring(t - 1, SPRING_PRESETS.hero.response, {bounce: SPRING_PRES
 | Export | What it does |
 | --- | --- |
 | `iosSpring(t, response, {bounce?})` | Critically damped by default; optional underdamped overshoot with `bounce` 0..0.4. `bounce: 0` is identical to the legacy curve; `0.15` overshoots about 4.6%, while the `0.4` maximum overshoots about 52.7%. |
+| `impactAt(t, at, opts?)` | Seconds-based damped punch `{scale, x, y}`; amplitude and scale are capped at 1 and 1.5%, translation at 3 px. A seed fixes the shake phase. |
+| `<Impact frame fps at ...opts>` | Transform-only wrapper; `enabled={false}` or `motionTier="calm"` disables it. No CSS filter is added. |
 | `SPRING` | `SNAPPY` 0.4, `SMOOTH` 0.5, `GENTLE` 0.7 (seconds). |
 | `SPRING_PRESETS.hero` | `{response: 0.8, bounce: 0.15}` for large, restrained hits. |
 | `iosEase`, `cubicBezier(x1,y1,x2,y2)` | iOS ease curve; generic CSS-style bezier. |
@@ -29,6 +31,7 @@ const hero = iosSpring(t - 1, SPRING_PRESETS.hero.response, {bounce: SPRING_PRES
 | `springWithVelocity(v0, opts)`, `sampleSpring(m, t)`, `retarget(m, t, to?)` | Spring that keeps velocity; retargeting is continuous in position and velocity. |
 
 Scene templates `stat` and `ranking` accept `choreo: true` (default off) to stagger their elements with `enterStack`.
+The `hook`, `stat` and `valueChange` scenes accept optional `impactAt` seconds from scene start; calm motion disables the punch.
 
 ## Per-element phase (loops)
 

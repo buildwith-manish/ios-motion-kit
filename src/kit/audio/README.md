@@ -89,6 +89,7 @@ dropped with reason `unknown-note`. The 120 ms rule applies per note.
 | `<CueTrack cues fps seed limits mix/>` | One `<Sequence><Audio/></Sequence>` per resolved cue, volume per frame (duck + voice ceiling). |
 | `enterEvents`, `transitionEvents`, `numberRollEvents` | Motion events (start, peak velocity, settle, mid, ticks) from the kit springs/ease. |
 | `cuesFromMotion(events, rules)` | Bind sounds to events (`offset`, `anchor`, `every`). |
+| `impactCue(at)` | Reuse `impact-soft` with its loudest sample aligned to the impact time. |
 | `createDuck(env, opts)` / `getDuck` / `duckGainPerFrame` | Duck curve from a VO envelope: depth 6-9 dB (default 7.5), attack 80 ms, release 400 ms, hold 150 ms, optional lookahead. |
 | `sfxGainAt(cue, seconds, mix)` | Gain for one SFX: cue gain x SFX duck (6 dB) x ceiling so SFX RMS <= voice RMS - 3 dB. |
 | `<MusicBed src fps voice duck totalSeconds/>` | Looping bed with fades and ducking. |
