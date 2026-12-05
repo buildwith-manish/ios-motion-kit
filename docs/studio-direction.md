@@ -1,6 +1,6 @@
 # Studio direction: designing bespoke, studio-grade videos with the kit
 
-Status: direction document for all videos made with this kit. It is not tied to any one video. It is additive: [style-guide.md](style-guide.md) still governs the kit's own scene templates and packs.
+Status: direction document for all videos made with this kit. It is not tied to any one video. [style-guide.md](style-guide.md) governs the kit's own scene templates and packs (the iOS look is their default, not a requirement) and holds the universal rules that apply to bespoke scenes too.
 
 ## The idea in one paragraph
 
@@ -12,7 +12,7 @@ Borrow how iOS moves. Do not imitate how iOS looks: no phone or device frames, n
 
 | Layer | What it is | Who decides |
 |---|---|---|
-| Kit scenes and packs | Ready-made scene types and look packs (`src/kit/scenes`, `styles`) for fast, consistent videos. They keep the iOS look and the rules in style-guide.md. | The kit |
+| Kit scenes and packs | Ready-made scene types and look packs (`src/kit/scenes`, `styles`) for fast, consistent videos. They default to the iOS look and follow style-guide.md. | The kit |
 | Bespoke set pieces | Custom Remotion components in the video repo that are designed for one story beat. They use the kit's motion, camera, timing, audio and QA, and are free to look different. | The video |
 
 A video can mix both, but a video that wants to feel studio-grade should make its hero beats bespoke and keep kit scenes for plain utility moments (disclaimers, method notes).
@@ -90,5 +90,5 @@ These would make the workflow cheaper. None are built by this document; check `s
 
 - A bespoke-scene scaffold in `templates/video` (empty set piece wired to springs, camera, timing and QA).
 - Shared helpers for follow-through and stagger patterns, if not already covered by `motion`.
-- A numeric roll with a landing pulse, if not already available.
+- A landing pulse for `NumberText` (the number roll itself already exists), if not already available.
 - An animatic renderer that turns a beat map and the voiceover into a plain timed preview.

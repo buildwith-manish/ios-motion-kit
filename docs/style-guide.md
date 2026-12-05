@@ -1,14 +1,29 @@
 # Style guide: which pack, skin and layout when
 
-More choices, same discipline. Every option below keeps the iOS look; the checks (`kit:style-check`, `kit:ios-check`, contrast, safe area, motion audit, layout lint) enforce it. See every combination in `Kit-Gallery` (`npm run kit:gallery`).
+The kit ships a family of packs, skins and layouts with an iOS look, and checks that enforce it. **The iOS look is a default, not a requirement.** What is not optional is the quality of motion and the safety rules below. For videos whose hero scenes are designed by hand (their own look, their own objects), see [studio-direction.md](studio-direction.md): that is the preferred route when a video must look unique.
 
-## The rules that never change
-1. **One accent per scene.** The accent is the pack's accent. Gain and loss colours are the only other colours, and they always come with an arrow or a sign.
-2. **iOS fidelity.** Inter and Inter Display (Inter Display from 20 px up), weights 400-700 (semibold is the heaviest headline), tabular figures on every number. Nunito only for badges and timers (`roundedBadge`, `roundedTimer`). No serif, mono, newspaper, terminal or retro looks.
-3. **Hairline edges, continuous corners.** Cards and sheets come from `Glass` and `theme.radius`; edges are one hairline. Glass only through the `Glass` component.
-4. **Springs, not linear easing.** Motion comes from the kit's spring presets. No glow, no confetti.
-5. **Original art only.** No Apple logos, SF Pro, SF Symbols, or real bank, card or brand logos: use `MonogramTile` and fictional names. Icons are drawn in code. Fonts are OFL or Apache with the licence bundled (docs/fonts.md).
-6. **Theme tokens only.** No raw hex colours or raw px values in components or in a project file.
+## Universal rules (every video, kit scene or bespoke, any look)
+1. **Springs, not linear easing.** Motion comes from the kit's spring presets. Smooth, weighted motion is what the kit is for.
+2. **One accent per scene.** Gain and loss colours are the only other colours, and they always come with an arrow or a sign, never colour alone.
+3. **Numbers are tabular** and roll into place rather than swapping.
+4. **Original art only.** No Apple logos, SF Pro, SF Symbols, or real bank, card or brand logos: use `MonogramTile` and fictional names. Icons are drawn in code. Fonts are OFL or Apache with the licence bundled (docs/fonts.md).
+5. **Theme tokens only.** No raw hex colours or raw px values in components or in a project file.
+6. **Readable and safe.** Contrast, safe area, motion audit, layout lint and loudness checks apply to every scene, including bespoke ones.
+
+## iOS-look rules (kit packs and kit scenes; optional for bespoke scenes)
+These define the kit's own look and are enforced by `kit:ios-check` on the kit's source and its template projects. A bespoke scene may replace them with its own world, defined once as tokens in the video repo.
+1. **iOS typography.** Inter and Inter Display (Inter Display from 20 px up), weights 400-700 (semibold is the heaviest headline). Nunito only for badges and timers (`roundedBadge`, `roundedTimer`). No serif, mono, newspaper, terminal or retro looks.
+2. **Hairline edges, continuous corners.** Cards and sheets come from `Glass` and `theme.radius`; edges are one hairline. Glass only through the `Glass` component.
+3. **No glow, no confetti.**
+
+## Choosing between a kit scene and a bespoke scene
+| Use a kit scene when | Use a bespoke scene when |
+|---|---|
+| The moment is plain: a disclaimer, method note, chapter card, simple stat | The beat is a hero idea that should look like nothing else |
+| Speed and consistency matter more than uniqueness | The video must look unique to its channel or story |
+| The look should match the kit's iOS family | The video has its own world (palette, light, materials) |
+
+A video can mix both. Keep one pack for its kit scenes, chosen to sit close to the bespoke world (accent, background), and take motion from the kit in both.
 
 ## One pack per video
 `look` in `video.project.json` is a pack name. Pick one and keep it for the whole video; change the appearance by choosing the dark or light variant of the same family for the *series*, not by switching mid-video.
