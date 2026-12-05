@@ -12,6 +12,7 @@ import type {Canvas} from '../tokens/types';
 import {OUTLINE_H, OUTLINE_W} from './projection';
 import type {CityAlignment} from './CityLayer';
 import type {PlaneBox} from './types';
+import {flightOrientationPlan, type FlightOrientationSegment, type FlightOrientationTarget} from './flightOrientation';
 
 const PLANE_CX = OUTLINE_W / 2;
 const PLANE_CY = OUTLINE_H / 2;
@@ -141,7 +142,7 @@ export const flyTo = (lat: number, lng: number, zoom: number, duration: number, 
   return out;
 };
 
-export interface FlightLeg {
+export interface FlightLeg extends FlightOrientationTarget {
   lat: number;
   lng: number;
   zoom: number;
@@ -156,16 +157,25 @@ export interface FlightLeg {
  * plus the landing and departure times of every leg.
  * @example flightPlan({projection, canvas, from: us, start: 0.4, legs: [{lat: 47.6, lng: -122.3, zoom: 5, duration: 2.5, hold: 1}, ...]})
  */
-export const flightPlan = (o: {projection: GeoProjection; canvas: Pick<Canvas, 'width' | 'height'>; from: MapCamera; start?: number; legs: FlightLeg[]; ease?: SegmentEase; steps?: number; rho?: number}): {keyframes: CameraKeyframe[]; legs: {departs: number; lands: number}[]} => {
+export interface FlightPlan {
+  keyframes: CameraKeyframe[];
+  legs: {departs: number; lands: number}[];
+  /** Present only if at least one leg sets `pitch` or `bearing`. */
+  orientation?: readonly FlightOrientationSegment[];
+}
+
+export const flightPlan = (o: {projection: GeoProjection; canvas: Pick<Canvas, 'width' | 'height'>; from: MapCamera; start?: number; legs: FlightLeg[]; ease?: SegmentEase; steps?: number; rho?: number}): FlightPlan => {
   let t = o.start ?? 0;
   let cur = o.from;
   const keyframes: CameraKeyframe[] = [];
   const times: {departs: number; lands: number}[] = [];
+  const orientationLegs: {departs: number; lands: number; pitch?: number; bearing?: number}[] = [];
   for (const leg of o.legs) {
     const kf = flyTo(leg.lat, leg.lng, leg.zoom, leg.duration, {projection: o.projection, canvas: o.canvas, from: cur, start: t, ease: o.ease, steps: o.steps, rho: o.rho});
     // drop the duplicate join keyframe (same time as the previous leg's last or hold keyframe)
     keyframes.push(...(keyframes.length ? kf.slice(1) : kf));
     times.push({departs: t, lands: t + leg.duration});
+    orientationLegs.push({departs: t, lands: t + leg.duration, pitch: leg.pitch, bearing: leg.bearing});
     t += leg.duration;
     if (leg.hold) {
       const last = kf[kf.length - 1];
@@ -174,7 +184,8 @@ export const flightPlan = (o: {projection: GeoProjection; canvas: Pick<Canvas, '
     }
     cur = {lat: leg.lat, lng: leg.lng, zoom: leg.zoom};
   }
-  return {keyframes, legs: times};
+  const orientation = flightOrientationPlan(orientationLegs);
+  return {keyframes, legs: times, ...(orientation ? {orientation} : {})};
 };
 
 /* -------------------------------------------------- metro layer anchoring */

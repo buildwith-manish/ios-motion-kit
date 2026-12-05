@@ -24,11 +24,11 @@ Work on `main` only. Tasks 1 and 2 are already tagged; leave their files unchang
 - [x] Part 2: add `NumberToBar` and export it.
 - [x] Part 3: add opt-in morph kind and scene wiring, then add the existing morph-demo slide.
 - [x] Part 4: update the morph README and CHANGELOG; run the requested local checks.
-- [ ] Release: commit the task's final change with `[qa]`, push, watch CI, and tag `number-to-bar-v1` after it passes.
+- [x] Release: pushed `80d57dd`, watched green `kit-main-ci`, `kit-pr`, `typecheck`, and Map scenes, then tagged and pushed `number-to-bar-v1`.
 
 ## Task 6 — map-flight-pitch
 
-- [ ] Part 1: inspect map camera, pin, and validation patterns; add pitch/bearing and drop math with tests.
+- [x] Part 1: inspect map camera, pin, and validation patterns; add pitch/bearing and drop math with tests.
 - [ ] Part 2: add pin drop rendering and scene dimming.
 - [ ] Part 3: wire optional map scene props, validation, and the existing map demo.
 - [ ] Part 4: update map docs and CHANGELOG; run the requested local checks.
@@ -73,5 +73,7 @@ Work on `main` only. Tasks 1 and 2 are already tagged; leave their files unchang
 - Task 5 docs decision: there was no morph module README, so added `src/kit/morph/README.md` with the module API table and linked it from the scenes README.
 - Task 5 part 4 checks: `numberToBar.test.ts` passes (6/6), token lint, contrast, and static iOS checks pass. Style check passes against the sample project; the default command has no root `video.project.json` to inspect. Full typecheck is left to CI.
 - Task 5 push checkpoint: final commit `c8b65e5` is on `main`; CI typecheck failed because `numberToBarDuration` inferred `response` as literal `0.5`. Fix round 1 explicitly types it as `number`.
-- Task 5 fix checkpoint: fix round 1 `60d0ac9` is on `main`; the typecheck passes. Map scenes exposed an invalid demo budget bar (non-hero `remainder`); fix round 2 changes it to an explicit neutral value.
+- Task 5 fix checkpoint: fix round 1 `60d0ac9` is on `main`; its typecheck passes. Map scenes exposed an invalid demo budget bar (non-hero `remainder`); fix round 2 `80d57dd` changes it to an explicit neutral value. Its manually dispatched Map scenes run passed; `kit-main-ci`, `kit-pr`, and typecheck are green. `number-to-bar-v1` is tagged and pushed.
+- Task 6 check-first: `flightPlan` spring-samples x/y/zoom but has no pitch or bearing; reuse `Tilt3D` (`rotateX` / `rotateY`) for scene pitch and bearing. `MapPin` already has a legacy spring drop and ripple, so leave that output unchanged when new `drop` is unset; add the cinematic spring landing and theme-colored ground shadow behind the opt-in. `FlyToCityScene` builds country/metro legs; use its existing `mapScenesDemoData` example. `validateMapScene` currently reports `Scene "<id>"`; add project issue paths too so new `video.project.json` props report file, path and message.
+- Task 6 part 1: added optional per-leg pitch/bearing segments sampled on a spring (the legacy `flightPlan` result and keyframes stay identical when unset), plus pure landing-time pin drop/shadow geometry. The focused map suite passes (26/26); token lint passes with the two new pure files included.
 - Task 5 resolver decision: the requested `numberToBar.ts` / `NumberToBar.tsx` filenames collide in case-sensitive bundlers, so their public files re-export internal `numberToBarMath.ts` / `NumberToBarComponent.tsx` modules; the barrel imports the unique names.

@@ -19,7 +19,9 @@
     "src/kit/photos",
     "src/kit/reveal",
     "src/kit/motion",
-    "src/kit/morph"
+    "src/kit/morph",
+    "src/kit/map/flightOrientation.ts",
+    "src/kit/map/mapPinMotion.ts"
   ],
   "allowHex": [
     "src/kit/styles/palettes.ts"

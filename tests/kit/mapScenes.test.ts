@@ -1,5 +1,9 @@
 import {describe, expect, it} from 'vitest';
+import {geoIdentity} from 'd3-geo';
 import {TILE_GRID_CELLS, TILE_GRID_COLS, TILE_GRID_ROWS, tileGridLayout, inkOn} from '../../src/kit/map/tileGridLayout';
+import {flightPlan, flyTo} from '../../src/kit/map/mapCamera';
+import {flightOrientationAt} from '../../src/kit/map/flightOrientation';
+import {pinDropAt} from '../../src/kit/map/mapPinMotion';
 import {MAP_SCENES_DEMO_SCENES, SAMPLE_RENT} from '../../src/kit/scenes/mapScenesDemoData';
 import {
   BAKED_CITIES, US_STATES, canonicalRegionData, flyTiming, highlightSteps, layoutSceneSequence, normalizeStateId, parseRegionNumber,
@@ -88,6 +92,65 @@ describe('timing math', () => {
     expect(flyTiming('f', 11.4, true).country).toBeDefined();
     expect(() => flyTiming('f', 8, true)).toThrow(/at least 11\.4 s/);
     expect(flyTiming('f', 10, false).metro.hold).toBeCloseTo(2.4 + 3.6, 6);
+  });
+});
+
+describe('flight pitch and bearing', () => {
+  const projection = geoIdentity();
+  const canvas = {width: 1920, height: 1080};
+  const from = {lat: 39, lng: -96, zoom: 0};
+
+  it('spring-eases each optional orientation target and holds between legs', () => {
+    const plan = flightPlan({
+      projection,
+      canvas,
+      from,
+      start: 1,
+      legs: [
+        {lat: 40, lng: -90, zoom: 2, duration: 3, hold: 0.5, pitch: 30, bearing: -60},
+        {lat: 42, lng: -88, zoom: 5, duration: 2, pitch: 10, bearing: 45},
+      ],
+    });
+    const segments = plan.orientation;
+    expect(segments).toHaveLength(2);
+    expect(flightOrientationAt(segments, 1)).toEqual({pitch: 0, bearing: 0});
+    const middle = flightOrientationAt(segments, 2.5)!;
+    expect(middle.pitch).toBeGreaterThan(0);
+    expect(middle.pitch).toBeLessThan(30);
+    expect(middle.bearing).toBeLessThan(0);
+    expect(middle.bearing).toBeGreaterThan(-60);
+    expect(flightOrientationAt(segments, 4)).toEqual({pitch: 30, bearing: -60});
+    expect(flightOrientationAt(segments, 4.25)).toEqual({pitch: 30, bearing: -60});
+    expect(flightOrientationAt(segments, 4.5)).toEqual({pitch: 30, bearing: -60});
+    const nextMiddle = flightOrientationAt(segments, 5.5)!;
+    expect(nextMiddle.pitch).toBeGreaterThan(10);
+    expect(nextMiddle.pitch).toBeLessThan(30);
+    expect(nextMiddle.bearing).toBeGreaterThan(-60);
+    expect(nextMiddle.bearing).toBeLessThan(45);
+    expect(flightOrientationAt(segments, 6.5)).toEqual({pitch: 10, bearing: 45});
+  });
+
+  it('keeps the original flight plan shape and keyframes when orientation is unset', () => {
+    const expected = flyTo(40, -90, 2, 3, {projection, canvas, from, start: 1});
+    const plan = flightPlan({projection, canvas, from, start: 1, legs: [{lat: 40, lng: -90, zoom: 2, duration: 3}]});
+    expect(plan).toEqual({keyframes: expected, legs: [{departs: 1, lands: 4}]});
+  });
+});
+
+describe('pin drop motion', () => {
+  it('lands exactly at its `at` time and keeps the ground shadow settled', () => {
+    const start = pinDropAt(1.52, 2, 150);
+    const middle = pinDropAt(1.58, 2, 150);
+    const landed = pinDropAt(2, 2, 150);
+    expect(start.offsetY).toBe(-150);
+    expect(middle.offsetY).toBeLessThan(0);
+    expect(middle.shadowScale).toBeGreaterThan(start.shadowScale);
+    expect(landed).toMatchObject({progress: 1, offsetY: 0, shadowScale: 1, shadowOpacity: 0.42});
+    expect(pinDropAt(2.4, 2, 150)).toEqual(landed);
+  });
+
+  it('caps spring bounce at 0.3', () => {
+    expect(pinDropAt(1.8, 2, 150, {bounce: 0.8})).toEqual(pinDropAt(1.8, 2, 150, {bounce: 0.3}));
   });
 });
 
