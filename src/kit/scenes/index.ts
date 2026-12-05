@@ -4,6 +4,7 @@ export * from './templates';
 export * from './dataStoryTemplates';
 export * from './budgetBar';
 export * from './budgetBarScene';
+export * from './dotGridScene';
 export * from './SceneSequence';
 export * from './regionData';
 export * from './mapSceneValidation';

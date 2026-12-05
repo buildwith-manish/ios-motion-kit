@@ -15,6 +15,7 @@ import type {ObjectOptions, PhotoSource, PlateOptions} from '../photos/types';
 import type {BakedCityId, HighlightRegionInput, MapLevel} from './regionData';
 import type {IconName} from '../icons';
 import type {RevealStackOptions} from '../reveal/revealStack';
+import type {DotGridOrigin, DotGridReveal} from '../charts/dotGrid';
 
 export type SceneMorphKind = 'rect' | 'numberToBar';
 
@@ -493,6 +494,22 @@ export interface StateMapSceneData extends SceneBase {
   choreo?: boolean;
 }
 
+export interface DotGridSceneData extends SceneBase {
+  type: 'dotGrid';
+  title: string;
+  rows?: number;
+  cols?: number;
+  lit?: number;
+  litIndices?: readonly number[];
+  reveal?: DotGridReveal;
+  origin?: DotGridOrigin;
+  seed?: number;
+  hollow?: readonly number[];
+  questionIndices?: readonly number[];
+  label?: string;
+  format?: FormatPresetName | FormatSpec;
+}
+
 export interface RegionHighlightSceneData extends SceneBase {
   type: 'regionHighlight';
   title: string;
@@ -666,6 +683,7 @@ export type SceneDefinition =
   | RegionHighlightSceneData
   | TileGridSceneData
   | StateMapSceneData
+  | DotGridSceneData
   | FlyToCitySceneData
   | ChartHeadlineSceneData
   | DeviceSceneData

@@ -25,7 +25,8 @@
     "src/kit/map/mapDimming.ts",
     "src/kit/charts/dotGrid.ts",
     "src/kit/charts/DotGridComponent.tsx",
-    "src/kit/charts/DotGrid.tsx"
+    "src/kit/charts/DotGrid.tsx",
+    "src/kit/scenes/dotGridScene.tsx"
   ],
   "allowHex": [
     "src/kit/styles/palettes.ts"

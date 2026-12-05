@@ -11,6 +11,7 @@ import {validateMotionOptions} from '../transitions/personality';
 import {validateChannelPack} from '../brand/channelPack';
 import {validateIntroSpec} from '../intro/pure';
 import {validateTypeSystem} from '../type/validate';
+import {dotGridValidationIssues} from '../charts/dotGrid';
 import {EPISODE_FORMATS, EPISODE_LOOKS, type EpisodeContext, type EpisodeIssue} from './types';
 
 const UNKNOWN = /\bUNKNOWN\b/;
@@ -113,6 +114,9 @@ export const checkEpisode = (project: unknown, ctx: EpisodeContext): EpisodeIssu
     const sceneTimeFields = typeof raw.type === 'string' ? EPISODE_SCENE_TIME_FIELDS[raw.type] ?? [] : [];
     const props = isObj(raw.props) ? raw.props : {};
     const binds = isObj(raw.bind) ? raw.bind : {};
+    if (raw.type === 'dotGrid') {
+      for (const issue of dotGridValidationIssues(props, `${p}.props`)) add(issue.path, issue.message);
+    }
     const numericRanges = typeof raw.type === 'string' ? EPISODE_SCENE_NUMERIC_RANGES[raw.type] : undefined;
     if (numericRanges) for (const [field, range] of Object.entries(numericRanges)) {
       const value = props[field];

@@ -200,6 +200,10 @@ export const STATE_MAP_DEMO_SCENES: readonly SceneDefinition[] = [
     id: 'state-map', type: 'stateMap', duration: 8, title: 'Every state at a glance', subtitle: 'Sample index, higher is darker', data: STATE_MAP_SAMPLE, format: 'int',
     legendTitle: 'Sample index', source: 'Sample data', highlight: ['TX', 'CA', 'NY'], highlightAt: 3, reveal: {start: 0.6, spread: 1.4, order: 'rank'}, choreo: true,
   },
+  {
+    id: 'dot-grid', type: 'dotGrid', duration: 6, title: 'Progress across the grid', rows: 10, cols: 10, lit: 64,
+    reveal: 'ripple', hollow: [70, 80, 90], questionIndices: [75, 85], label: 'of 100', format: 'int',
+  },
 ];
 const STATE_MAP_FRAMES = sceneSequenceFrames(STATE_MAP_DEMO_SCENES, CANVAS.landscape30.fps);
 

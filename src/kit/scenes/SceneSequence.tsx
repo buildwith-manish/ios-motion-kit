@@ -25,6 +25,7 @@ import {IntroScene} from './introTemplate';
 import {RankRevealScene} from './rankRevealScene';
 import {BreakdownScene, LongRankingScene, MethodScene, RankChangeScene, RecapScene, StepChartScene, ValueChangeScene, VersusScene, WaterfallScene} from './dataStoryTemplates';
 import {BudgetBarScene} from './budgetBarScene';
+import {DotGridScene} from './dotGridScene';
 import {ChapterCard} from '../production/ChapterCard';
 import {DisclaimerCard} from '../production/DisclaimerCard';
 import {layoutSceneSequence} from './sequence';
@@ -116,6 +117,8 @@ const SceneTemplateBody: React.FC<{frame: number; theme: Theme; placement: Scene
       return <BreakdownScene frame={frame} start={start} theme={theme} scene={scene} />;
     case 'budgetBar':
       return <BudgetBarScene frame={frame} start={start} theme={theme} scene={scene} />;
+    case 'dotGrid':
+      return <DotGridScene frame={frame} start={start} theme={theme} scene={scene} />;
     case 'valueChange':
       return <ValueChangeScene frame={frame} start={start} theme={theme} motionTier={motionTier} scene={scene} />;
     case 'versus':

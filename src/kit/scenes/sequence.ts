@@ -8,6 +8,7 @@ import {validateRankReveal} from './rankReveal';
 import {validateMoney} from './money';
 import {validateBudgetBar} from './budgetBar';
 import {validateRevealStackOptions} from '../reveal/revealStack';
+import {dotGridValidationIssues} from '../charts/dotGrid';
 
 const finitePositive = (value: number, label: string): void => {
   if (!Number.isFinite(value) || value <= 0) throw new RangeError(`${label} must be finite and positive`);
@@ -46,6 +47,10 @@ export const layoutSceneSequence = (
     validateStackScene(scene);
     validateMoney(scene);
     validateBudgetBar(scene);
+    if (scene.type === 'dotGrid') {
+      const issue = dotGridValidationIssues(scene)[0];
+      if (issue) throw new RangeError(`Scene "${scene.id}": ${issue.path}: ${issue.message}`);
+    }
     return scene.duration;
   });
 
